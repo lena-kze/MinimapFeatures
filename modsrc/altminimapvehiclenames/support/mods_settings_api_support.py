@@ -79,6 +79,9 @@ def _createTeamSettingsPart():
       g_configParams.enemySquadNumberNormalSize.renderParam(
           header=Tr.ENEMY_SQUAD_NUMBER_NORMAL_SIZE_HEADER,
           body=Tr.ENEMY_SQUAD_NUMBER_NORMAL_SIZE_BODY),
+      g_configParams.enemySquadNumberStyle.renderParam(
+          header=Tr.ENEMY_SQUAD_NUMBER_STYLE_HEADER,
+          body=Tr.ENEMY_SQUAD_NUMBER_STYLE_BODY),
       g_configParams.enemySquadMarkerSpace.renderParam(
           header=Tr.ENEMY_SQUAD_MARKER_SPACE_HEADER,
           body=Tr.ENEMY_SQUAD_MARKER_SPACE_BODY),

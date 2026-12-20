@@ -114,5 +114,14 @@
   "enemy-squad-colors.body": [
     "Jeder gegnerische Zug bekommt eine eigene, gut lesbare Farbe (nach seiner Zugnummer aus der Teamliste). Auf der Minimap erscheint die Beschriftung (Fahrzeugname und Zugnummer) in dieser Farbe.\n",
     "So erkennst du schneller, welche Fahrzeuge zusammen im Zug sind. Ausgeschaltet bleibt alles wie bisher."
-  ]
+  ],
+  "enemy-squad-number-style.header": "Darstellung der Zugnummer",
+  "enemy-squad-number-style.body": [
+    "Die Minimap-Schrift kennt nur ¹ ² ³ als hochgestellte Zeichen. Ab 4 erscheint die Zugnummer deshalb als kleine Ziffer.\n",
+    "- ¹²³ hoch, ab 4 klein: 1 bis 3 wie bisher hochgestellt,\n",
+    "- Alle klein: alle Zugnummern einheitlich als kleine Ziffern.\n",
+    "Gilt nicht, wenn „Zugnummern in normaler Größe“ aktiv ist."
+  ],
+  "number-style.option.mixed": "¹²³ hoch, ab 4 klein",
+  "number-style.option.small": "Alle klein"
 }

@@ -92,6 +92,7 @@ g_configParams = _t.SimpleNamespace(
     enemySquadNumberNormalSize=_FakeParam(False),
     enemySquadMarkerSpace=_FakeParam(False),
     enemySquadColors=_FakeParam(True),
+    enemySquadNumberStyle=_FakeParam("mixed"),
 )
 
 _stubParams = _t.ModuleType("altminimapvehiclenames.settings.config_param")
@@ -99,6 +100,7 @@ _stubParams.g_configParams = g_configParams
 _stubParams.TeamNamesMode = _TeamNamesMode
 _stubParams.SquadNameContent = _SquadNameContent
 _stubParams.EnemySquadStarPosition = _EnemySquadStarPosition
+_stubParams.SquadNumberStyle = _t.SimpleNamespace(MIXED="mixed", SMALL="small")
 
 # Paquet-Stubs, damit der Core die echte Settings-Datei NICHT laedt.
 _pkg = _t.ModuleType("altminimapvehiclenames")
@@ -790,7 +792,12 @@ check("Zugnummer 1-3 hochgestellt wie bisher", sd("1") == u"\u00b9" and sd("2") 
 check("Zugnummer 4: kleine Ziffer per HTML", sd("4") == u'<font size="7">4</font>')
 check("Zugnummer 12: hochgestellt", sd("12") == u"\u00b9\u00b2")
 check("Zugnummer 10: 1 hoch, 0 klein", sd("10") == u'\u00b9<font size="7">0</font>')
-check("Zugnummer ab 4 wird geloggt (einmal)", "4" in ns["_loggedSmallNumbers"])
+check("Zugnummer ab 4 wird geloggt (einmal)", ("4", False) in ns["_loggedSmallNumbers"])
+g_configParams.enemySquadNumberStyle.value = "small"
+check("Darstellung 'Alle klein': auch 1-3 klein", sd("2") == u'<font size="7">2</font>')
+check("Darstellung 'Alle klein': 12 komplett klein", sd("12") == u'<font size="7">1</font><font size="7">2</font>')
+g_configParams.enemySquadNumberStyle.value = "mixed"
+check("Darstellung zurueck auf gemischt", sd("2") == u"\u00b2")
 
 print("")
 if fails:

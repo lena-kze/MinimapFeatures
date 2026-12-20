@@ -8,6 +8,7 @@ from altminimapvehiclenames.settings.config_param import g_configParams
 from altminimapvehiclenames.settings.config_param import TeamNamesMode
 from altminimapvehiclenames.settings.config_param import SquadNameContent
 from altminimapvehiclenames.settings.config_param import EnemySquadStarPosition
+from altminimapvehiclenames.settings.config_param import SquadNumberStyle
 from altminimapvehiclenames.core import squad_colors
 
 _logger = logging.getLogger(__name__)
@@ -106,20 +107,30 @@ def _superscriptNumber(number):
     return _superscriptDigits(digits)
 
 
+def _numberStyle():
+    try:
+        return g_configParams.enemySquadNumberStyle()
+    except Exception:
+        _logger.exception('%s Einstellung enemy-squad-number-style nicht lesbar', _TAG)
+        return SquadNumberStyle.MIXED
+
+
 def _superscriptDigits(digits):
     parts = []
     small = False
+    allSmall = _numberStyle() == SquadNumberStyle.SMALL
     for digit in digits:
-        if digit in _SUPERSCRIPT_DIGITS:
+        if not allSmall and digit in _SUPERSCRIPT_DIGITS:
             parts.append(_SUPERSCRIPT_DIGITS[digit])
         else:
             parts.append(_SMALL_DIGIT_HTML % digit)
             small = True
     text = u''.join(parts)
-    if small and digits not in _loggedSmallNumbers:
-        _loggedSmallNumbers.add(digits)
-        _log('Zugnummer %s: Ziffern ab 4 als kleine Schrift (HTML) ausgegeben: %r'
-             % (digits, text))
+    key = (digits, allSmall)
+    if small and key not in _loggedSmallNumbers:
+        _loggedSmallNumbers.add(key)
+        _log('Zugnummer %s (%s): kleine Schrift (HTML) ausgegeben: %r'
+             % (digits, 'alle klein' if allSmall else '1-3 hoch, ab 4 klein', text))
     return text
 
 

@@ -15,6 +15,11 @@ class SquadNameContent(object):
     VEHICLE = 'vehicle'
 
 
+class SquadNumberStyle(object):
+    MIXED = 'mixed'   # 1-3 hochgestellt, ab 4 kleine Ziffern
+    SMALL = 'small'   # alle Ziffern klein
+
+
 class EnemySquadStarPosition(object):
     BEFORE = 'before'
     BOTH = 'both'
@@ -36,6 +41,10 @@ _SQUAD_CONTENT_OPTIONS = [
     Option(SquadNameContent.VEHICLE, 1, 'option.vehicle'),
 ]
 
+_SQUAD_NUMBER_STYLE_OPTIONS = [
+    Option(SquadNumberStyle.MIXED, 0, 'number-style.option.mixed'),
+    Option(SquadNumberStyle.SMALL, 1, 'number-style.option.small'),
+]
 _ENEMY_SQUAD_STAR_OPTIONS = [
     Option(EnemySquadStarPosition.BEFORE, 0, 'star-position.option.before'),
     Option(EnemySquadStarPosition.BOTH, 1, 'star-position.option.both'),
@@ -77,6 +86,10 @@ class ConfigParams(object):
             'enemy-squad-marker-space'], defaultValue=False, disabledValue=False)
         self.squadPingColorEnabled = BooleanParam([
             'squad-ping-color-enabled'], defaultValue=True, disabledValue=False)
+        self.enemySquadNumberStyle = OptionsParam([
+            'enemy-squad-number-style'], list(_SQUAD_NUMBER_STYLE_OPTIONS),
+            defaultValue=SquadNumberStyle.MIXED,
+            disabledValue=SquadNumberStyle.MIXED)
         self.enemySquadColors = BooleanParam([
             'enemy-squad-colors'], defaultValue=True, disabledValue=False)
         self.squadReadyButton = BooleanParam([

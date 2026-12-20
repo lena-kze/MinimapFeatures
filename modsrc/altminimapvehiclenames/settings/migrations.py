@@ -19,7 +19,8 @@ class ConfigVersion(object):
     V10 = 10
     V11 = 11
     V12 = 12
-    CURRENT = V12
+    V13 = 13
+    CURRENT = V13
 
 
 def _migrateV1ToV2(configDict):
@@ -78,6 +79,11 @@ def _migrateV11ToV12(configDict):
     configDict.setdefault('enemy-squad-colors', True)
 
 
+def _migrateV12ToV13(configDict):
+    # V13: Darstellung der Zugnummern (Test 1-3 hoch / alle klein).
+    configDict.setdefault('enemy-squad-number-style', 'mixed')
+
+
 _MIGRATIONS = {
     ConfigVersion.V2: _migrateV1ToV2,
     ConfigVersion.V3: _migrateV2ToV3,
@@ -89,6 +95,7 @@ _MIGRATIONS = {
     ConfigVersion.V10: _migrateV9ToV10,
     ConfigVersion.V11: _migrateV10ToV11,
     ConfigVersion.V12: _migrateV11ToV12,
+    ConfigVersion.V13: _migrateV12ToV13,
 }
 
 

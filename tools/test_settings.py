@@ -179,7 +179,7 @@ check("Params registriert",
                             "enemy-squad-star-only", "enemy-squad-star-position",
                             "mark-enemy-squads",
                             "squad-names", "squad-names-alt", "squad-names-no-alt",
-                            "squad-ping-color-enabled", "squad-ready-button", "squad-ready-one-click", "squad-auto-start", "enemy-squad-colors"]))
+                            "squad-ping-color-enabled", "squad-ready-button", "squad-ready-one-click", "squad-auto-start", "enemy-squad-colors", "enemy-squad-number-style"]))
 check("Kein Farbwaehler mehr (feste blaue Variante)", not hasattr(g_configParams, "squadPingColor"))
 check("squad-ping-color-enabled default True", g_configParams.squadPingColorEnabled.defaultValue is True)
 check("squad-ready-button default True", g_configParams.squadReadyButton.defaultValue is True)
@@ -272,8 +272,8 @@ g_configParams.enabled.jsonValue = True
 # 4) CONFIG_TEMPLATE: Platzhalter vollstaendig, JSON parsebar
 # ----------------------------------------------------------------------
 default_tokens = settings_mod.getDefaultConfigTokens()
-check("getDefaultConfigTokens: alle 17 Tokens",
-      sorted(default_tokens) == sorted(["ally-names", "enabled", "enemy-names", "enemy-squad-keep-visible-on-alt", "enemy-squad-marker-space", "enemy-squad-number-normal-size", "enemy-squad-star-only", "enemy-squad-star-position", "mark-enemy-squads", "squad-names", "squad-names-alt", "squad-names-no-alt", "squad-ping-color-enabled", "squad-ready-button", "squad-ready-one-click", "squad-auto-start", "enemy-squad-colors"]))
+check("getDefaultConfigTokens: alle 18 Tokens",
+      sorted(default_tokens) == sorted(["ally-names", "enabled", "enemy-names", "enemy-squad-keep-visible-on-alt", "enemy-squad-marker-space", "enemy-squad-number-normal-size", "enemy-squad-star-only", "enemy-squad-star-position", "mark-enemy-squads", "squad-names", "squad-names-alt", "squad-names-no-alt", "squad-ping-color-enabled", "squad-ready-button", "squad-ready-one-click", "squad-auto-start", "enemy-squad-colors", "enemy-squad-number-style"]))
 missing = re.findall(r'%\(([^)]*)\)s', CONFIG_TEMPLATE)
 check("Template-Platzhalter = Tokenliste", sorted(set(missing)) == sorted(default_tokens))
 rendered = CONFIG_TEMPLATE % default_tokens
@@ -313,8 +313,10 @@ migrations.performConfigMigrations()
 d_legacy = config_file.g_configFiles.config.loadConfigDict()
 check("Migration V1->V3: squad-names default -> always",
       d_legacy.get("squad-names") == "always")
-check("Migration V1->V12: __version__ = 12",
-      d_legacy.get("__version__") == migrations.ConfigVersion.V12)
+check("Migration V1->V13: __version__ = 13",
+      d_legacy.get("__version__") == migrations.ConfigVersion.V13)
+check("Migration V12->V13: Zugnummer-Darstellung gemischt",
+      d_legacy.get("enemy-squad-number-style") == "mixed")
 check("Migration V11->V12: Zugfarben standardmaessig an",
       d_legacy.get("enemy-squad-colors") is True)
 check("Migration V10->V11: Ein Klick und Auto-Start standardmaessig aus",
@@ -467,7 +469,7 @@ def dropdown_names():
 check("Dropdowns vorhanden", sorted(dropdown_names()) ==
       sorted(["enemy-names", "ally-names", "squad-names",
               "squad-names-no-alt", "squad-names-alt",
-              "enemy-squad-star-position"]))
+              "enemy-squad-star-position", "enemy-squad-number-style"]))
 check("Platoon-Markierungen vorhanden",
       sorted(p.get("varName") for p in modal["column1"] if p.get("type") == "CheckBox")
       == sorted(["enemy-squad-keep-visible-on-alt", "enemy-squad-marker-space",
@@ -540,6 +542,7 @@ check("onConfigFileReload pusht alle Tokens",
                                       "squad-ready-one-click",
                                       "squad-auto-start",
                                       "enemy-squad-colors",
+                                      "enemy-squad-number-style",
                                       "enabled"]))
 check("onConfigFileReload enemy-names msa 1 (hide-on-alt)",
       pushed["enemy-names"] == 1)

@@ -145,6 +145,8 @@ class Tr(object):
     READY_SETTINGS_LABEL = TranslationElement('ready-settings.label')
     SQUAD_READY_BUTTON_HEADER = TranslationElement('squad-ready-button.header')
     SQUAD_READY_BUTTON_BODY = TranslationElement('squad-ready-button.body')
+    ENEMY_SQUAD_NUMBER_STYLE_HEADER = TranslationElement('enemy-squad-number-style.header')
+    ENEMY_SQUAD_NUMBER_STYLE_BODY = TranslationElement('enemy-squad-number-style.body')
     ENEMY_SQUAD_COLORS_HEADER = TranslationElement('enemy-squad-colors.header')
     ENEMY_SQUAD_COLORS_BODY = TranslationElement('enemy-squad-colors.body')
     SQUAD_READY_ONE_CLICK_HEADER = TranslationElement('squad-ready-one-click.header')

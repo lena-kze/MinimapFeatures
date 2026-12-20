@@ -112,7 +112,12 @@ CONFIG_TEMPLATE = '''{
     // (vehicle name + platoon number) is shown in the color of its platoon.
     "enemy-squad-colors": %(enemy-squad-colors)s,
 
+    // Valid values: ["mixed", "small"] (default: "mixed")
+    // How superscript platoon numbers are drawn: "mixed" = 1-3 as superscript
+    // characters, 4 and up as small digits; "small" = all digits small.
+    "enemy-squad-number-style": %(enemy-squad-number-style)s,
+
     // DO NOT touch "__version__" field
-    "__version__": 12
+    "__version__": 13
 }
 '''

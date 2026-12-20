@@ -113,5 +113,14 @@
   "enemy-squad-colors.body": [
     "Every enemy platoon gets its own readable color (by its platoon number from the team list). On the minimap the label (vehicle name and platoon number) is shown in that color.\n",
     "This makes it easier to see which vehicles play together. When switched off everything stays as before."
-  ]
+  ],
+  "enemy-squad-number-style.header": "Platoon number style",
+  "enemy-squad-number-style.body": [
+    "The minimap font only has ¹ ² ³ as superscript characters, so from 4 on the platoon number is drawn as a small digit.\n",
+    "- ¹²³ superscript, 4+ small: 1 to 3 stay superscript as before,\n",
+    "- All small: all platoon numbers as small digits.\n",
+    "Not used when normal-size platoon numbers are enabled."
+  ],
+  "number-style.option.mixed": "¹²³ superscript, 4+ small",
+  "number-style.option.small": "All small"
 }
