@@ -112,8 +112,8 @@
   ],
   "enemy-squad-colors.header": "Gegnerische Züge farbig",
   "enemy-squad-colors.body": [
-    "Jeder gegnerische Zug bekommt eine eigene, gut lesbare Farbe (nach seiner Zugnummer aus der Teamliste). Auf der Minimap erscheint die Beschriftung (Fahrzeugname und Zugnummer) in dieser Farbe.\n",
-    "So erkennst du schneller, welche Fahrzeuge zusammen im Zug sind. Ausgeschaltet bleibt alles wie bisher."
+    "Jeder gegnerische Zug bekommt eine eigene, gut lesbare Farbe (nach seiner Zugnummer aus der Teamliste). Auf der Minimap erscheint die Beschriftung (Fahrzeugname und Zugnummer) in dieser Farbe, in der Spielerliste wird der Zeilen-Hintergrund dieser Spieler in derselben Farbe getönt.\n",
+    "So erkennst du schneller, welche Fahrzeuge zusammen im Zug sind und wo sie auf der Minimap stehen. Ausgeschaltet bleibt alles wie bisher."
   ],
   "enemy-squad-number-style.header": "Darstellung der Zugnummer",
   "enemy-squad-number-style.body": [

@@ -771,6 +771,22 @@ check("Zugfarbe: Gegner-Zug 4 -> Bild 5", cp.frames.get(12) == 5)
 check("Zugfarbe: Gegner-Zug 9 -> wieder Farbe 2 (Bild 3)", cp.frames.get(13) == 3)
 check("Zugfarbe: Gegner ohne Zug -> Bild 1", cp.frames.get(14) == 1)
 check("Zugfarbe: verbuendeter Zug -> Bild 1", cp.frames.get(15) == 1)
+class _FakeArenaDP(object):
+    def __init__(self, infos):
+        self.infos = infos
+    def getVehiclesInfoIterator(self):
+        return iter(self.infos)
+    def isEnemyTeam(self, team):
+        return team == 2
+def _pinfo(vid, team, squad, idx):
+    return _t.SimpleNamespace(vehicleID=vid, team=team, squadIndex=idx, isSquadMan=lambda: squad)
+pc = _sc.panelColors(_FakeArenaDP([_pinfo(1, 2, True, 1), _pinfo(2, 2, True, 3), _pinfo(3, 2, False, 0),
+                                   _pinfo(4, 1, True, 1), _pinfo(5, 2, True, 8)]))
+check("Spielerliste: nur gegnerische Zuege, gleiche Farben wie Minimap",
+      pc == {"1": 0xFFD740, "2": 0xFF80AB, "5": 0xFFD740})
+g_configParams.enemySquadColors.value = False
+check("Spielerliste: Funktion aus -> keine Farben", _sc.panelColors(_FakeArenaDP([_pinfo(1, 2, True, 1)])) == {})
+g_configParams.enemySquadColors.value = True
 check("Zugfarben: 7 Farben, Bild 1 Original", len(_sc.SQUAD_COLORS) == 7 and _sc.NORMAL_FRAME == 1)
 
 g_configParams.enemySquadColors.value = False

@@ -111,8 +111,8 @@
   ],
   "enemy-squad-colors.header": "Color enemy platoons",
   "enemy-squad-colors.body": [
-    "Every enemy platoon gets its own readable color (by its platoon number from the team list). On the minimap the label (vehicle name and platoon number) is shown in that color.\n",
-    "This makes it easier to see which vehicles play together. When switched off everything stays as before."
+    "Every enemy platoon gets its own readable color (by its platoon number from the team list). On the minimap the label (vehicle name and platoon number) is shown in that color, and in the players panel the row background of these players is tinted in the same color.\n",
+    "This makes it easier to see which vehicles play together and where they are on the minimap. When switched off everything stays as before."
   ],
   "enemy-squad-number-style.header": "Platoon number style",
   "enemy-squad-number-style.body": [

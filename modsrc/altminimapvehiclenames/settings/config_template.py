@@ -109,7 +109,8 @@ CONFIG_TEMPLATE = '''{
 
     // Valid values: true/false (default: true)
     // Gives every enemy platoon its own readable color: the minimap label
-    // (vehicle name + platoon number) is shown in the color of its platoon.
+    // (vehicle name + platoon number) is shown in the color of its platoon,
+    // the players panel row background is tinted in the same color.
     "enemy-squad-colors": %(enemy-squad-colors)s,
 
     // Valid values: ["mixed", "small"] (default: "mixed")

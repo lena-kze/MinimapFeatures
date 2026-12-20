@@ -163,6 +163,11 @@ Zug bereit sind, ohne dass ich überhaupt noch klicken muss.
   Symbol VehicleEntry in minimapEntriesLibrary.swf hat 8 Bilder (1 = Original, 2-8 = Farben,
   ColorMatrix auf beiden Beschriftungen, vorhandener Schatten bleibt). Die Mod stoppt jedes
   Fahrzeug-Symbol per gotoAndStop. Log: "Zugfarbe: Fahrzeug ...".
-- Spielerliste (Hintergrund je Zug in derselben Farbe): aus Python nicht erreichbar
-  (BasePlayersPanelListItem setzt bg nur per Sichtbarkeit, Textfarben aus festen Farbschemata).
-  Braucht eigenen, korrekt kompilierten Flash-Code im Gefechts-Fenster -> ActionScript-SDK nötig.
+- Spielerliste (Hintergrund je Zug in derselben Farbe): eigenes Flash-Modul
+  minimapFeaturesBattle.swf (flashsrc/, tools/build_flash.py, Apache Flex SDK 4.16.1 lokal in
+  tools/flexsdk). Muster wie "OldSkool Players Panel API": unsichtbares Fenster haengt eine
+  Komponente an die Gefechtsseite. Gefaerbt werden nur die vorhandenen Hintergrund-Grafiken
+  (ColorTransform, 50 % Zugfarbe); nichts wird ersetzt oder hinzugefuegt. Log: "Spielerliste: ...".
+  **Im Spiel noch nicht bestätigt.**
+- Farben einstellbar: fuer die Spielerliste einfach, fuer die Minimap muesste die Faerbung ebenfalls
+  ins Flash-Modul wandern (die Minimap-Farben sind derzeit fest in die Grafik eingebaut).

@@ -90,5 +90,23 @@ def applyLabelColor(plugin, entry, vehicleID, info):
                          % (vehicleID, info.get('squadIndex'), colorFor(info.get('squadIndex')), frame))
 
 
+def panelColors(arenaDP):
+    """Farben fuer die Spielerliste: {'vehicleID': 0xRRGGBB} fuer alle
+    Spieler gegnerischer Zuege (gleiche Zuordnung wie auf der Minimap)."""
+    result = {}
+    if arenaDP is None or not featureEnabled():
+        return result
+    for vInfo in arenaDP.getVehiclesInfoIterator():
+        try:
+            if not arenaDP.isEnemyTeam(vInfo.team) or not vInfo.isSquadMan():
+                continue
+            color = colorFor(getattr(vInfo, 'squadIndex', 0))
+            if color:
+                result[str(vInfo.vehicleID)] = int(color[1:], 16)
+        except Exception:
+            _logger.exception('%s Zugfarbe Spielerliste: Fahrzeug nicht lesbar', _TAG)
+    return result
+
+
 def reset():
     _lastFrame.clear()
