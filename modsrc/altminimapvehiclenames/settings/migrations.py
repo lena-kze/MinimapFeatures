@@ -18,7 +18,8 @@ class ConfigVersion(object):
     V9 = 9
     V10 = 10
     V11 = 11
-    CURRENT = V11
+    V12 = 12
+    CURRENT = V12
 
 
 def _migrateV1ToV2(configDict):
@@ -72,6 +73,11 @@ def _migrateV10ToV11(configDict):
     configDict.setdefault('squad-auto-start', False)
 
 
+def _migrateV11ToV12(configDict):
+    # V12: Zugfarben fuer gegnerische Zuege (Standard an).
+    configDict.setdefault('enemy-squad-colors', True)
+
+
 _MIGRATIONS = {
     ConfigVersion.V2: _migrateV1ToV2,
     ConfigVersion.V3: _migrateV2ToV3,
@@ -82,6 +88,7 @@ _MIGRATIONS = {
     ConfigVersion.V9: _migrateV8ToV9,
     ConfigVersion.V10: _migrateV9ToV10,
     ConfigVersion.V11: _migrateV10ToV11,
+    ConfigVersion.V12: _migrateV11ToV12,
 }
 
 

@@ -108,5 +108,10 @@
   "squad-auto-start.body": [
     "If you are platoon commander and ready yourself, the battle starts automatically as soon as all other members are ready (also with only two players).\n",
     "You still set yourself ready. If you cancel the battle search, it only starts again after someone was not ready in between."
+  ],
+  "enemy-squad-colors.header": "Color enemy platoons",
+  "enemy-squad-colors.body": [
+    "Every enemy platoon gets its own readable color (by its platoon number from the team list). On the minimap the label (vehicle name and platoon number) is shown in that color.\n",
+    "This makes it easier to see which vehicles play together. When switched off everything stays as before."
   ]
 }

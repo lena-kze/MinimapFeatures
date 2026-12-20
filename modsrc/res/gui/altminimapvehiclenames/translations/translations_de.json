@@ -109,5 +109,10 @@
   "squad-auto-start.body": [
     "Bist du Zugführer und selbst bereit, startet das Gefecht automatisch, sobald alle anderen im Zug bereit sind (auch im 2er-Zug).\n",
     "Bereit gehen musst du weiterhin selbst. Brichst du die Gefechtssuche ab, startet es erst wieder, nachdem jemand kurz nicht bereit war."
+  ],
+  "enemy-squad-colors.header": "Gegnerische Züge farbig",
+  "enemy-squad-colors.body": [
+    "Jeder gegnerische Zug bekommt eine eigene, gut lesbare Farbe (nach seiner Zugnummer aus der Teamliste). Auf der Minimap erscheint die Beschriftung (Fahrzeugname und Zugnummer) in dieser Farbe.\n",
+    "So erkennst du schneller, welche Fahrzeuge zusammen im Zug sind. Ausgeschaltet bleibt alles wie bisher."
   ]
 }

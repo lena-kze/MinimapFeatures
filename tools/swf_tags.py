@@ -188,10 +188,66 @@ def parsePlace(tag):
             'hasFilters': bool(f2 & 0x01)}
 
 
-def colorMatrixMove(depth, matrix20):
-    """PlaceObject3: vorhandenes Objekt auf 'depth' bekommt einen ColorMatrixFilter."""
+def colorMatrixMove(depth, matrix20, keptFilters=b'', keptCount=0):
+    """PlaceObject3: vorhandenes Objekt auf 'depth' bekommt einen ColorMatrixFilter.
+
+    keptFilters/keptCount: bereits vorhandene Filter (roh), die danach erhalten
+    bleiben sollen (z. B. Schatten einer Beschriftung)."""
     assert len(matrix20) == 20
     data = struct.pack('<BBH', 0x01, 0x01, depth)  # Move | HasFilterList
-    data += struct.pack('<BB', 1, FILTER_COLOR_MATRIX)
+    data += struct.pack('<BB', 1 + keptCount, FILTER_COLOR_MATRIX)
     data += struct.pack('<20f', *matrix20)
+    data += keptFilters
     return Tag(TAG_PLACE_OBJECT3, data)
+
+
+def _filterSize(d, p):
+    """Groesse eines Filters ab p (p zeigt auf die Filter-ID)."""
+    fid = d[p]
+    q = p + 1
+    if fid == 0:
+        return 1 + 23
+    if fid == 1:
+        return 1 + 9
+    if fid == 2:
+        return 1 + 15
+    if fid == 3:
+        return 1 + 27
+    if fid in (4, 7):
+        n = d[q]
+        return 1 + 1 + n * 5 + 19
+    if fid == 5:
+        x, y = d[q], d[q + 1]
+        return 1 + 2 + 8 + 4 * x * y + 4 + 1
+    if fid == 6:
+        return 1 + 80
+    raise ValueError('Unbekannter Filter %d' % fid)
+
+
+def placeFilters(tag):
+    """(Anzahl, rohe Bytes) der Filterliste eines PlaceObject3, sonst (0, b'')."""
+    d = tag.data
+    if tag.code != TAG_PLACE_OBJECT3 or not (d[1] & 0x01):
+        return 0, b''
+    f1, f2 = d[0], d[1]
+    p = 4
+    if bool(f2 & 0x08) or (bool(f2 & 0x10) and bool(f1 & 0x02)):
+        p = d.index(b'\0', p) + 1
+    if f1 & 0x02:
+        p += 2
+    if f1 & 0x04:
+        p = _skipMatrix(d, p)
+    if f1 & 0x08:
+        p = _skipCxformAlpha(d, p)
+    if f1 & 0x10:
+        p += 2
+    if f1 & 0x20:
+        p = d.index(b'\0', p) + 1
+    if f1 & 0x40:
+        p += 2
+    count = d[p]
+    start = p + 1
+    q = start
+    for _ in range(count):
+        q += _filterSize(d, q)
+    return count, bytes(d[start:q])

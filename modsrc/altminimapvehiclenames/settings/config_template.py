@@ -107,7 +107,12 @@ CONFIG_TEMPLATE = '''{
     // soon as all other members are ready too.
     "squad-auto-start": %(squad-auto-start)s,
 
+    // Valid values: true/false (default: true)
+    // Gives every enemy platoon its own readable color: the minimap label
+    // (vehicle name + platoon number) is shown in the color of its platoon.
+    "enemy-squad-colors": %(enemy-squad-colors)s,
+
     // DO NOT touch "__version__" field
-    "__version__": 11
+    "__version__": 12
 }
 '''

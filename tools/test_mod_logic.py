@@ -91,6 +91,7 @@ g_configParams = _t.SimpleNamespace(
     enemySquadKeepVisibleOnAlt=_FakeParam(False),
     enemySquadNumberNormalSize=_FakeParam(False),
     enemySquadMarkerSpace=_FakeParam(False),
+    enemySquadColors=_FakeParam(True),
 )
 
 _stubParams = _t.ModuleType("altminimapvehiclenames.settings.config_param")
@@ -107,6 +108,16 @@ _sys.__path__ = []
 sys.modules["altminimapvehiclenames"] = _pkg
 sys.modules["altminimapvehiclenames.settings"] = _sys
 sys.modules["altminimapvehiclenames.settings.config_param"] = _stubParams
+# Echtes core/squad_colors.py (Zugfarben) als Untermodul laden.
+_core = _t.ModuleType("altminimapvehiclenames.core")
+_core.__path__ = []
+_squadColors = _t.ModuleType("altminimapvehiclenames.core.squad_colors")
+_scSrc = "modsrc/altminimapvehiclenames/core/squad_colors.py"
+exec(compile(open(_scSrc, encoding="utf-8").read(), _scSrc, "exec"), _squadColors.__dict__)
+_core.squad_colors = _squadColors
+_pkg.core = _core
+sys.modules["altminimapvehiclenames.core"] = _core
+sys.modules["altminimapvehiclenames.core.squad_colors"] = _squadColors
 
 ns = {"g_playerEvents": g_playerEvents}
 exec(compile(src, SRC, "exec"), ns)
@@ -145,6 +156,11 @@ class FakePlugin(object):
             self.ctrl_calls.append(v)
         self._parentObj.as_showVehiclesNameS = _as_show
     def _invoke(self, entry_id, name, *args):
+        # Bildwechsel (Zugfarben) separat, damit Namens-Checks unberuehrt bleiben
+        if name == "gotoAndStop":
+            self.frames = getattr(self, "frames", {})
+            self.frames[entry_id] = args[0]
+            return
         self.invoked.append((entry_id, name))
         self.all_invokes.append((entry_id, name, args))
     def _ArenaVehiclesPlugin__setActive(self, entry, active):
@@ -724,6 +740,57 @@ check("Reset: _vehInfo geleert", 9 not in ns["_vehInfo"])
 ns["_ensureInitialReset"](bpR)
 check("Reset: laeuft nur einmal", bpR.ctrl_calls == [False])
 
+
+# ---------------------------------------------------------------------------
+# Zugfarben (Minimap-Beschriftung) und kleine Ziffern ab 4
+# ---------------------------------------------------------------------------
+def _vinfo(name, squad, squadIndex):
+    return _t.SimpleNamespace(isSquadMan=lambda: squad, squadIndex=squadIndex, player=_t.SimpleNamespace(name=name),
+                              vehicleType=_t.SimpleNamespace(classTag="heavyTank"))
+
+def _colorPlugin():
+    cp = FakePlugin()
+    cp._getGuiPropsName = lambda props: "enemy"
+    cp._getDisplayedName = lambda vInfo: "EnemyTank"
+    cp._arenaDP = _t.SimpleNamespace(isSquadMan=lambda vid: False)
+    return cp
+
+ns["_orig_setVehicleInfo"] = lambda self, *a: None
+_sc = sys.modules["altminimapvehiclenames.core.squad_colors"]
+cp = _colorPlugin()
+setVI = _t.MethodType(ns["_patched_setVehicleInfo"], cp)
+for vid, squad, idx, enemy in ((11, True, 1, True), (12, True, 4, True), (13, True, 9, True),
+                               (14, False, 0, True), (15, True, 2, False)):
+    e = Entry(vid, enemy)
+    cp._entries[vid] = e
+    setVI(vid, e, _vinfo("P%d" % vid, squad, idx), None)
+check("Zugfarbe: Gegner-Zug 1 -> Bild 2", cp.frames.get(11) == 2)
+check("Zugfarbe: Gegner-Zug 4 -> Bild 5", cp.frames.get(12) == 5)
+check("Zugfarbe: Gegner-Zug 9 -> wieder Farbe 2 (Bild 3)", cp.frames.get(13) == 3)
+check("Zugfarbe: Gegner ohne Zug -> Bild 1", cp.frames.get(14) == 1)
+check("Zugfarbe: verbuendeter Zug -> Bild 1", cp.frames.get(15) == 1)
+check("Zugfarben: 7 Farben, Bild 1 Original", len(_sc.SQUAD_COLORS) == 7 and _sc.NORMAL_FRAME == 1)
+
+g_configParams.enemySquadColors.value = False
+cp2 = _colorPlugin()
+e = Entry(21, True); cp2._entries[21] = e
+_t.MethodType(ns["_patched_setVehicleInfo"], cp2)(21, e, _vinfo("X", True, 3), None)
+check("Zugfarben aus: Bild 1 (wie bisher)", cp2.frames.get(21) == 1)
+g_configParams.enemySquadColors.value = True
+
+g_configParams.enabled.value = False
+cp3 = _colorPlugin()
+e = Entry(31, True); cp3._entries[31] = e
+_t.MethodType(ns["_patched_setVehicleInfo"], cp3)(31, e, _vinfo("X", True, 3), None)
+check("Mod aus: trotzdem auf Bild 1 gestoppt", cp3.frames.get(31) == 1)
+g_configParams.enabled.value = True
+
+sd = ns["_superscriptDigits"]
+check("Zugnummer 1-3 hochgestellt wie bisher", sd("1") == u"\u00b9" and sd("2") == u"\u00b2" and sd("3") == u"\u00b3")
+check("Zugnummer 4: kleine Ziffer per HTML", sd("4") == u'<font size="7">4</font>')
+check("Zugnummer 12: hochgestellt", sd("12") == u"\u00b9\u00b2")
+check("Zugnummer 10: 1 hoch, 0 klein", sd("10") == u'\u00b9<font size="7">0</font>')
+check("Zugnummer ab 4 wird geloggt (einmal)", "4" in ns["_loggedSmallNumbers"])
 
 print("")
 if fails:

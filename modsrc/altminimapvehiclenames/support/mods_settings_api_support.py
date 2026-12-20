@@ -81,7 +81,10 @@ def _createTeamSettingsPart():
           body=Tr.ENEMY_SQUAD_NUMBER_NORMAL_SIZE_BODY),
       g_configParams.enemySquadMarkerSpace.renderParam(
           header=Tr.ENEMY_SQUAD_MARKER_SPACE_HEADER,
-          body=Tr.ENEMY_SQUAD_MARKER_SPACE_BODY)]
+          body=Tr.ENEMY_SQUAD_MARKER_SPACE_BODY),
+      g_configParams.enemySquadColors.renderParam(
+          header=Tr.ENEMY_SQUAD_COLORS_HEADER,
+          body=Tr.ENEMY_SQUAD_COLORS_BODY)]
 
 
 def _createPingSettingsPart():

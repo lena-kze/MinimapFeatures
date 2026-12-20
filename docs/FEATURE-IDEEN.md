@@ -151,3 +151,18 @@ Zug bereit sind, ohne dass ich überhaupt noch klicken muss.
 - Kurze Verzögerung/Abbruchmöglichkeit vor dem Start (z. B. 1–2 s mit Hinweis)?
 - Was, wenn jemand im Zug das Fahrzeug wechselt oder kurz „Nicht bereit“ geht?
 - Haken in der Garage pro Sitzung oder dauerhaft gespeichert?
+
+## Gegnerische Züge farbig + Zugnummern ab 4 (20.12.2026)
+
+**Status:** Minimap umgesetzt in 1.6.0 (Option `enemy-squad-colors`, Standard an). Spielerliste offen.
+
+- Zugnummern: Die Minimap-Schrift ($FieldFont) hat nur ¹²³. Ab 4 (und 0) kleine Ziffern per
+  `<font size="7">`. Jede solche Ausgabe steht im game.log ("Zugnummer ...").
+  **Im Spiel noch nicht bestätigt** – Lena testet mit einem 4er-Zug.
+- Zugfarben Minimap: 7 Farben (core/squad_colors.py), Zug n -> Farbe (n-1) mod 7.
+  Symbol VehicleEntry in minimapEntriesLibrary.swf hat 8 Bilder (1 = Original, 2-8 = Farben,
+  ColorMatrix auf beiden Beschriftungen, vorhandener Schatten bleibt). Die Mod stoppt jedes
+  Fahrzeug-Symbol per gotoAndStop. Log: "Zugfarbe: Fahrzeug ...".
+- Spielerliste (Hintergrund je Zug in derselben Farbe): aus Python nicht erreichbar
+  (BasePlayersPanelListItem setzt bg nur per Sichtbarkeit, Textfarben aus festen Farbschemata).
+  Braucht eigenen, korrekt kompilierten Flash-Code im Gefechts-Fenster -> ActionScript-SDK nötig.

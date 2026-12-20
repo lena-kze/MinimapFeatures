@@ -8,24 +8,25 @@ from altminimapvehiclenames.settings.config_param import g_configParams
 from altminimapvehiclenames.settings.config_param import TeamNamesMode
 from altminimapvehiclenames.settings.config_param import SquadNameContent
 from altminimapvehiclenames.settings.config_param import EnemySquadStarPosition
+from altminimapvehiclenames.core import squad_colors
 
 _logger = logging.getLogger(__name__)
 _logger.setLevel(logging.INFO)
 
 _TAG = '[AltMinimapVehiclenames] '
 
+# Die Minimap-Schrift ($FieldFont) kennt nur die hochgestellten Zeichen 1-3
+# (Latin-1). Fuer 0 und 4-9 fehlen die Zeichen (Kaestchen), deshalb werden
+# diese Ziffern als kleinere Schrift per HTML ausgegeben (die Beschriftung ist
+# ein HTML-Textfeld; die Spiel-Logik setzt danach nur Farbe, die Schriftgroesse
+# einzelner Zeichen bleibt erhalten). Jede solche Ausgabe wird geloggt.
 _SUPERSCRIPT_DIGITS = {
-    '0': u'\u2070',
     '1': u'\u00b9',
     '2': u'\u00b2',
     '3': u'\u00b3',
-    '4': u'\u2074',
-    '5': u'\u2075',
-    '6': u'\u2076',
-    '7': u'\u2077',
-    '8': u'\u2078',
-    '9': u'\u2079',
 }
+_SMALL_DIGIT_HTML = u'<font size="7">%s</font>'
+_loggedSmallNumbers = set()
 
 _ArenaVehiclesPlugin = None
 _altDown = False
@@ -102,7 +103,24 @@ def _superscriptNumber(number):
         return ''
     if not digits or digits.startswith('-'):
         return ''
-    return u''.join(_SUPERSCRIPT_DIGITS.get(digit, digit) for digit in digits)
+    return _superscriptDigits(digits)
+
+
+def _superscriptDigits(digits):
+    parts = []
+    small = False
+    for digit in digits:
+        if digit in _SUPERSCRIPT_DIGITS:
+            parts.append(_SUPERSCRIPT_DIGITS[digit])
+        else:
+            parts.append(_SMALL_DIGIT_HTML % digit)
+            small = True
+    text = u''.join(parts)
+    if small and digits not in _loggedSmallNumbers:
+        _loggedSmallNumbers.add(digits)
+        _log('Zugnummer %s: Ziffern ab 4 als kleine Schrift (HTML) ausgegeben: %r'
+             % (digits, text))
+    return text
 
 
 def _enemySquadMarker(info):
@@ -118,7 +136,7 @@ def _enemySquadMarker(info):
         if digits and not digits.startswith('-'):
             if g_configParams.enemySquadNumberNormalSize():
                 return digits
-            return u''.join(_SUPERSCRIPT_DIGITS.get(digit, digit) for digit in digits)
+            return _superscriptDigits(digits)
     return '*'
 
 
@@ -313,6 +331,18 @@ def _applyNameRules(plugin):
         _logger.info('%s Toggle n/a: as_showVehiclesNameS', _TAG)
     _applyAllNamesVisibility(plugin, _altDown)
     _applySquadNames(plugin, _altDown)
+    _applyAllLabelColors(plugin)
+
+
+def _applyAllLabelColors(plugin):
+    entries = getattr(plugin, '_entries', None)
+    if not entries:
+        return
+    for vehicleID, entry in entries.iteritems():
+        try:
+            squad_colors.applyLabelColor(plugin, entry, vehicleID, _vehInfo.get(vehicleID))
+        except Exception:
+            _logger.exception('%s Zugfarbe: Fehler bei einzel-Entry', _TAG)
 
 
 def _ensureInitialReset(plugin):
@@ -322,6 +352,8 @@ def _ensureInitialReset(plugin):
     _resetDone = True
     _altDown = False
     _vehInfo.clear()
+    squad_colors.reset()
+    _loggedSmallNumbers.clear()
     _applyNameRules(plugin)
 
 
@@ -352,6 +384,7 @@ def _patched_handleShowExtendedInfo(self, event):
         _altDown = isDown
         _applyAllNamesVisibility(self, isDown)
         _applySquadNames(self, isDown)
+        _applyAllLabelColors(self)
     except Exception:
         _logger.exception('%s Fehler in _patched_handleShowExtendedInfo', _TAG)
 
@@ -359,6 +392,8 @@ def _patched_handleShowExtendedInfo(self, event):
 def _patched_setVehicleInfo(self, vehicleID, entry, vInfo, guiProps, isSpotted=False):
     if not _modEnabled():
         _orig_setVehicleInfo(self, vehicleID, entry, vInfo, guiProps, isSpotted)
+        # Symbol hat mehrere Bilder (Zugfarben): immer auf Bild 1 stoppen.
+        squad_colors.applyLabelColor(self, entry, vehicleID, None)
         return
     _ensureInitialReset(self)
     _orig_setVehicleInfo(self, vehicleID, entry, vInfo, guiProps, isSpotted)
@@ -378,6 +413,7 @@ def _patched_setVehicleInfo(self, vehicleID, entry, vInfo, guiProps, isSpotted=F
             'squadIndex': getattr(vInfo, 'squadIndex', 0),
         }
         _vehInfo[vehicleID] = info
+        squad_colors.applyLabelColor(self, entry, vehicleID, info)
         _applyEntryNameVisibility(self, entry, _altDown, info)
         if isSquad and isEnemy and g_configParams.markEnemySquads():
             self._invoke(entry.getID(), 'setVehicleInfo', vehicleID,
@@ -392,6 +428,7 @@ def _patched_setVehicleInfo(self, vehicleID, entry, vInfo, guiProps, isSpotted=F
                          info['guiPropsName'], '')
     except Exception:
         _logger.exception('%s Fehler in _patched_setVehicleInfo', _TAG)
+        squad_colors.applyLabelColor(self, entry, vehicleID, None)
 
 
 def _patched_setActive(self, entry, active):
@@ -453,6 +490,8 @@ def _applyPatch():
         return
     _altDown = False
     _vehInfo.clear()
+    squad_colors.reset()
+    _loggedSmallNumbers.clear()
     _resetDone = False
     cls = _importPlugin()
     _orig_handleShowExtendedInfo = cls._ArenaVehiclesPlugin__handleShowExtendedInfo
@@ -494,6 +533,8 @@ def _removePatch():
     _PATCHED = False
     _altDown = False
     _vehInfo.clear()
+    squad_colors.reset()
+    _loggedSmallNumbers.clear()
     _resetDone = False
     _log('Patch entfernt.')
 
@@ -505,6 +546,8 @@ def _resetBattleState():
     global _altDown, _resetDone
     _altDown = False
     _vehInfo.clear()
+    squad_colors.reset()
+    _loggedSmallNumbers.clear()
     _resetDone = False
 
 
