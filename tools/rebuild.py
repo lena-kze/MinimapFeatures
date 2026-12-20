@@ -26,7 +26,7 @@ WOTMOD = os.path.join(BUILD_DIR, MOD_NAME + ".wotmod")
 
 # WoT-Installationsziel (wird zur Laufzeit geprueft)
 MODS_DIRS = [
-    "/mnt/j/Wargaming/World_of_Tanks_EU/mods/2.4.0.0",
+    "/mnt/j/Wargaming/World_of_Tanks_EU/mods/2.4.2.2",
 ]
 CUSTOM_MODS_DIR = "/mnt/j/Wargaming/World_of_Tanks_EU/Aslain_Modpack/Custom_mods/mods/version"
 
