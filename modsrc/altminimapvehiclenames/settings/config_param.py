@@ -90,8 +90,10 @@ class ConfigParams(object):
             'enemy-squad-number-style'], list(_SQUAD_NUMBER_STYLE_OPTIONS),
             defaultValue=SquadNumberStyle.MIXED,
             disabledValue=SquadNumberStyle.MIXED)
-        self.enemySquadColors = BooleanParam([
-            'enemy-squad-colors'], defaultValue=True, disabledValue=False)
+        self.enemySquadColorsMinimap = BooleanParam([
+            'enemy-squad-colors-minimap'], defaultValue=True, disabledValue=False)
+        self.enemySquadColorsPanel = BooleanParam([
+            'enemy-squad-colors-panel'], defaultValue=True, disabledValue=False)
         self.squadReadyButton = BooleanParam([
             'squad-ready-button'], defaultValue=True, disabledValue=False)
         self.squadReadyOneClick = BooleanParam([

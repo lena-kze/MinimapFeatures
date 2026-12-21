@@ -110,11 +110,6 @@
     "Bist du Zugführer und selbst bereit, startet das Gefecht automatisch, sobald alle anderen im Zug bereit sind (auch im 2er-Zug).\n",
     "Bereit gehen musst du weiterhin selbst. Brichst du die Gefechtssuche ab, startet es erst wieder, nachdem jemand kurz nicht bereit war."
   ],
-  "enemy-squad-colors.header": "Gegnerische Züge farbig",
-  "enemy-squad-colors.body": [
-    "Jeder gegnerische Zug bekommt eine eigene, gut lesbare Farbe (nach seiner Zugnummer aus der Teamliste). Auf der Minimap erscheint die Beschriftung (Fahrzeugname und Zugnummer) in dieser Farbe, in der Spielerliste wird der Zeilen-Hintergrund dieser Spieler in derselben Farbe getönt.\n",
-    "So erkennst du schneller, welche Fahrzeuge zusammen im Zug sind und wo sie auf der Minimap stehen. Ausgeschaltet bleibt alles wie bisher."
-  ],
   "enemy-squad-number-style.header": "Darstellung der Zugnummer",
   "enemy-squad-number-style.body": [
     "Die Minimap-Schrift kennt nur ¹ ² ³ als hochgestellte Zeichen. Ab 4 erscheint die Zugnummer deshalb als kleine Ziffer.\n",
@@ -123,5 +118,15 @@
     "Gilt nicht, wenn „Zugnummern in normaler Größe“ aktiv ist."
   ],
   "number-style.option.mixed": "¹²³ hoch, ab 4 klein",
-  "number-style.option.small": "Alle klein"
+  "number-style.option.small": "Alle klein",
+  "enemy-squad-colors-minimap.header": "Gegnerische Züge farbig: Minimap",
+  "enemy-squad-colors-minimap.body": [
+    "Jeder gegnerische Zug bekommt eine eigene, gut lesbare Farbe (nach seiner Zugnummer aus der Teamliste). Auf der Minimap erscheint die Beschriftung (Fahrzeugname und Zugnummer) in dieser Farbe.\n",
+    "Die Farben sind dieselben wie in der Spielerliste. Ausgeschaltet bleibt die Minimap wie bisher."
+  ],
+  "enemy-squad-colors-panel.header": "Gegnerische Züge farbig: Spielerliste",
+  "enemy-squad-colors-panel.body": [
+    "In der Spielerliste wird der Zeilen-Hintergrund lebender Spieler gegnerischer Züge in der Zugfarbe getönt (dieselben Farben wie auf der Minimap).\n",
+    "Zerstörte Spieler sehen ganz normal aus. Ausgeschaltet bleibt die Spielerliste wie bisher."
+  ]
 }

@@ -91,7 +91,8 @@ g_configParams = _t.SimpleNamespace(
     enemySquadKeepVisibleOnAlt=_FakeParam(False),
     enemySquadNumberNormalSize=_FakeParam(False),
     enemySquadMarkerSpace=_FakeParam(False),
-    enemySquadColors=_FakeParam(True),
+    enemySquadColorsMinimap=_FakeParam(True),
+    enemySquadColorsPanel=_FakeParam(True),
     enemySquadNumberStyle=_FakeParam("mixed"),
 )
 
@@ -784,17 +785,21 @@ pc = _sc.panelColors(_FakeArenaDP([_pinfo(1, 2, True, 1), _pinfo(2, 2, True, 3),
                                    _pinfo(4, 1, True, 1), _pinfo(5, 2, True, 8)]))
 check("Spielerliste: nur gegnerische Zuege, gleiche Farben wie Minimap",
       pc == {"1": 0xFFD740, "2": 0xFF80AB, "5": 0xFFD740})
-g_configParams.enemySquadColors.value = False
-check("Spielerliste: Funktion aus -> keine Farben", _sc.panelColors(_FakeArenaDP([_pinfo(1, 2, True, 1)])) == {})
-g_configParams.enemySquadColors.value = True
+g_configParams.enemySquadColorsPanel.value = False
+check("Spielerliste aus -> keine Farben", _sc.panelColors(_FakeArenaDP([_pinfo(1, 2, True, 1)])) == {})
+check("Spielerliste aus: Minimap bleibt an", _sc.minimapEnabled() and _sc.anyEnabled())
+g_configParams.enemySquadColorsPanel.value = True
+check("Farbliste fuer Flash", _sc.palette()[0] == 0xFFD740 and len(_sc.palette()) == 7)
 check("Zugfarben: 7 Farben, Bild 1 Original", len(_sc.SQUAD_COLORS) == 7 and _sc.NORMAL_FRAME == 1)
 
-g_configParams.enemySquadColors.value = False
+g_configParams.enemySquadColorsMinimap.value = False
 cp2 = _colorPlugin()
 e = Entry(21, True); cp2._entries[21] = e
 _t.MethodType(ns["_patched_setVehicleInfo"], cp2)(21, e, _vinfo("X", True, 3), None)
-check("Zugfarben aus: Bild 1 (wie bisher)", cp2.frames.get(21) == 1)
-g_configParams.enemySquadColors.value = True
+check("Zugfarben Minimap aus: Bild 1 (wie bisher)", cp2.frames.get(21) == 1)
+check("Zugfarben Minimap aus: Spielerliste trotzdem an",
+      _sc.panelColors(_FakeArenaDP([_pinfo(1, 2, True, 1)])) == {"1": 0xFFD740})
+g_configParams.enemySquadColorsMinimap.value = True
 
 g_configParams.enabled.value = False
 cp3 = _colorPlugin()

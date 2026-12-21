@@ -108,10 +108,14 @@ CONFIG_TEMPLATE = '''{
     "squad-auto-start": %(squad-auto-start)s,
 
     // Valid values: true/false (default: true)
-    // Gives every enemy platoon its own readable color: the minimap label
-    // (vehicle name + platoon number) is shown in the color of its platoon,
-    // the players panel row background is tinted in the same color.
-    "enemy-squad-colors": %(enemy-squad-colors)s,
+    // Every enemy platoon gets its own readable color (same color in both places).
+    // Minimap: the label (vehicle name + platoon number) is shown in that color.
+    "enemy-squad-colors-minimap": %(enemy-squad-colors-minimap)s,
+
+    // Valid values: true/false (default: true)
+    // Players panel: the row background of living platoon members is tinted
+    // in the platoon color. Destroyed players keep the normal look.
+    "enemy-squad-colors-panel": %(enemy-squad-colors-panel)s,
 
     // Valid values: ["mixed", "small"] (default: "mixed")
     // How superscript platoon numbers are drawn: "mixed" = 1-3 as superscript
@@ -119,6 +123,6 @@ CONFIG_TEMPLATE = '''{
     "enemy-squad-number-style": %(enemy-squad-number-style)s,
 
     // DO NOT touch "__version__" field
-    "__version__": 13
+    "__version__": 14
 }
 '''

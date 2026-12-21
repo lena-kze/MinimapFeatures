@@ -109,11 +109,6 @@
     "If you are platoon commander and ready yourself, the battle starts automatically as soon as all other members are ready (also with only two players).\n",
     "You still set yourself ready. If you cancel the battle search, it only starts again after someone was not ready in between."
   ],
-  "enemy-squad-colors.header": "Color enemy platoons",
-  "enemy-squad-colors.body": [
-    "Every enemy platoon gets its own readable color (by its platoon number from the team list). On the minimap the label (vehicle name and platoon number) is shown in that color, and in the players panel the row background of these players is tinted in the same color.\n",
-    "This makes it easier to see which vehicles play together and where they are on the minimap. When switched off everything stays as before."
-  ],
   "enemy-squad-number-style.header": "Platoon number style",
   "enemy-squad-number-style.body": [
     "The minimap font only has ¹ ² ³ as superscript characters, so from 4 on the platoon number is drawn as a small digit.\n",
@@ -122,5 +117,15 @@
     "Not used when normal-size platoon numbers are enabled."
   ],
   "number-style.option.mixed": "¹²³ superscript, 4+ small",
-  "number-style.option.small": "All small"
+  "number-style.option.small": "All small",
+  "enemy-squad-colors-minimap.header": "Color enemy platoons: minimap",
+  "enemy-squad-colors-minimap.body": [
+    "Every enemy platoon gets its own readable color (by its platoon number from the team list). On the minimap the label (vehicle name and platoon number) is shown in that color.\n",
+    "The colors are the same as in the players panel. When switched off the minimap stays as before."
+  ],
+  "enemy-squad-colors-panel.header": "Color enemy platoons: players panel",
+  "enemy-squad-colors-panel.body": [
+    "In the players panel the row background of living enemy platoon members is tinted in the platoon color (same colors as on the minimap).\n",
+    "Destroyed players look normal. When switched off the players panel stays as before."
+  ]
 }

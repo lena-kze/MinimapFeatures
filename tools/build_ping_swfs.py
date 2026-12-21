@@ -182,13 +182,11 @@ def addLabelColorFrames(swf, className, childNames, colors):
         raise RuntimeError('%s: Kind-Objekte fehlen: %s' % (className, missing))
     if [t.code for t in sprite.tags[-2:]] != [TAG_SHOW_FRAME, TAG_END]:
         raise RuntimeError('%s: unerwartetes Ende der Zeitleiste' % className)
-    frames = []
-    for color in colors:
-        m = solidColorMatrix(color)
-        for n in childNames:
-            depth, (count, raw) = places[n]
-            frames.append(colorMatrixMove(depth, m, raw, count))
-        frames.append(Tag(TAG_SHOW_FRAME, b''))
+    # Die Zusatzbilder sind reine Markierungen (leere Bilder): Das Spiel
+    # veraendert die Textfelder per Skript, daher wuerde Flash Filter aus der
+    # Zeitleiste ohnehin ignorieren (im Spiel bestaetigt). Die Farbe setzt das
+    # eigene Flash-Modul anhand von currentFrame.
+    frames = [Tag(TAG_SHOW_FRAME, b'') for _ in colors]
     sprite.tags = sprite.tags[:-1] + frames + [sprite.tags[-1]]
     sprite.frameCount = 1 + len(colors)
     swf.tags[index] = sprite.toTag()

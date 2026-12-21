@@ -154,7 +154,7 @@ Zug bereit sind, ohne dass ich überhaupt noch klicken muss.
 
 ## Gegnerische Züge farbig + Zugnummern ab 4 (20.12.2026)
 
-**Status:** Minimap umgesetzt in 1.6.0 (Option `enemy-squad-colors`, Standard an). Spielerliste offen.
+**Status:** 1.6.0, Optionen `enemy-squad-colors-minimap` und `enemy-squad-colors-panel` (beide Standard an, getrennt schaltbar). Spielerliste im Spiel bestätigt (21.12.2026); Minimap per Zusatzbildern ging NICHT (Textfelder werden vom Spiel per Skript verändert, Flash ignoriert dann Zeitleisten-Filter) -> Minimap-Färbung jetzt im Flash-Modul, Bildnummer nur noch Markierung. Tote Spieler in der Liste ungetönt.
 
 - Zugnummern: Die Minimap-Schrift ($FieldFont) hat nur ¹²³. Ab 4 (und 0) kleine Ziffern per
   `<font size="7">`. Jede solche Ausgabe steht im game.log ("Zugnummer ...").

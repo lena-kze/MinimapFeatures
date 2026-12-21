@@ -20,7 +20,8 @@ class ConfigVersion(object):
     V11 = 11
     V12 = 12
     V13 = 13
-    CURRENT = V13
+    V14 = 14
+    CURRENT = V14
 
 
 def _migrateV1ToV2(configDict):
@@ -84,6 +85,13 @@ def _migrateV12ToV13(configDict):
     configDict.setdefault('enemy-squad-number-style', 'mixed')
 
 
+def _migrateV13ToV14(configDict):
+    # V14: Zugfarben getrennt fuer Minimap und Spielerliste schaltbar.
+    old = configDict.pop('enemy-squad-colors', True)
+    configDict.setdefault('enemy-squad-colors-minimap', old)
+    configDict.setdefault('enemy-squad-colors-panel', old)
+
+
 _MIGRATIONS = {
     ConfigVersion.V2: _migrateV1ToV2,
     ConfigVersion.V3: _migrateV2ToV3,
@@ -96,6 +104,7 @@ _MIGRATIONS = {
     ConfigVersion.V11: _migrateV10ToV11,
     ConfigVersion.V12: _migrateV11ToV12,
     ConfigVersion.V13: _migrateV12ToV13,
+    ConfigVersion.V14: _migrateV13ToV14,
 }
 
 

@@ -1,6 +1,7 @@
-# Minimap Features - Zugfarben in der Spielerliste (Players Panel)
+# Minimap Features - Zugfarben in Spielerliste und Minimap (Flash-Modul)
 #
-# Die Spielerliste laesst sich aus Python nicht einfaerben. Deshalb laedt die
+# Spielerliste und Minimap-Beschriftung lassen sich aus Python nicht
+# einfaerben. Deshalb laedt die
 # Mod im Gefecht ein eigenes, kleines Flash-Modul (minimapFeaturesBattle.swf,
 # Quelltext in flashsrc/, gebaut mit tools/build_flash.py):
 #
@@ -9,10 +10,14 @@
 #   2. Das Fenster haengt die Komponente PanelColors an die Gefechtsseite und
 #      meldet sie unter "MinimapFeaturesPanelColorsUI" an. Python erzeugt dazu
 #      PanelColorsComponent (unten).
-#   3. PanelColorsComponent schickt die Farben (vehicleID -> 0xRRGGBB) an
-#      Flash. Flash faerbt nur die vorhandenen Hintergrund-Grafiken der Zeile.
+#   3. PanelColorsComponent schickt
+#      - die Farben fuer die Spielerliste (vehicleID -> 0xRRGGBB). Flash
+#        toent nur die Hintergruende lebender Spieler; Tote bleiben normal.
+#      - die Farbliste fuer die Minimap. Flash liest die Bildnummer jedes
+#        Fahrzeug-Symbols (von squad_colors per gotoAndStop gesetzt) und setzt
+#        den Farbfilter auf dessen Beschriftung.
 #
-# Ist "Gegnerische Zuege farbig" aus, wird nichts geladen.
+# Sind beide Schalter aus, wird nichts geladen.
 
 import logging
 
@@ -32,6 +37,8 @@ STRENGTH = 0.5
 
 _orig_populate = None
 _registered = False
+_active = None  # angemeldete PanelColorsComponent (oder None)
+_refreshPending = False
 
 
 def _log(message):
@@ -46,6 +53,22 @@ def _entitiesFactory():
         from helpers import dependency
         from skeletons.gui.impl import IGuiLoader
         return dependency.instance(IGuiLoader).entitiesFactory
+
+
+def _onLabelFrameChanged():
+    # Mehrere Wechsel im selben Moment zu einem Auffrischen zusammenfassen
+    global _refreshPending
+    if _active is None or _refreshPending:
+        return
+    _refreshPending = True
+    BigWorld.callback(0.0, _refreshMinimap)
+
+
+def _refreshMinimap():
+    global _refreshPending
+    _refreshPending = False
+    if _active is not None:
+        _active.refreshMinimap()
 
 
 def _makeComponentClass():
@@ -63,8 +86,17 @@ def _makeComponentClass():
             self._lastSent = None
 
         def _populate(self):
+            global _active
             super(PanelColorsComponent, self)._populate()
-            _log('Flash-Modul angemeldet')
+            _active = self
+            _log('Flash-Modul angemeldet (Minimap %s, Spielerliste %s)'
+                 % ('an' if squad_colors.minimapEnabled() else 'aus',
+                    'an' if squad_colors.panelEnabled() else 'aus'))
+            try:
+                self.flashObject.as_setMinimapPalette(squad_colors.palette(),
+                                                      squad_colors.minimapEnabled())
+            except Exception:
+                _logger.exception('%s Minimap-Farben nicht gesendet', _TAG)
             arena = getattr(BigWorld.player(), 'arena', None)
             if arena is not None:
                 arena.onVehicleAdded += self._onArenaChanged
@@ -74,6 +106,9 @@ def _makeComponentClass():
             self._send()
 
         def _dispose(self):
+            global _active
+            if _active is self:
+                _active = None
             self._disposed = True
             arena, self._arena = self._arena, None
             if arena is not None:
@@ -89,6 +124,14 @@ def _makeComponentClass():
             # Die Arena-Daten werden erst nach diesem Ereignis aktualisiert.
             BigWorld.callback(0.0, self._send)
 
+        def refreshMinimap(self):
+            if self._disposed or not self._isDAAPIInited():
+                return
+            try:
+                self.flashObject.as_refreshMinimap()
+            except Exception:
+                _logger.exception('%s Minimap-Farben nicht aufgefrischt', _TAG)
+
         def py_log(self, message):
             _log('Flash: %s' % message)
 
@@ -101,7 +144,7 @@ def _makeComponentClass():
                 summary = sorted(colors.items())
                 if summary != self._lastSent:
                     self._lastSent = summary
-                    _log('%d Spieler gegnerischer Zuege eingefaerbt: %s'
+                    _log('%d Spieler gegnerischer Zuege in der Liste: %s'
                          % (len(colors), ', '.join('%s=#%06X' % (k, v) for k, v in summary)))
             except Exception:
                 _logger.exception('%s Spielerliste: Farben nicht gesendet', _TAG)
@@ -141,7 +184,7 @@ def _loadInjector():
 def _patched_populate(self):
     _orig_populate(self)
     try:
-        if squad_colors.featureEnabled():
+        if squad_colors.anyEnabled():
             BigWorld.callback(0.0, _loadInjector)
     except Exception:
         _logger.exception('%s Spielerliste: Start fehlgeschlagen', _TAG)
@@ -151,6 +194,7 @@ def init():
     global _orig_populate
     try:
         _register()
+        squad_colors.onLabelFrameChanged = _onLabelFrameChanged
         from gui.Scaleform.daapi.view.battle.shared.page import SharedPage
         if _orig_populate is None:
             _orig_populate = SharedPage._populate
@@ -162,6 +206,7 @@ def init():
 
 def fini():
     global _orig_populate
+    squad_colors.onLabelFrameChanged = None
     try:
         if _orig_populate is not None:
             from gui.Scaleform.daapi.view.battle.shared.page import SharedPage

@@ -4,16 +4,21 @@
 # in der Teamliste) eine eigene, gut lesbare Farbe. Auf der Minimap wird die
 # Beschriftung (Fahrzeugname + Zugnummer) in dieser Farbe angezeigt.
 #
-# Technik (wie bei den blauen Zug-Pings, kein neu kompiliertes ActionScript):
-#   tools/build_ping_swfs.py gibt dem Minimap-Symbol "VehicleEntry" je Farbe
-#   ein weiteres Bild, in dem die beiden Beschriftungs-Textfelder einen
-#   ColorMatrixFilter in dieser Farbe tragen. Bild 1 ist das Original. Die Mod
-#   schaltet mit der eingebauten Flash-Methode gotoAndStop auf das passende
-#   Bild. Da das Symbol jetzt mehrere Bilder hat, MUSS jedes Fahrzeug-Symbol
-#   gestoppt werden (sonst wuerde es durch die Farben laufen) - deshalb ruft
-#   applyLabelColor() immer gotoAndStop auf, auch wenn die Funktion aus ist.
+# Technik Minimap:
+#   tools/build_ping_swfs.py gibt dem Minimap-Symbol "VehicleEntry" 8 Bilder
+#   (1 = Original, 2.. = Zugfarbe). Die Mod schaltet jedes Fahrzeug-Symbol mit
+#   gotoAndStop auf sein Bild. Weil das Spiel die Textfelder per Skript
+#   veraendert, ignoriert Flash die Filter der Zusatzbilder (im Spiel
+#   bestaetigt). Die Bildnummer dient daher nur als Markierung: das eigene
+#   Flash-Modul (panel_colors.py, flashsrc/) liest currentFrame jedes
+#   Fahrzeug-Symbols und setzt den Farbfilter auf die Textfelder selbst.
+#   Weil das Symbol mehrere Bilder hat, MUSS jedes Fahrzeug-Symbol gestoppt
+#   werden - deshalb ruft applyLabelColor() immer gotoAndStop auf.
 #
-# Die Farbliste ist die einzige Quelle: build_ping_swfs.py liest sie von hier.
+# Technik Spielerliste: siehe panel_colors.py.
+#
+# Die Farbliste ist die einzige Quelle: build_ping_swfs.py und das
+# Flash-Modul bekommen sie von hier.
 
 import logging
 
@@ -40,13 +45,33 @@ SQUAD_COLORS = [
 # vehicleID -> zuletzt gesetztes Bild (nur fuer das Log, ein Eintrag pro Wechsel)
 _lastFrame = {}
 
+# Wird von panel_colors gesetzt: Flash-Modul ueber geaenderte Bilder informieren
+onLabelFrameChanged = None
 
-def featureEnabled():
+
+def _param(name):
     try:
-        return bool(g_configParams.enabled() and g_configParams.enemySquadColors())
+        return bool(g_configParams.enabled() and getattr(g_configParams, name)())
     except Exception:
-        _logger.exception('%s Einstellung enemy-squad-colors nicht lesbar', _TAG)
+        _logger.exception('%s Einstellung %s nicht lesbar', _TAG, name)
         return False
+
+
+def minimapEnabled():
+    return _param('enemySquadColorsMinimap')
+
+
+def panelEnabled():
+    return _param('enemySquadColorsPanel')
+
+
+def anyEnabled():
+    return minimapEnabled() or panelEnabled()
+
+
+def palette():
+    """Farben als Zahlen 0xRRGGBB; Index 0 = Bild 2."""
+    return [int(color[1:], 16) for color in SQUAD_COLORS]
 
 
 def colorIndex(squadIndex):
@@ -66,7 +91,7 @@ def colorFor(squadIndex):
 
 def labelFrameFor(info):
     """Bild fuer die Minimap-Beschriftung: 1 = Original, 2.. = Zugfarbe."""
-    if info is None or not featureEnabled():
+    if info is None or not minimapEnabled():
         return NORMAL_FRAME
     if not (info.get('isEnemy') and info.get('isSquad')):
         return NORMAL_FRAME
@@ -85,6 +110,11 @@ def applyLabelColor(plugin, entry, vehicleID, info):
         return
     if _lastFrame.get(vehicleID) != frame:
         _lastFrame[vehicleID] = frame
+        if onLabelFrameChanged is not None:
+            try:
+                onLabelFrameChanged()
+            except Exception:
+                _logger.exception('%s Zugfarbe: Flash-Modul nicht benachrichtigt', _TAG)
         if frame != NORMAL_FRAME:
             _logger.info(_TAG + 'Zugfarbe: Fahrzeug %s, Zug %s -> %s (Bild %d)'
                          % (vehicleID, info.get('squadIndex'), colorFor(info.get('squadIndex')), frame))
@@ -94,7 +124,7 @@ def panelColors(arenaDP):
     """Farben fuer die Spielerliste: {'vehicleID': 0xRRGGBB} fuer alle
     Spieler gegnerischer Zuege (gleiche Zuordnung wie auf der Minimap)."""
     result = {}
-    if arenaDP is None or not featureEnabled():
+    if arenaDP is None or not panelEnabled():
         return result
     for vInfo in arenaDP.getVehiclesInfoIterator():
         try:
