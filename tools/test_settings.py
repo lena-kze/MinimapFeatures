@@ -78,7 +78,7 @@ class _StubResMgr(object):
         fp = os.path.join(TRANS_DIR, name)
         if not os.path.isfile(fp):
             return None
-        with open(fp, "r") as f:
+        with open(fp, "r", encoding="utf-8") as f:
             return _StubSection(f.read())
 
 

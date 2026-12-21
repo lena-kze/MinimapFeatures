@@ -33,7 +33,7 @@ def check(name, cond):
 
 
 def load_language(name):
-    with open(os.path.join(TRANS_DIR, name), "r") as f:
+    with open(os.path.join(TRANS_DIR, name), "r", encoding="utf-8") as f:
         return json.load(f)
 
 
