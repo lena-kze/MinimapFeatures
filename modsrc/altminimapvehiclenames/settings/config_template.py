@@ -122,7 +122,13 @@ CONFIG_TEMPLATE = '''{
     // characters, 4 and up as small digits; "small" = all digits small.
     "enemy-squad-number-style": %(enemy-squad-number-style)s,
 
+    // Valid values: true/false (default: false)
+    // "Thorben ist salty": EU3 no longer exists. The login screen no longer
+    // lists EU3, the automatic server choice never picks it, and a saved EU3
+    // server is replaced by the automatic choice. Takes effect at next login.
+    "thorben-ist-salty": %(thorben-ist-salty)s,
+
     // DO NOT touch "__version__" field
-    "__version__": 14
+    "__version__": 15
 }
 '''

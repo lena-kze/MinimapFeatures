@@ -127,5 +127,12 @@
   "enemy-squad-colors-panel.body": [
     "In the players panel the row background of living enemy platoon members is tinted in the platoon color (same colors as on the minimap).\n",
     "Destroyed players look normal. When switched off the players panel stays as before."
+  ],
+  "server-settings.label": "Login server",
+  "thorben-ist-salty.header": "Thorben ist salty",
+  "thorben-ist-salty.body": [
+    "When this option is enabled, EU3 no longer exists.\n",
+    "At login the game no longer connects to EU3 automatically: EU3 is missing from the server list, the automatic server choice never picks it, and a saved EU3 server is replaced by the automatic choice.\n",
+    "Takes effect at the next login."
   ]
 }

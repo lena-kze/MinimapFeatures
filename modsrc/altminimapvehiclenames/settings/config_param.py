@@ -100,6 +100,8 @@ class ConfigParams(object):
             'squad-ready-one-click'], defaultValue=False, disabledValue=False)
         self.squadAutoStart = BooleanParam([
             'squad-auto-start'], defaultValue=False, disabledValue=False)
+        self.thorbenIstSalty = BooleanParam([
+            'thorben-ist-salty'], defaultValue=False, disabledValue=False)
 
     @staticmethod
     def items():

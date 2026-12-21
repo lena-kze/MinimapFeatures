@@ -21,7 +21,8 @@ class ConfigVersion(object):
     V12 = 12
     V13 = 13
     V14 = 14
-    CURRENT = V14
+    V15 = 15
+    CURRENT = V15
 
 
 def _migrateV1ToV2(configDict):
@@ -92,6 +93,11 @@ def _migrateV13ToV14(configDict):
     configDict.setdefault('enemy-squad-colors-panel', old)
 
 
+def _migrateV14ToV15(configDict):
+    # V15: "Thorben ist salty" (EU3 ausblenden), Standard aus.
+    configDict.setdefault('thorben-ist-salty', False)
+
+
 _MIGRATIONS = {
     ConfigVersion.V2: _migrateV1ToV2,
     ConfigVersion.V3: _migrateV2ToV3,
@@ -105,6 +111,7 @@ _MIGRATIONS = {
     ConfigVersion.V12: _migrateV11ToV12,
     ConfigVersion.V13: _migrateV12ToV13,
     ConfigVersion.V14: _migrateV13ToV14,
+    ConfigVersion.V15: _migrateV14ToV15,
 }
 
 

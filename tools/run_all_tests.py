@@ -15,7 +15,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, os.pardir))
-SUITES = ["test_mod_logic.py", "test_settings.py", "test_translations.py", "test_ping_colors.py", "test_ready_button.py"]
+SUITES = ["test_mod_logic.py", "test_settings.py", "test_translations.py", "test_ping_colors.py", "test_ready_button.py", "test_server_filter.py"]
 
 
 def main():

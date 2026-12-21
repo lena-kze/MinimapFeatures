@@ -128,5 +128,12 @@
   "enemy-squad-colors-panel.body": [
     "In der Spielerliste wird der Zeilen-Hintergrund lebender Spieler gegnerischer Züge in der Zugfarbe getönt (dieselben Farben wie auf der Minimap).\n",
     "Zerstörte Spieler sehen ganz normal aus. Ausgeschaltet bleibt die Spielerliste wie bisher."
+  ],
+  "server-settings.label": "Login-Server",
+  "thorben-ist-salty.header": "Thorben ist salty",
+  "thorben-ist-salty.body": [
+    "Wenn diese Option aktiviert ist, existiert EU3 nicht mehr.\n",
+    "Beim Login verbindet das Spiel nicht mehr automatisch mit EU3: EU3 fehlt in der Serverauswahl, die automatische Serverwahl nimmt es nie, und ein gespeichertes EU3 wird durch die automatische Wahl ersetzt.\n",
+    "Wirkt ab dem nächsten Login."
   ]
 }

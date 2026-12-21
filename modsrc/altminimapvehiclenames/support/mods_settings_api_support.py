@@ -16,7 +16,7 @@ modDisplayName = 'Minimap Features'
 def registerSoftDependencySupport():
     template = {'modDisplayName': (modDisplayName), 
        'enabled': (g_configParams.enabled.defaultMsaValue), 
-       'column1': (_createTeamSettingsPart() + _endSection() + _createPingSettingsPart() + _endSection() + _createReadySettingsPart() + _endSection() + _createCreditsPart())}
+       'column1': (_createTeamSettingsPart() + _endSection() + _createPingSettingsPart() + _endSection() + _createReadySettingsPart() + _endSection() + _createServerSettingsPart() + _endSection() + _createCreditsPart())}
     g_modsSettingsApi.setModTemplate(modLinkage, template, onModSettingsChanged)
 
 
@@ -103,6 +103,11 @@ def _createReadySettingsPart():
      g_configParams.squadReadyButton.renderParam(header=Tr.SQUAD_READY_BUTTON_HEADER, body=Tr.SQUAD_READY_BUTTON_BODY),
      g_configParams.squadReadyOneClick.renderParam(header=Tr.SQUAD_READY_ONE_CLICK_HEADER, body=Tr.SQUAD_READY_ONE_CLICK_BODY),
      g_configParams.squadAutoStart.renderParam(header=Tr.SQUAD_AUTO_START_HEADER, body=Tr.SQUAD_AUTO_START_BODY)]
+
+
+def _createServerSettingsPart():
+    return [{'type': 'Label', 'text': (Tr.SERVER_SETTINGS_LABEL)}] + _emptyLine(2) + [
+     g_configParams.thorbenIstSalty.renderParam(header=Tr.THORBEN_IST_SALTY_HEADER, body=Tr.THORBEN_IST_SALTY_BODY)]
 
 
 def _createCreditsPart():
