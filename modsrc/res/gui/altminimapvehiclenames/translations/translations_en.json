@@ -132,7 +132,18 @@
   "thorben-ist-salty.header": "Thorben ist salty",
   "thorben-ist-salty.body": [
     "When this option is enabled, EU3 no longer exists.\n",
-    "At login the game no longer connects to EU3 automatically: EU3 is missing from the server list, the automatic server choice never picks it, and a saved EU3 server is replaced by the automatic choice.\n",
+    "At login the game no longer connects to EU3 automatically: EU3 is missing from the server list at login and in the garage, the automatic server choice never picks it, and a saved EU3 server is replaced by the automatic choice.\n",
     "Takes effect at the next login."
+  ],
+  "enemy-squad-color-1.header": "Color platoon 1",
+  "enemy-squad-color-2.header": "Color platoon 2",
+  "enemy-squad-color-3.header": "Color platoon 3",
+  "enemy-squad-color-4.header": "Color platoon 4",
+  "enemy-squad-color-5.header": "Color platoon 5",
+  "enemy-squad-color-6.header": "Color platoon 6",
+  "enemy-squad-color-7.header": "Color platoon 7",
+  "enemy-squad-color.body": [
+    "Color of this enemy platoon on the minimap and in the players panel. From platoon 8 on the colors start again with platoon 1.\n",
+    "Bright, strong colors keep the minimap text readable. Default: 1 yellow, 2 light blue, 3 pink, 4 light green, 5 orange, 6 violet, 7 turquoise."
   ]
 }

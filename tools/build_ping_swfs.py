@@ -13,7 +13,7 @@ Was passiert:
      ein weiteres Bild: beide Beschriftungs-Textfelder mit einem
      ColorMatrixFilter, der die Schrift in die Zugfarbe setzt (vorhandene
      Schatten-Filter bleiben). Bild 1 = Original. Die Farben stehen in
-     modsrc/altminimapvehiclenames/core/squad_colors.py.
+     modsrc/altminimapvehiclenames/settings/config_param.py.
   4. Ergebnis nach modsrc/res/gui/flash/ (rebuild.py packt es in die .wotmod).
 
 Es wird KEIN ActionScript geaendert oder neu kompiliert: Alle DoABC-Tags und
@@ -52,17 +52,17 @@ TARGETS = [
 LABEL_SWF = 'minimapEntriesLibrary.swf'
 LABEL_CLASS = 'VehicleEntry'
 LABEL_CHILDREN = ('vehicleNameTextFieldClassic', 'vehicleNameTextFieldAlt')
-SQUAD_COLORS_PY = os.path.join(ROOT, 'modsrc', 'altminimapvehiclenames', 'core', 'squad_colors.py')
+SQUAD_COLORS_PY = os.path.join(ROOT, 'modsrc', 'altminimapvehiclenames', 'settings', 'config_param.py')
 
 
 def loadSquadColors():
-    """Liest SQUAD_COLORS aus squad_colors.py (eine Quelle fuer Mod und Build)."""
+    """Liest DEFAULT_SQUAD_COLORS aus config_param.py (eine Quelle fuer Mod und Build)."""
     with open(SQUAD_COLORS_PY, encoding='utf-8') as f:
         tree = ast.parse(f.read())
     for node in tree.body:
-        if isinstance(node, ast.Assign) and any(getattr(t, 'id', None) == 'SQUAD_COLORS' for t in node.targets):
+        if isinstance(node, ast.Assign) and any(getattr(t, 'id', None) == 'DEFAULT_SQUAD_COLORS' for t in node.targets):
             return [str(v) for v in ast.literal_eval(node.value)]
-    raise RuntimeError('SQUAD_COLORS nicht gefunden')
+    raise RuntimeError('DEFAULT_SQUAD_COLORS nicht gefunden')
 
 
 def solidColorMatrix(hexColor):

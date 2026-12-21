@@ -169,5 +169,5 @@ Zug bereit sind, ohne dass ich überhaupt noch klicken muss.
   Komponente an die Gefechtsseite. Gefaerbt werden nur die vorhandenen Hintergrund-Grafiken
   (ColorTransform, 50 % Zugfarbe); nichts wird ersetzt oder hinzugefuegt. Log: "Spielerliste: ...".
   **Im Spiel noch nicht bestätigt.**
-- Farben einstellbar: fuer die Spielerliste einfach, fuer die Minimap muesste die Faerbung ebenfalls
-  ins Flash-Modul wandern (die Minimap-Farben sind derzeit fest in die Grafik eingebaut).
+- Farben einstellbar seit 1.7.0: 7 Farbwaehler (enemy-squad-color-1..7), gelten fuer Minimap und
+  Spielerliste gleich (beide Faerbungen laufen ueber das Flash-Modul).

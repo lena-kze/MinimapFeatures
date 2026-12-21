@@ -95,12 +95,16 @@ g_configParams = _t.SimpleNamespace(
     enemySquadColorsPanel=_FakeParam(True),
     enemySquadNumberStyle=_FakeParam("mixed"),
 )
+for _n, _rgb in enumerate([(255, 215, 64), (64, 196, 255), (255, 128, 171), (178, 255, 89),
+                           (255, 171, 64), (234, 128, 252), (100, 255, 218)], 1):
+    setattr(g_configParams, "enemySquadColor%d" % _n, _FakeParam(_rgb))
 
 _stubParams = _t.ModuleType("altminimapvehiclenames.settings.config_param")
 _stubParams.g_configParams = g_configParams
 _stubParams.TeamNamesMode = _TeamNamesMode
 _stubParams.SquadNameContent = _SquadNameContent
 _stubParams.EnemySquadStarPosition = _EnemySquadStarPosition
+_stubParams.DEFAULT_SQUAD_COLORS = ['#FFD740', '#40C4FF', '#FF80AB', '#B2FF59', '#FFAB40', '#EA80FC', '#64FFDA']
 _stubParams.SquadNumberStyle = _t.SimpleNamespace(MIXED="mixed", SMALL="small")
 
 # Paquet-Stubs, damit der Core die echte Settings-Datei NICHT laedt.
@@ -790,6 +794,10 @@ check("Spielerliste aus -> keine Farben", _sc.panelColors(_FakeArenaDP([_pinfo(1
 check("Spielerliste aus: Minimap bleibt an", _sc.minimapEnabled() and _sc.anyEnabled())
 g_configParams.enemySquadColorsPanel.value = True
 check("Farbliste fuer Flash", _sc.palette()[0] == 0xFFD740 and len(_sc.palette()) == 7)
+g_configParams.enemySquadColor1.value = (255, 0, 0)
+check("Eigene Farbe Zug 1: Flash-Farbliste", _sc.palette()[0] == 0xFF0000)
+check("Eigene Farbe Zug 1: Spielerliste gleich", _sc.panelColors(_FakeArenaDP([_pinfo(1, 2, True, 8)])) == {"1": 0xFF0000})
+g_configParams.enemySquadColor1.value = (255, 215, 64)
 check("Zugfarben: 7 Farben, Bild 1 Original", len(_sc.SQUAD_COLORS) == 7 and _sc.NORMAL_FRAME == 1)
 
 g_configParams.enemySquadColorsMinimap.value = False

@@ -90,7 +90,28 @@ def _createTeamSettingsPart():
           body=Tr.ENEMY_SQUAD_COLORS_MINIMAP_BODY),
       g_configParams.enemySquadColorsPanel.renderParam(
           header=Tr.ENEMY_SQUAD_COLORS_PANEL_HEADER,
-          body=Tr.ENEMY_SQUAD_COLORS_PANEL_BODY)]
+          body=Tr.ENEMY_SQUAD_COLORS_PANEL_BODY)] + _emptyLine() + [
+      g_configParams.enemySquadColor1.renderParam(
+          header=Tr.ENEMY_SQUAD_COLOR_1_HEADER,
+          body=Tr.ENEMY_SQUAD_COLOR_BODY),
+      g_configParams.enemySquadColor2.renderParam(
+          header=Tr.ENEMY_SQUAD_COLOR_2_HEADER,
+          body=Tr.ENEMY_SQUAD_COLOR_BODY),
+      g_configParams.enemySquadColor3.renderParam(
+          header=Tr.ENEMY_SQUAD_COLOR_3_HEADER,
+          body=Tr.ENEMY_SQUAD_COLOR_BODY),
+      g_configParams.enemySquadColor4.renderParam(
+          header=Tr.ENEMY_SQUAD_COLOR_4_HEADER,
+          body=Tr.ENEMY_SQUAD_COLOR_BODY),
+      g_configParams.enemySquadColor5.renderParam(
+          header=Tr.ENEMY_SQUAD_COLOR_5_HEADER,
+          body=Tr.ENEMY_SQUAD_COLOR_BODY),
+      g_configParams.enemySquadColor6.renderParam(
+          header=Tr.ENEMY_SQUAD_COLOR_6_HEADER,
+          body=Tr.ENEMY_SQUAD_COLOR_BODY),
+      g_configParams.enemySquadColor7.renderParam(
+          header=Tr.ENEMY_SQUAD_COLOR_7_HEADER,
+          body=Tr.ENEMY_SQUAD_COLOR_BODY)]
 
 
 def _createPingSettingsPart():

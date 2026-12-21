@@ -58,6 +58,15 @@ class _PreDefinedHostList(object):
     def peripheries(self):
         return list(HOSTS)
 
+    def hostsWithRoaming(self):
+        return self.peripheries() + [Host('WOT NA', 'NA', 'login.na', 301)]
+
+    def _determineRecommendHost(self):
+        return min(self.peripheries(), key=lambda h: PING[h.shortName])
+
+
+PING = {'EU1': 40, 'EU2': 35, 'EU3': 20, 'EU4': 50}
+
 
 g_preDefinedHosts = _PreDefinedHostList()
 
@@ -91,24 +100,32 @@ _module('altminimapvehiclenames.settings.config_param', g_configParams=g_configP
 sf = _t.ModuleType('server_filter')
 exec(compile(open(SRC, encoding='utf-8').read(), SRC, 'exec'), sf.__dict__)
 
-orig = (_PreDefinedHostList.shortList, _PreDefinedHostList.peripheries, Manager._getHost)
+def _current():
+    return (_PreDefinedHostList.shortList, _PreDefinedHostList.peripheries, _PreDefinedHostList.hostsWithRoaming,
+            _PreDefinedHostList._determineRecommendHost, Manager._getHost)
+
+
+orig = _current()
 
 check("EU3-Erkennung", all(sf.isEU3Name(n) for n in ('EU3', 'WOT EU3', 'eu 3', 'EU3 (Moskau)')))
 check("keine Fehl-Erkennung", not any(sf.isEU3Name(n) for n in ('EU1', 'WOT EU2', 'EU30', 'NEU3X', '', None)))
 
 sf.init()
-check("Patch gesetzt", _PreDefinedHostList.shortList is not orig[0] and Manager._getHost is not orig[2])
+check("Patch gesetzt", all(a is not b for a, b in zip(_current(), orig)))
 
 names = [i[1] for i in g_preDefinedHosts.shortList()]
 check("Serverauswahl ohne EU3, Automatisch bleibt", names == ['Automatisch', 'WOT EU1', 'WOT EU2', 'WOT EU4'])
-check("Automatische Wahl ohne EU3", [h.shortName for h in g_preDefinedHosts.peripheries()] == ['EU1', 'EU2', 'EU4'])
+check("Automatische Wahl nimmt nicht EU3 (trotz bestem Ping)", g_preDefinedHosts._determineRecommendHost().shortName == 'EU2')
+check("peripheries() ausserhalb der Wahl unveraendert (kein Roaming-EU3)", len(g_preDefinedHosts.peripheries()) == 4)
+check("Garage-Serverauswahl ohne EU3", [h.shortName for h in g_preDefinedHosts.hostsWithRoaming()] == ['EU1', 'EU2', 'EU4', 'NA'])
 check("Gespeichertes EU3 -> automatisch", Manager()._getHost(1, 'login.p3.eu') == AUTO)
 check("Zuletzt automatisch EU3 -> neu automatisch", Manager('login.p3.eu')._getHost(1, AUTO) == AUTO)
 check("Zuletzt automatisch EU2 bleibt", Manager('login.p2.eu')._getHost(1, AUTO) == 'login.p2.eu')
 check("Gespeichertes EU1 bleibt", Manager()._getHost(1, 'login.p1.eu') == 'login.p1.eu')
 
 g_configParams.thorbenIstSalty.value = False
-check("Option aus: EU3 sichtbar", len(g_preDefinedHosts.shortList()) == 5 and len(g_preDefinedHosts.peripheries()) == 4)
+check("Option aus: EU3 sichtbar", len(g_preDefinedHosts.shortList()) == 5 and len(g_preDefinedHosts.hostsWithRoaming()) == 5)
+check("Option aus: automatische Wahl darf EU3", g_preDefinedHosts._determineRecommendHost().shortName == 'EU3')
 check("Option aus: EU3 bleibt gespeichert", Manager()._getHost(1, 'login.p3.eu') == 'login.p3.eu')
 g_configParams.thorbenIstSalty.value = True
 g_configParams.enabled.value = False
@@ -116,7 +133,7 @@ check("Mod aus: EU3 sichtbar", len(g_preDefinedHosts.shortList()) == 5)
 g_configParams.enabled.value = True
 
 sf.fini()
-check("Patch entfernt", (_PreDefinedHostList.shortList, _PreDefinedHostList.peripheries, Manager._getHost) == orig)
+check("Patch entfernt", _current() == orig)
 
 print("")
 if fails:

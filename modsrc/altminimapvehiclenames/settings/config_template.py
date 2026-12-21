@@ -117,18 +117,30 @@ CONFIG_TEMPLATE = '''{
     // in the platoon color. Destroyed players keep the normal look.
     "enemy-squad-colors-panel": %(enemy-squad-colors-panel)s,
 
+    // Valid values: [R, G, B] with 0-255 each.
+    // Colors of enemy platoons 1-7 (platoon 8 uses color 1 again, and so on).
+    // Used on the minimap and in the players panel alike.
+    "enemy-squad-color-1": %(enemy-squad-color-1)s,
+    "enemy-squad-color-2": %(enemy-squad-color-2)s,
+    "enemy-squad-color-3": %(enemy-squad-color-3)s,
+    "enemy-squad-color-4": %(enemy-squad-color-4)s,
+    "enemy-squad-color-5": %(enemy-squad-color-5)s,
+    "enemy-squad-color-6": %(enemy-squad-color-6)s,
+    "enemy-squad-color-7": %(enemy-squad-color-7)s,
+
     // Valid values: ["mixed", "small"] (default: "mixed")
     // How superscript platoon numbers are drawn: "mixed" = 1-3 as superscript
     // characters, 4 and up as small digits; "small" = all digits small.
     "enemy-squad-number-style": %(enemy-squad-number-style)s,
 
     // Valid values: true/false (default: false)
-    // "Thorben ist salty": EU3 no longer exists. The login screen no longer
-    // lists EU3, the automatic server choice never picks it, and a saved EU3
-    // server is replaced by the automatic choice. Takes effect at next login.
+    // "Thorben ist salty": EU3 no longer exists. EU3 is missing from the server
+    // list at login and in the garage, the automatic server choice never picks
+    // it, and a saved EU3 server is replaced by the automatic choice.
+    // Takes effect at next login.
     "thorben-ist-salty": %(thorben-ist-salty)s,
 
     // DO NOT touch "__version__" field
-    "__version__": 15
+    "__version__": 16
 }
 '''

@@ -1,12 +1,16 @@
 # Minimap Features - "Thorben ist salty": EU3 existiert nicht mehr.
 #
-# Ist die Option an, gilt beim Login:
-#   - EU3 fehlt in der Serverauswahl (predefined_hosts.shortList),
-#   - die automatische Serverwahl nimmt EU3 nie (peripheries ist die Liste,
-#     aus der "Automatisch" waehlt),
+# Ist die Option an:
+#   - EU3 fehlt in der Serverauswahl beim Login (predefined_hosts.shortList),
+#   - EU3 fehlt in der Serverauswahl in der Garage (hostsWithRoaming; auch
+#     Prime-Time-Fenster und Tooltips nutzen diese Liste),
+#   - die automatische Serverwahl nimmt EU3 nie (_determineRecommendHost; nur
+#     waehrend dieser Wahl liefert peripheries() die Liste ohne EU3 - sonst
+#     bleibt peripheries() unveraendert, damit EU3 nicht als "Roaming-Server"
+#     gilt),
 #   - ein gespeichertes EU3 (letzter Server oder zuletzt automatisch gewaehlt)
 #     wird durch die automatische Wahl ersetzt (gui.login.Manager._getHost).
-# Es werden keine Spieldateien veraendert; nur diese drei Methoden werden zur
+# Es werden keine Spieldateien veraendert; nur diese Methoden werden zur
 # Laufzeit umgeleitet. Ist die Option aus, laufen sie unveraendert.
 
 import logging
@@ -23,7 +27,10 @@ _EU3 = re.compile(r'(?i)(^|[^a-z0-9])eu\s*3($|[^0-9])')
 
 _orig_shortList = None
 _orig_peripheries = None
+_orig_hostsWithRoaming = None
+_orig_determineRecommendHost = None
 _orig_getHost = None
+_inAutoChoice = [False]
 _loggedMessages = set()
 
 
@@ -81,9 +88,31 @@ def _patched_shortList(self):
 
 def _patched_peripheries(self):
     result = _orig_peripheries(self)
-    if not active():
+    if not _inAutoChoice[0] or not active():
         return result
     return [host for host in result if not isEU3Host(host)]
+
+
+def _patched_determineRecommendHost(self):
+    if not active():
+        return _orig_determineRecommendHost(self)
+    _inAutoChoice[0] = True
+    try:
+        result = _orig_determineRecommendHost(self)
+    finally:
+        _inAutoChoice[0] = False
+    _logOnce('automatische Serverwahl ohne EU3 -> %s' % getattr(result, 'name', result))
+    return result
+
+
+def _patched_hostsWithRoaming(self):
+    result = _orig_hostsWithRoaming(self)
+    if not active():
+        return result
+    kept = [host for host in result if not isEU3Host(host)]
+    if len(kept) != len(result):
+        _logOnce('Serverauswahl in der Garage ohne EU3')
+    return kept
 
 
 def _patched_getHost(self, authMethod, hostName):
@@ -100,17 +129,21 @@ def _patched_getHost(self, authMethod, hostName):
     return result
 
 
+_PATCHES = (('shortList', '_orig_shortList', _patched_shortList),
+            ('peripheries', '_orig_peripheries', _patched_peripheries),
+            ('hostsWithRoaming', '_orig_hostsWithRoaming', _patched_hostsWithRoaming),
+            ('_determineRecommendHost', '_orig_determineRecommendHost', _patched_determineRecommendHost))
+
+
 def init():
-    global _orig_shortList, _orig_peripheries, _orig_getHost
+    global _orig_getHost
     try:
         from predefined_hosts import _PreDefinedHostList
         from gui.login.Manager import Manager
-        if _orig_shortList is None:
-            _orig_shortList = _PreDefinedHostList.shortList
-            _PreDefinedHostList.shortList = _patched_shortList
-        if _orig_peripheries is None:
-            _orig_peripheries = _PreDefinedHostList.peripheries
-            _PreDefinedHostList.peripheries = _patched_peripheries
+        for method, origName, patched in _PATCHES:
+            if globals()[origName] is None:
+                globals()[origName] = getattr(_PreDefinedHostList, method)
+                setattr(_PreDefinedHostList, method, patched)
         if _orig_getHost is None:
             _orig_getHost = Manager._getHost
             Manager._getHost = _patched_getHost
@@ -120,16 +153,14 @@ def init():
 
 
 def fini():
-    global _orig_shortList, _orig_peripheries, _orig_getHost
+    global _orig_getHost
     try:
         from predefined_hosts import _PreDefinedHostList
         from gui.login.Manager import Manager
-        if _orig_shortList is not None:
-            _PreDefinedHostList.shortList = _orig_shortList
-            _orig_shortList = None
-        if _orig_peripheries is not None:
-            _PreDefinedHostList.peripheries = _orig_peripheries
-            _orig_peripheries = None
+        for method, origName, _ in _PATCHES:
+            if globals()[origName] is not None:
+                setattr(_PreDefinedHostList, method, globals()[origName])
+                globals()[origName] = None
         if _orig_getHost is not None:
             Manager._getHost = _orig_getHost
             _orig_getHost = None

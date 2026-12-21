@@ -133,7 +133,18 @@
   "thorben-ist-salty.header": "Thorben ist salty",
   "thorben-ist-salty.body": [
     "Wenn diese Option aktiviert ist, existiert EU3 nicht mehr.\n",
-    "Beim Login verbindet das Spiel nicht mehr automatisch mit EU3: EU3 fehlt in der Serverauswahl, die automatische Serverwahl nimmt es nie, und ein gespeichertes EU3 wird durch die automatische Wahl ersetzt.\n",
+    "Beim Login verbindet das Spiel nicht mehr automatisch mit EU3: EU3 fehlt in der Serverauswahl beim Login und in der Garage, die automatische Serverwahl nimmt es nie, und ein gespeichertes EU3 wird durch die automatische Wahl ersetzt.\n",
     "Wirkt ab dem nächsten Login."
+  ],
+  "enemy-squad-color-1.header": "Farbe Zug 1",
+  "enemy-squad-color-2.header": "Farbe Zug 2",
+  "enemy-squad-color-3.header": "Farbe Zug 3",
+  "enemy-squad-color-4.header": "Farbe Zug 4",
+  "enemy-squad-color-5.header": "Farbe Zug 5",
+  "enemy-squad-color-6.header": "Farbe Zug 6",
+  "enemy-squad-color-7.header": "Farbe Zug 7",
+  "enemy-squad-color.body": [
+    "Farbe dieses gegnerischen Zuges auf der Minimap und in der Spielerliste. Ab Zug 8 beginnen die Farben wieder bei Zug 1.\n",
+    "Am besten helle, kräftige Farben wählen, damit die Schrift auf der Minimap gut lesbar bleibt. Standard: 1 Gelb, 2 Hellblau, 3 Rosa, 4 Hellgrün, 5 Orange, 6 Violett, 7 Türkis."
   ]
 }

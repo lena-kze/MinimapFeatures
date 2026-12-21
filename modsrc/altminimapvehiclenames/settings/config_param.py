@@ -2,6 +2,22 @@
 
 from altminimapvehiclenames.settings.config_param_types import *
 
+# Standardfarben der gegnerischen Zuege (Zug 1..7, danach wieder von vorn).
+# Einzige Quelle: squad_colors.py und tools/build_ping_swfs.py lesen sie hier.
+DEFAULT_SQUAD_COLORS = [
+    '#FFD740',  # 1 Gelb
+    '#40C4FF',  # 2 Hellblau
+    '#FF80AB',  # 3 Rosa
+    '#B2FF59',  # 4 Hellgruen
+    '#FFAB40',  # 5 Orange
+    '#EA80FC',  # 6 Violett
+    '#64FFDA',  # 7 Tuerkis
+]
+
+
+def _hexToTuple(hexColor):
+    return tuple(int(hexColor[i:i + 2], 16) for i in (1, 3, 5))
+
 
 class TeamNamesMode(object):
     SHOW_ON_ALT = 'show-on-alt'
@@ -100,6 +116,10 @@ class ConfigParams(object):
             'squad-ready-one-click'], defaultValue=False, disabledValue=False)
         self.squadAutoStart = BooleanParam([
             'squad-auto-start'], defaultValue=False, disabledValue=False)
+        # Zugfarben einstellbar: enemySquadColor1 .. enemySquadColor7
+        for number, hexColor in enumerate(DEFAULT_SQUAD_COLORS, 1):
+            setattr(self, 'enemySquadColor%d' % number, ColorParam([
+                'enemy-squad-color-%d' % number], defaultValue=_hexToTuple(hexColor)))
         self.thorbenIstSalty = BooleanParam([
             'thorben-ist-salty'], defaultValue=False, disabledValue=False)
 

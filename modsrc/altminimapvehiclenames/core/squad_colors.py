@@ -22,7 +22,7 @@
 
 import logging
 
-from altminimapvehiclenames.settings.config_param import g_configParams
+from altminimapvehiclenames.settings.config_param import g_configParams, DEFAULT_SQUAD_COLORS
 
 _logger = logging.getLogger(__name__)
 
@@ -31,16 +31,10 @@ _TAG = '[AltMinimapVehiclenames] '
 _FLASH_METHOD = 'gotoAndStop'
 NORMAL_FRAME = 1
 
-# Reihenfolge = Zugnummer 1, 2, 3, ... (danach wieder von vorn)
-SQUAD_COLORS = [
-    '#FFD740',  # 1 Gelb
-    '#40C4FF',  # 2 Hellblau
-    '#FF80AB',  # 3 Rosa
-    '#B2FF59',  # 4 Hellgruen
-    '#FFAB40',  # 5 Orange
-    '#EA80FC',  # 6 Violett
-    '#64FFDA',  # 7 Tuerkis
-]
+# Reihenfolge = Zugnummer 1, 2, 3, ... (danach wieder von vorn). Die Anzahl
+# ist fest (7, entspricht den Zusatzbildern im Minimap-Symbol); die Farben
+# selbst sind in den Einstellungen waehlbar (enemy-squad-color-1..7).
+SQUAD_COLORS = DEFAULT_SQUAD_COLORS
 
 # vehicleID -> zuletzt gesetztes Bild (nur fuer das Log, ein Eintrag pro Wechsel)
 _lastFrame = {}
@@ -69,9 +63,22 @@ def anyEnabled():
     return minimapEnabled() or panelEnabled()
 
 
+def currentColors():
+    """Eingestellte Zugfarben als '#RRGGBB' (Index 0 = Zug 1)."""
+    result = []
+    for number, default in enumerate(SQUAD_COLORS, 1):
+        try:
+            red, green, blue = getattr(g_configParams, 'enemySquadColor%d' % number)()
+            result.append('#%02X%02X%02X' % (red, green, blue))
+        except Exception:
+            _logger.exception('%s Zugfarbe %d nicht lesbar, nehme Standard', _TAG, number)
+            result.append(default)
+    return result
+
+
 def palette():
     """Farben als Zahlen 0xRRGGBB; Index 0 = Bild 2."""
-    return [int(color[1:], 16) for color in SQUAD_COLORS]
+    return [int(color[1:], 16) for color in currentColors()]
 
 
 def colorIndex(squadIndex):
@@ -86,7 +93,7 @@ def colorIndex(squadIndex):
 
 def colorFor(squadIndex):
     index = colorIndex(squadIndex)
-    return None if index is None else SQUAD_COLORS[index]
+    return None if index is None else currentColors()[index]
 
 
 def labelFrameFor(info):

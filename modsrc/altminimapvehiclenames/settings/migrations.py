@@ -22,7 +22,8 @@ class ConfigVersion(object):
     V13 = 13
     V14 = 14
     V15 = 15
-    CURRENT = V15
+    V16 = 16
+    CURRENT = V16
 
 
 def _migrateV1ToV2(configDict):
@@ -98,6 +99,17 @@ def _migrateV14ToV15(configDict):
     configDict.setdefault('thorben-ist-salty', False)
 
 
+def _migrateV15ToV16(configDict):
+    # V16: Zugfarben einstellbar (Standardfarben wie bisher).
+    configDict.setdefault('enemy-squad-color-1', [255, 215, 64])
+    configDict.setdefault('enemy-squad-color-2', [64, 196, 255])
+    configDict.setdefault('enemy-squad-color-3', [255, 128, 171])
+    configDict.setdefault('enemy-squad-color-4', [178, 255, 89])
+    configDict.setdefault('enemy-squad-color-5', [255, 171, 64])
+    configDict.setdefault('enemy-squad-color-6', [234, 128, 252])
+    configDict.setdefault('enemy-squad-color-7', [100, 255, 218])
+
+
 _MIGRATIONS = {
     ConfigVersion.V2: _migrateV1ToV2,
     ConfigVersion.V3: _migrateV2ToV3,
@@ -112,6 +124,7 @@ _MIGRATIONS = {
     ConfigVersion.V13: _migrateV12ToV13,
     ConfigVersion.V14: _migrateV13ToV14,
     ConfigVersion.V15: _migrateV14ToV15,
+    ConfigVersion.V16: _migrateV15ToV16,
 }
 
 
