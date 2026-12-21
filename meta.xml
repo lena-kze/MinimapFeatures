@@ -1,7 +1,7 @@
 <root>
    <id>com.github.lena.altminimapvehiclenames</id>
-   <version>1.7.0</version>
+   <version>1.8.0</version>
    <name>Minimap Features</name>
-   <description>Minimap Features (früher AltMinimapVehiclenames): Fahrzeugnamen auf der Minimap, abhängig von der Alt-Taste. Gegnerische Züge farbig (Minimap + Spielerliste, Farben einstellbar), Zug-Pings in Blau (Minimap + Spielwelt). Bereit-Button, Ein-Klick-Start und Auto-Start für Zugführer in der Garage. Optional: EU3 beim Login ausblenden („Thorben ist salty“). Eigene Einstellungsseite.</description>
+   <description>Minimap Features (früher AltMinimapVehiclenames): Fahrzeugnamen auf der Minimap, abhängig von der Alt-Taste. Gegnerische Züge farbig in der Spielerliste (Farben einstellbar), Zug-Pings in Blau (Minimap + Spielwelt). Bereit-Button, Ein-Klick-Start und Auto-Start für Zugführer in der Garage. Optional: EU3 beim Login ausblenden („Thorben ist salty“). Eigene Einstellungsseite.</description>
    <author>Lena_Kze</author>
 </root>

@@ -91,11 +91,11 @@ g_configParams = _t.SimpleNamespace(
     enemySquadKeepVisibleOnAlt=_FakeParam(False),
     enemySquadNumberNormalSize=_FakeParam(False),
     enemySquadMarkerSpace=_FakeParam(False),
-    enemySquadColorsMinimap=_FakeParam(True),
+    enemySquadColorsLastAlivePlain=_FakeParam(True),
     enemySquadColorsPanel=_FakeParam(True),
     enemySquadNumberStyle=_FakeParam("mixed"),
 )
-for _n, _rgb in enumerate([(255, 215, 64), (64, 196, 255), (255, 128, 171), (178, 255, 89),
+for _n, _rgb in enumerate([(64, 196, 255), (178, 255, 89), (255, 215, 64), (255, 128, 171),
                            (255, 171, 64), (234, 128, 252), (100, 255, 218)], 1):
     setattr(g_configParams, "enemySquadColor%d" % _n, _FakeParam(_rgb))
 
@@ -104,7 +104,7 @@ _stubParams.g_configParams = g_configParams
 _stubParams.TeamNamesMode = _TeamNamesMode
 _stubParams.SquadNameContent = _SquadNameContent
 _stubParams.EnemySquadStarPosition = _EnemySquadStarPosition
-_stubParams.DEFAULT_SQUAD_COLORS = ['#FFD740', '#40C4FF', '#FF80AB', '#B2FF59', '#FFAB40', '#EA80FC', '#64FFDA']
+_stubParams.DEFAULT_SQUAD_COLORS = ['#40C4FF', '#B2FF59', '#FFD740', '#FF80AB', '#FFAB40', '#EA80FC', '#64FFDA']
 _stubParams.SquadNumberStyle = _t.SimpleNamespace(MIXED="mixed", SMALL="small")
 
 # Paquet-Stubs, damit der Core die echte Settings-Datei NICHT laedt.
@@ -749,33 +749,11 @@ check("Reset: laeuft nur einmal", bpR.ctrl_calls == [False])
 
 
 # ---------------------------------------------------------------------------
-# Zugfarben (Minimap-Beschriftung) und kleine Ziffern ab 4
+# Zugfarben (Spielerliste) und kleine Ziffern ab 4
 # ---------------------------------------------------------------------------
-def _vinfo(name, squad, squadIndex):
-    return _t.SimpleNamespace(isSquadMan=lambda: squad, squadIndex=squadIndex, player=_t.SimpleNamespace(name=name),
-                              vehicleType=_t.SimpleNamespace(classTag="heavyTank"))
-
-def _colorPlugin():
-    cp = FakePlugin()
-    cp._getGuiPropsName = lambda props: "enemy"
-    cp._getDisplayedName = lambda vInfo: "EnemyTank"
-    cp._arenaDP = _t.SimpleNamespace(isSquadMan=lambda vid: False)
-    return cp
-
 ns["_orig_setVehicleInfo"] = lambda self, *a: None
 _sc = sys.modules["altminimapvehiclenames.core.squad_colors"]
-cp = _colorPlugin()
-setVI = _t.MethodType(ns["_patched_setVehicleInfo"], cp)
-for vid, squad, idx, enemy in ((11, True, 1, True), (12, True, 4, True), (13, True, 9, True),
-                               (14, False, 0, True), (15, True, 2, False)):
-    e = Entry(vid, enemy)
-    cp._entries[vid] = e
-    setVI(vid, e, _vinfo("P%d" % vid, squad, idx), None)
-check("Zugfarbe: Gegner-Zug 1 -> Bild 2", cp.frames.get(11) == 2)
-check("Zugfarbe: Gegner-Zug 4 -> Bild 5", cp.frames.get(12) == 5)
-check("Zugfarbe: Gegner-Zug 9 -> wieder Farbe 2 (Bild 3)", cp.frames.get(13) == 3)
-check("Zugfarbe: Gegner ohne Zug -> Bild 1", cp.frames.get(14) == 1)
-check("Zugfarbe: verbuendeter Zug -> Bild 1", cp.frames.get(15) == 1)
+check("Minimap-Faerbung entfernt", not hasattr(_sc, "applyLabelColor") and "squad_colors" not in ns)
 class _FakeArenaDP(object):
     def __init__(self, infos):
         self.infos = infos
@@ -783,38 +761,37 @@ class _FakeArenaDP(object):
         return iter(self.infos)
     def isEnemyTeam(self, team):
         return team == 2
-def _pinfo(vid, team, squad, idx):
-    return _t.SimpleNamespace(vehicleID=vid, team=team, squadIndex=idx, isSquadMan=lambda: squad)
-pc = _sc.panelColors(_FakeArenaDP([_pinfo(1, 2, True, 1), _pinfo(2, 2, True, 3), _pinfo(3, 2, False, 0),
-                                   _pinfo(4, 1, True, 1), _pinfo(5, 2, True, 8)]))
-check("Spielerliste: nur gegnerische Zuege, gleiche Farben wie Minimap",
-      pc == {"1": 0xFFD740, "2": 0xFF80AB, "5": 0xFFD740})
+def _pinfo(vid, team, squad, idx, alive=True):
+    return _t.SimpleNamespace(vehicleID=vid, team=team, squadIndex=idx, isSquadMan=lambda: squad,
+                              isAlive=lambda: alive)
+BLUE, GREEN, YELLOW = 0x40C4FF, 0xB2FF59, 0xFFD740
+check("Farbreihenfolge: 1 Blau, 2 Gruen, 3 Gelb",
+      [_sc.colorFor(i) for i in (1, 2, 3)] == ["#40C4FF", "#B2FF59", "#FFD740"])
+_infos = [_pinfo(1, 2, True, 1), _pinfo(2, 2, True, 1), _pinfo(3, 2, True, 3), _pinfo(4, 2, True, 3),
+          _pinfo(6, 2, False, 0), _pinfo(7, 1, True, 1), _pinfo(8, 1, True, 1),
+          _pinfo(9, 2, True, 8), _pinfo(10, 2, True, 8)]
+pc = _sc.panelColors(_FakeArenaDP(_infos))
+check("Spielerliste: nur gegnerische Zuege, Zug 8 wieder Farbe 1",
+      pc == {"1": BLUE, "2": BLUE, "3": YELLOW, "4": YELLOW, "9": BLUE, "10": BLUE})
+_lastAlive = [_pinfo(1, 2, True, 1), _pinfo(2, 2, True, 1, alive=False), _pinfo(3, 2, True, 2),
+              _pinfo(4, 2, True, 2), _pinfo(5, 2, True, 2, alive=False), _pinfo(11, 2, True, 3)]
+pc = _sc.panelColors(_FakeArenaDP(_lastAlive))
+check("Letzter Ueberlebender: Zug 1 ganz normal (auch der Tote)", "1" not in pc and "2" not in pc)
+check("Letzter Ueberlebender: Zug 2 mit 2 Lebenden bleibt farbig (Toter egal, Flash zeigt ihn normal)",
+      pc.get("3") == GREEN and pc.get("4") == GREEN)
+check("Letzter Ueberlebender: Einzelner ohne Partner im Spiel normal", "11" not in pc)
+g_configParams.enemySquadColorsLastAlivePlain.value = False
+pc = _sc.panelColors(_FakeArenaDP(_lastAlive))
+check("Option aus: letzter Ueberlebender behaelt Zugfarbe", pc.get("1") == BLUE and pc.get("11") == YELLOW)
+g_configParams.enemySquadColorsLastAlivePlain.value = True
 g_configParams.enemySquadColorsPanel.value = False
-check("Spielerliste aus -> keine Farben", _sc.panelColors(_FakeArenaDP([_pinfo(1, 2, True, 1)])) == {})
-check("Spielerliste aus: Minimap bleibt an", _sc.minimapEnabled() and _sc.anyEnabled())
+check("Spielerliste aus -> keine Farben", _sc.panelColors(_FakeArenaDP(_infos)) == {})
 g_configParams.enemySquadColorsPanel.value = True
-check("Farbliste fuer Flash", _sc.palette()[0] == 0xFFD740 and len(_sc.palette()) == 7)
 g_configParams.enemySquadColor1.value = (255, 0, 0)
-check("Eigene Farbe Zug 1: Flash-Farbliste", _sc.palette()[0] == 0xFF0000)
-check("Eigene Farbe Zug 1: Spielerliste gleich", _sc.panelColors(_FakeArenaDP([_pinfo(1, 2, True, 8)])) == {"1": 0xFF0000})
-g_configParams.enemySquadColor1.value = (255, 215, 64)
-check("Zugfarben: 7 Farben, Bild 1 Original", len(_sc.SQUAD_COLORS) == 7 and _sc.NORMAL_FRAME == 1)
-
-g_configParams.enemySquadColorsMinimap.value = False
-cp2 = _colorPlugin()
-e = Entry(21, True); cp2._entries[21] = e
-_t.MethodType(ns["_patched_setVehicleInfo"], cp2)(21, e, _vinfo("X", True, 3), None)
-check("Zugfarben Minimap aus: Bild 1 (wie bisher)", cp2.frames.get(21) == 1)
-check("Zugfarben Minimap aus: Spielerliste trotzdem an",
-      _sc.panelColors(_FakeArenaDP([_pinfo(1, 2, True, 1)])) == {"1": 0xFFD740})
-g_configParams.enemySquadColorsMinimap.value = True
-
-g_configParams.enabled.value = False
-cp3 = _colorPlugin()
-e = Entry(31, True); cp3._entries[31] = e
-_t.MethodType(ns["_patched_setVehicleInfo"], cp3)(31, e, _vinfo("X", True, 3), None)
-check("Mod aus: trotzdem auf Bild 1 gestoppt", cp3.frames.get(31) == 1)
-g_configParams.enabled.value = True
+check("Eigene Farbe Zug 1 in der Spielerliste",
+      _sc.panelColors(_FakeArenaDP([_pinfo(1, 2, True, 8), _pinfo(2, 2, True, 8)])) == {"1": 0xFF0000, "2": 0xFF0000})
+g_configParams.enemySquadColor1.value = (64, 196, 255)
+check("Zugfarben: 7 Farben", len(_sc.SQUAD_COLORS) == 7)
 
 sd = ns["_superscriptDigits"]
 check("Zugnummer 1-3 hochgestellt wie bisher", sd("1") == u"\u00b9" and sd("2") == u"\u00b2" and sd("3") == u"\u00b3")

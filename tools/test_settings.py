@@ -179,14 +179,18 @@ check("Params registriert",
                             "enemy-squad-star-only", "enemy-squad-star-position",
                             "mark-enemy-squads",
                             "squad-names", "squad-names-alt", "squad-names-no-alt",
-                            "squad-ping-color-enabled", "squad-ready-button", "squad-ready-one-click", "squad-auto-start", "enemy-squad-colors-minimap", "enemy-squad-colors-panel", "thorben-ist-salty", "enemy-squad-color-1", "enemy-squad-color-2", "enemy-squad-color-3", "enemy-squad-color-4", "enemy-squad-color-5", "enemy-squad-color-6", "enemy-squad-color-7", "enemy-squad-number-style"]))
+                            "squad-ping-color-enabled", "squad-ready-button", "squad-ready-one-click", "squad-auto-start", "enemy-squad-colors-panel", "enemy-squad-colors-last-alive-plain", "thorben-ist-salty", "enemy-squad-color-1", "enemy-squad-color-2", "enemy-squad-color-3", "enemy-squad-color-4", "enemy-squad-color-5", "enemy-squad-color-6", "enemy-squad-color-7", "enemy-squad-number-style"]))
 check("Kein Farbwaehler mehr (feste blaue Variante)", not hasattr(g_configParams, "squadPingColor"))
 check("squad-ping-color-enabled default True", g_configParams.squadPingColorEnabled.defaultValue is True)
 check("squad-ready-button default True", g_configParams.squadReadyButton.defaultValue is True)
 check("squad-ready-one-click default False", g_configParams.squadReadyOneClick.defaultValue is False)
 check("squad-auto-start default False", g_configParams.squadAutoStart.defaultValue is False)
-check("enemy-squad-colors-* default True", g_configParams.enemySquadColorsMinimap.defaultValue is True
-      and g_configParams.enemySquadColorsPanel.defaultValue is True)
+check("enemy-squad-colors-* default True", g_configParams.enemySquadColorsPanel.defaultValue is True
+      and g_configParams.enemySquadColorsLastAlivePlain.defaultValue is True
+      and not hasattr(g_configParams, "enemySquadColorsMinimap"))
+check("Zugfarben Standard: 1 Blau, 2 Gruen, 3 Gelb",
+      [tuple(getattr(g_configParams, "enemySquadColor%d" % i).defaultValue) for i in (1, 2, 3)]
+      == [(64, 196, 255), (178, 255, 89), (255, 215, 64)])
 check("enemy-names default", same(g_configParams.enemyNames.defaultValue, "hide-on-alt"))
 check("ally-names default", same(g_configParams.allyNames.defaultValue, "show-on-alt"))
 check("squad-names default", same(g_configParams.squadNames.defaultValue, "always"))
@@ -274,7 +278,7 @@ g_configParams.enabled.jsonValue = True
 # ----------------------------------------------------------------------
 default_tokens = settings_mod.getDefaultConfigTokens()
 check("getDefaultConfigTokens: alle 27 Tokens",
-      sorted(default_tokens) == sorted(["ally-names", "enabled", "enemy-names", "enemy-squad-keep-visible-on-alt", "enemy-squad-marker-space", "enemy-squad-number-normal-size", "enemy-squad-star-only", "enemy-squad-star-position", "mark-enemy-squads", "squad-names", "squad-names-alt", "squad-names-no-alt", "squad-ping-color-enabled", "squad-ready-button", "squad-ready-one-click", "squad-auto-start", "enemy-squad-colors-minimap", "enemy-squad-colors-panel", "thorben-ist-salty", "enemy-squad-color-1", "enemy-squad-color-2", "enemy-squad-color-3", "enemy-squad-color-4", "enemy-squad-color-5", "enemy-squad-color-6", "enemy-squad-color-7", "enemy-squad-number-style"]))
+      sorted(default_tokens) == sorted(["ally-names", "enabled", "enemy-names", "enemy-squad-keep-visible-on-alt", "enemy-squad-marker-space", "enemy-squad-number-normal-size", "enemy-squad-star-only", "enemy-squad-star-position", "mark-enemy-squads", "squad-names", "squad-names-alt", "squad-names-no-alt", "squad-ping-color-enabled", "squad-ready-button", "squad-ready-one-click", "squad-auto-start", "enemy-squad-colors-panel", "enemy-squad-colors-last-alive-plain", "thorben-ist-salty", "enemy-squad-color-1", "enemy-squad-color-2", "enemy-squad-color-3", "enemy-squad-color-4", "enemy-squad-color-5", "enemy-squad-color-6", "enemy-squad-color-7", "enemy-squad-number-style"]))
 missing = re.findall(r'%\(([^)]*)\)s', CONFIG_TEMPLATE)
 check("Template-Platzhalter = Tokenliste", sorted(set(missing)) == sorted(default_tokens))
 rendered = CONFIG_TEMPLATE % default_tokens
@@ -314,16 +318,24 @@ migrations.performConfigMigrations()
 d_legacy = config_file.g_configFiles.config.loadConfigDict()
 check("Migration V1->V3: squad-names default -> always",
       d_legacy.get("squad-names") == "always")
-check("Migration V1->V16: __version__ = 16",
-      d_legacy.get("__version__") == migrations.ConfigVersion.V16)
-check("Migration V15->V16: Zugfarbe 1 Standard",
-      d_legacy.get("enemy-squad-color-1") == [255, 215, 64])
+check("Migration V1->V17: __version__ = 17",
+      d_legacy.get("__version__") == migrations.ConfigVersion.V17)
+check("Migration V16->V17: alte Standardfarben -> neue Reihenfolge (Blau, Gruen, Gelb)",
+      [d_legacy.get("enemy-squad-color-%d" % i) for i in (1, 2, 3)]
+      == [[64, 196, 255], [178, 255, 89], [255, 215, 64]])
+check("Migration V16->V17: Minimap-Faerbung entfernt, letzter Ueberlebender normal an",
+      "enemy-squad-colors-minimap" not in d_legacy and d_legacy.get("enemy-squad-colors-last-alive-plain") is True)
+_own = {"enemy-squad-color-%d" % i: [1, 2, i] for i in range(1, 8)}
+_own["enemy-squad-colors-minimap"] = False
+migrations._migrateV16ToV17(_own)
+check("Migration V16->V17: eigene Farben bleiben", _own["enemy-squad-color-1"] == [1, 2, 1]
+      and _own["enemy-squad-color-3"] == [1, 2, 3])
 check("Migration V14->V15: Thorben ist salty aus",
       d_legacy.get("thorben-ist-salty") is False)
 check("Migration V12->V13: Zugnummer-Darstellung gemischt",
       d_legacy.get("enemy-squad-number-style") == "mixed")
 check("Migration V11->V12: Zugfarben standardmaessig an",
-      d_legacy.get("enemy-squad-colors-minimap") is True and d_legacy.get("enemy-squad-colors-panel") is True
+      d_legacy.get("enemy-squad-colors-panel") is True
       and "enemy-squad-colors" not in d_legacy)
 check("Migration V10->V11: Ein Klick und Auto-Start standardmaessig aus",
       d_legacy.get("squad-ready-one-click") is False and d_legacy.get("squad-auto-start") is False)
@@ -480,7 +492,7 @@ check("Platoon-Markierungen vorhanden",
       sorted(p.get("varName") for p in modal["column1"] if p.get("type") == "CheckBox")
       == sorted(["enemy-squad-keep-visible-on-alt", "enemy-squad-marker-space",
           "enemy-squad-number-normal-size", "enemy-squad-star-only", "mark-enemy-squads"]
-          + ["squad-ping-color-enabled", "squad-ready-button", "squad-ready-one-click", "squad-auto-start", "enemy-squad-colors-minimap", "enemy-squad-colors-panel", "thorben-ist-salty"]))
+          + ["squad-ping-color-enabled", "squad-ready-button", "squad-ready-one-click", "squad-auto-start", "enemy-squad-colors-panel", "enemy-squad-colors-last-alive-plain", "thorben-ist-salty"]))
 check("7 Zugfarben-Waehler im Menue",
       [p.get("varName") for p in modal["column1"] if p.get("type") == "ColorChoice"]
       == ["enemy-squad-color-%d" % i for i in range(1, 8)])
@@ -548,7 +560,7 @@ check("onConfigFileReload pusht alle Tokens",
                                       "squad-ready-button",
                                       "squad-ready-one-click",
                                       "squad-auto-start",
-                                      "enemy-squad-colors-minimap", "enemy-squad-colors-panel", "thorben-ist-salty", "enemy-squad-color-1", "enemy-squad-color-2", "enemy-squad-color-3", "enemy-squad-color-4", "enemy-squad-color-5", "enemy-squad-color-6", "enemy-squad-color-7",
+                                      "enemy-squad-colors-panel", "enemy-squad-colors-last-alive-plain", "thorben-ist-salty", "enemy-squad-color-1", "enemy-squad-color-2", "enemy-squad-color-3", "enemy-squad-color-4", "enemy-squad-color-5", "enemy-squad-color-6", "enemy-squad-color-7",
                                       "enemy-squad-number-style",
                                       "enabled"]))
 check("onConfigFileReload enemy-names msa 1 (hide-on-alt)",

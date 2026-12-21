@@ -108,18 +108,19 @@ CONFIG_TEMPLATE = '''{
     "squad-auto-start": %(squad-auto-start)s,
 
     // Valid values: true/false (default: true)
-    // Every enemy platoon gets its own readable color (same color in both places).
-    // Minimap: the label (vehicle name + platoon number) is shown in that color.
-    "enemy-squad-colors-minimap": %(enemy-squad-colors-minimap)s,
+    // Every enemy platoon gets its own color. Players panel: the row background
+    // of living platoon members is tinted in the platoon color. Destroyed players keep the normal look.
+    "enemy-squad-colors-panel": %(enemy-squad-colors-panel)s,
 
     // Valid values: true/false (default: true)
-    // Players panel: the row background of living platoon members is tinted
-    // in the platoon color. Destroyed players keep the normal look.
-    "enemy-squad-colors-panel": %(enemy-squad-colors-panel)s,
+    // Players panel: when only one member of an enemy platoon is still alive,
+    // that player is shown normally (no platoon color).
+    "enemy-squad-colors-last-alive-plain": %(enemy-squad-colors-last-alive-plain)s,
 
     // Valid values: [R, G, B] with 0-255 each.
     // Colors of enemy platoons 1-7 (platoon 8 uses color 1 again, and so on).
-    // Used on the minimap and in the players panel alike.
+    // Default: 1 blue, 2 green, 3 yellow, 4 pink, 5 orange, 6 violet, 7 turquoise.
+    // Used for the players panel.
     "enemy-squad-color-1": %(enemy-squad-color-1)s,
     "enemy-squad-color-2": %(enemy-squad-color-2)s,
     "enemy-squad-color-3": %(enemy-squad-color-3)s,
@@ -141,6 +142,6 @@ CONFIG_TEMPLATE = '''{
     "thorben-ist-salty": %(thorben-ist-salty)s,
 
     // DO NOT touch "__version__" field
-    "__version__": 16
+    "__version__": 17
 }
 '''

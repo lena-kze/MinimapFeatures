@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Erzeugt die Ping-SWFs (blaue Zug-Pings) und die Zugfarben der Minimap-Beschriftung.
+"""Erzeugt die Ping-SWFs (blaue Zug-Pings).
 
 Aufruf (Python 3):  py -3 tools\\build_ping_swfs.py [WoT-Pfad]
 
@@ -9,12 +9,7 @@ Was passiert:
   2. Die Symbole MarkAttentionEntryUI (Minimap) und AttentionMarkerUI
      (Spielwelt) bekommen ein zweites Bild: dieselben Grafik-Objekte, nur mit
      einem ColorMatrixFilter (Orange -> Aqua-Blau, Weiss bleibt Weiss).
-  3. Das Symbol VehicleEntry (Fahrzeug auf der Minimap) bekommt je Zugfarbe
-     ein weiteres Bild: beide Beschriftungs-Textfelder mit einem
-     ColorMatrixFilter, der die Schrift in die Zugfarbe setzt (vorhandene
-     Schatten-Filter bleiben). Bild 1 = Original. Die Farben stehen in
-     modsrc/altminimapvehiclenames/settings/config_param.py.
-  4. Ergebnis nach modsrc/res/gui/flash/ (rebuild.py packt es in die .wotmod).
+  3. Ergebnis nach modsrc/res/gui/flash/ (rebuild.py packt es in die .wotmod).
 
 Es wird KEIN ActionScript geaendert oder neu kompiliert: Alle DoABC-Tags und
 alle anderen Symbole bleiben byte-genau gleich (wird am Ende geprueft). Die
@@ -30,9 +25,7 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from swf_tags import (Swf, Sprite, TAG_SHOW_FRAME, TAG_END, TAG_PLACE_OBJECT2,  # noqa: E402
-                      TAG_PLACE_OBJECT3, TAG_DEFINE_SPRITE, Tag, parsePlace, colorMatrixMove,
-                      placeFilters)
-import ast  # noqa: E402
+                      TAG_PLACE_OBJECT3, TAG_DEFINE_SPRITE, Tag, parsePlace, colorMatrixMove)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(ROOT, 'modsrc', 'res', 'gui', 'flash')
@@ -47,32 +40,6 @@ TARGETS = [
     ('minimapEntriesLibrary.swf', 'MarkAttentionEntryUI', ('animation', 'reply')),
     ('battleStaticMarkers.swf', 'AttentionMarkerUI', ('marker', 'greenPoint')),
 ]
-
-# Zugfarben der Minimap-Beschriftung (nur minimapEntriesLibrary.swf)
-LABEL_SWF = 'minimapEntriesLibrary.swf'
-LABEL_CLASS = 'VehicleEntry'
-LABEL_CHILDREN = ('vehicleNameTextFieldClassic', 'vehicleNameTextFieldAlt')
-SQUAD_COLORS_PY = os.path.join(ROOT, 'modsrc', 'altminimapvehiclenames', 'settings', 'config_param.py')
-
-
-def loadSquadColors():
-    """Liest DEFAULT_SQUAD_COLORS aus config_param.py (eine Quelle fuer Mod und Build)."""
-    with open(SQUAD_COLORS_PY, encoding='utf-8') as f:
-        tree = ast.parse(f.read())
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and any(getattr(t, 'id', None) == 'DEFAULT_SQUAD_COLORS' for t in node.targets):
-            return [str(v) for v in ast.literal_eval(node.value)]
-    raise RuntimeError('DEFAULT_SQUAD_COLORS nicht gefunden')
-
-
-def solidColorMatrix(hexColor):
-    """Setzt jede Farbe auf hexColor, Alpha bleibt (Kantenglaettung bleibt)."""
-    r, g, b = (int(hexColor[i:i + 2], 16) for i in (1, 3, 5))
-    return [0.0, 0.0, 0.0, 0.0, float(r),
-            0.0, 0.0, 0.0, 0.0, float(g),
-            0.0, 0.0, 0.0, 0.0, float(b),
-            0.0, 0.0, 0.0, 1.0, 0.0]
-
 
 # ---------------------------------------------------------------------------
 # Farbmatrix
@@ -163,36 +130,6 @@ def addSquadFrame(swf, className, childNames, matrix):
     return ids[className], depths
 
 
-def addLabelColorFrames(swf, className, childNames, colors):
-    ids = swf.symbolIds()
-    if className not in ids:
-        raise RuntimeError('Symbol %s nicht gefunden' % className)
-    index = swf.findSprite(ids[className])
-    sprite = Sprite(swf.tags[index])
-    if sprite.frameCount != 1:
-        raise RuntimeError('%s hat %d Bilder (erwartet 1) - Struktur geaendert?' % (className, sprite.frameCount))
-    places = {}
-    for t in sprite.tags:
-        if t.code in (TAG_PLACE_OBJECT2, TAG_PLACE_OBJECT3):
-            info = parsePlace(t)
-            if info['name'] in childNames:
-                places[info['name']] = (info['depth'], placeFilters(t))
-    missing = [n for n in childNames if n not in places]
-    if missing:
-        raise RuntimeError('%s: Kind-Objekte fehlen: %s' % (className, missing))
-    if [t.code for t in sprite.tags[-2:]] != [TAG_SHOW_FRAME, TAG_END]:
-        raise RuntimeError('%s: unerwartetes Ende der Zeitleiste' % className)
-    # Die Zusatzbilder sind reine Markierungen (leere Bilder): Das Spiel
-    # veraendert die Textfelder per Skript, daher wuerde Flash Filter aus der
-    # Zeitleiste ohnehin ignorieren (im Spiel bestaetigt). Die Farbe setzt das
-    # eigene Flash-Modul anhand von currentFrame.
-    frames = [Tag(TAG_SHOW_FRAME, b'') for _ in colors]
-    sprite.tags = sprite.tags[:-1] + frames + [sprite.tags[-1]]
-    sprite.frameCount = 1 + len(colors)
-    swf.tags[index] = sprite.toTag()
-    return ids[className], dict((n, places[n][0]) for n in childNames)
-
-
 def verify(originalRaw, patchedRaw, expected):
     """expected: {charId: (Klassenname, Bilderanzahl)} - nur diese Sprites
     duerfen sich aendern, und deren Bild 1 muss gleich bleiben."""
@@ -227,17 +164,12 @@ def main():
     matrix = buildPingColorMatrix(SQUAD_PING_COLOR)
     if not os.path.isdir(OUT_DIR):
         os.makedirs(OUT_DIR)
-    colors = loadSquadColors()
     for swfName, className, childNames in TARGETS:
         raw = readFromPackages(wotPath, swfName)
         swf = Swf(raw)
         charId, depths = addSquadFrame(swf, className, childNames, matrix)
         expected = {charId: (className, 2)}
         print('  %s: Sprite %d, Ebenen %s' % (className, charId, depths))
-        if swfName == LABEL_SWF:
-            labelId, labelDepths = addLabelColorFrames(swf, LABEL_CLASS, LABEL_CHILDREN, colors)
-            expected[labelId] = (LABEL_CLASS, 1 + len(colors))
-            print('  %s: Sprite %d, Ebenen %s, %d Zugfarben' % (LABEL_CLASS, labelId, labelDepths, len(colors)))
         out = swf.toBytes()
         verify(raw, out, expected)
         path = os.path.join(OUT_DIR, swfName)

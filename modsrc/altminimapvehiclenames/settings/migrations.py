@@ -23,7 +23,8 @@ class ConfigVersion(object):
     V14 = 14
     V15 = 15
     V16 = 16
-    CURRENT = V16
+    V17 = 17
+    CURRENT = V17
 
 
 def _migrateV1ToV2(configDict):
@@ -110,6 +111,23 @@ def _migrateV15ToV16(configDict):
     configDict.setdefault('enemy-squad-color-7', [100, 255, 218])
 
 
+def _migrateV16ToV17(configDict):
+    # V17: Faerbung der Minimap-Beschriftung entfernt (Zugfarben nur noch in
+    # der Spielerliste); neue Option "letzten Ueberlebenden normal zeigen".
+    configDict.pop('enemy-squad-colors-minimap', None)
+    configDict.setdefault('enemy-squad-colors-last-alive-plain', True)
+    # Neue Standard-Reihenfolge (1 Blau, 2 Gruen, 3 Gelb, ...). Nur umstellen,
+    # wenn noch genau die alten Standardfarben eingestellt sind.
+    oldDefaults = [[255, 215, 64], [64, 196, 255], [255, 128, 171], [178, 255, 89],
+                   [255, 171, 64], [234, 128, 252], [100, 255, 218]]
+    newDefaults = [[64, 196, 255], [178, 255, 89], [255, 215, 64], [255, 128, 171],
+                   [255, 171, 64], [234, 128, 252], [100, 255, 218]]
+    current = [list(configDict.get('enemy-squad-color-%d' % n) or []) for n in range(1, 8)]
+    if current == oldDefaults:
+        for n, color in enumerate(newDefaults, 1):
+            configDict['enemy-squad-color-%d' % n] = color
+
+
 _MIGRATIONS = {
     ConfigVersion.V2: _migrateV1ToV2,
     ConfigVersion.V3: _migrateV2ToV3,
@@ -125,6 +143,7 @@ _MIGRATIONS = {
     ConfigVersion.V14: _migrateV13ToV14,
     ConfigVersion.V15: _migrateV14ToV15,
     ConfigVersion.V16: _migrateV15ToV16,
+    ConfigVersion.V17: _migrateV16ToV17,
 }
 
 

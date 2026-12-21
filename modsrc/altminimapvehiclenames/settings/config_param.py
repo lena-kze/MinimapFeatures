@@ -3,12 +3,12 @@
 from altminimapvehiclenames.settings.config_param_types import *
 
 # Standardfarben der gegnerischen Zuege (Zug 1..7, danach wieder von vorn).
-# Einzige Quelle: squad_colors.py und tools/build_ping_swfs.py lesen sie hier.
+# Einzige Quelle: squad_colors.py liest sie hier.
 DEFAULT_SQUAD_COLORS = [
-    '#FFD740',  # 1 Gelb
-    '#40C4FF',  # 2 Hellblau
-    '#FF80AB',  # 3 Rosa
-    '#B2FF59',  # 4 Hellgruen
+    '#40C4FF',  # 1 Blau
+    '#B2FF59',  # 2 Gruen
+    '#FFD740',  # 3 Gelb
+    '#FF80AB',  # 4 Rosa
     '#FFAB40',  # 5 Orange
     '#EA80FC',  # 6 Violett
     '#64FFDA',  # 7 Tuerkis
@@ -106,10 +106,10 @@ class ConfigParams(object):
             'enemy-squad-number-style'], list(_SQUAD_NUMBER_STYLE_OPTIONS),
             defaultValue=SquadNumberStyle.MIXED,
             disabledValue=SquadNumberStyle.MIXED)
-        self.enemySquadColorsMinimap = BooleanParam([
-            'enemy-squad-colors-minimap'], defaultValue=True, disabledValue=False)
         self.enemySquadColorsPanel = BooleanParam([
             'enemy-squad-colors-panel'], defaultValue=True, disabledValue=False)
+        self.enemySquadColorsLastAlivePlain = BooleanParam([
+            'enemy-squad-colors-last-alive-plain'], defaultValue=True, disabledValue=False)
         self.squadReadyButton = BooleanParam([
             'squad-ready-button'], defaultValue=True, disabledValue=False)
         self.squadReadyOneClick = BooleanParam([

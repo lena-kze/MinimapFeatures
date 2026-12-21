@@ -118,15 +118,15 @@
   ],
   "number-style.option.mixed": "¹²³ superscript, 4+ small",
   "number-style.option.small": "All small",
-  "enemy-squad-colors-minimap.header": "Color enemy platoons: minimap",
-  "enemy-squad-colors-minimap.body": [
-    "Every enemy platoon gets its own readable color (by its platoon number from the team list). On the minimap the label (vehicle name and platoon number) is shown in that color.\n",
-    "The colors are the same as in the players panel. When switched off the minimap stays as before."
-  ],
   "enemy-squad-colors-panel.header": "Color enemy platoons: players panel",
   "enemy-squad-colors-panel.body": [
-    "In the players panel the row background of living enemy platoon members is tinted in the platoon color (same colors as on the minimap).\n",
+    "Every enemy platoon gets its own color (by its platoon number from the team list). In the players panel the row background of its living members is tinted in that color.\n",
     "Destroyed players look normal. When switched off the players panel stays as before."
+  ],
+  "enemy-squad-colors-last-alive-plain.header": "Don't color the last survivor of a platoon",
+  "enemy-squad-colors-last-alive-plain.body": [
+    "When only one player of an enemy platoon is still alive, their row in the players panel is shown normally again, since there is no teamwork left.\n",
+    "This way you only see platoons with at least two living players."
   ],
   "server-settings.label": "Login server",
   "thorben-ist-salty.header": "Thorben ist salty",
@@ -143,7 +143,7 @@
   "enemy-squad-color-6.header": "Color platoon 6",
   "enemy-squad-color-7.header": "Color platoon 7",
   "enemy-squad-color.body": [
-    "Color of this enemy platoon on the minimap and in the players panel. From platoon 8 on the colors start again with platoon 1.\n",
-    "Bright, strong colors keep the minimap text readable. Default: 1 yellow, 2 light blue, 3 pink, 4 light green, 5 orange, 6 violet, 7 turquoise."
+    "Color of this enemy platoon in the players panel. From platoon 8 on the colors start again with platoon 1.\n",
+    "Default: 1 blue, 2 green, 3 yellow, 4 pink, 5 orange, 6 violet, 7 turquoise."
   ]
 }

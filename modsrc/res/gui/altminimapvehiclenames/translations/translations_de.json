@@ -119,15 +119,15 @@
   ],
   "number-style.option.mixed": "¹²³ hoch, ab 4 klein",
   "number-style.option.small": "Alle klein",
-  "enemy-squad-colors-minimap.header": "Gegnerische Züge farbig: Minimap",
-  "enemy-squad-colors-minimap.body": [
-    "Jeder gegnerische Zug bekommt eine eigene, gut lesbare Farbe (nach seiner Zugnummer aus der Teamliste). Auf der Minimap erscheint die Beschriftung (Fahrzeugname und Zugnummer) in dieser Farbe.\n",
-    "Die Farben sind dieselben wie in der Spielerliste. Ausgeschaltet bleibt die Minimap wie bisher."
-  ],
   "enemy-squad-colors-panel.header": "Gegnerische Züge farbig: Spielerliste",
   "enemy-squad-colors-panel.body": [
-    "In der Spielerliste wird der Zeilen-Hintergrund lebender Spieler gegnerischer Züge in der Zugfarbe getönt (dieselben Farben wie auf der Minimap).\n",
+    "Jeder gegnerische Zug bekommt eine eigene Farbe (nach seiner Zugnummer aus der Teamliste). In der Spielerliste wird der Zeilen-Hintergrund lebender Spieler dieses Zuges in der Zugfarbe getönt.\n",
     "Zerstörte Spieler sehen ganz normal aus. Ausgeschaltet bleibt die Spielerliste wie bisher."
+  ],
+  "enemy-squad-colors-last-alive-plain.header": "Letzten Überlebenden eines Zuges nicht färben",
+  "enemy-squad-colors-last-alive-plain.body": [
+    "Lebt aus einem gegnerischen Zug nur noch ein Spieler, wird seine Zeile in der Spielerliste wieder ganz normal angezeigt, denn ein Zusammenspiel gibt es dann nicht mehr.\n",
+    "So siehst du nur Züge, in denen noch mindestens zwei Spieler leben."
   ],
   "server-settings.label": "Login-Server",
   "thorben-ist-salty.header": "Thorben ist salty",
@@ -144,7 +144,7 @@
   "enemy-squad-color-6.header": "Farbe Zug 6",
   "enemy-squad-color-7.header": "Farbe Zug 7",
   "enemy-squad-color.body": [
-    "Farbe dieses gegnerischen Zuges auf der Minimap und in der Spielerliste. Ab Zug 8 beginnen die Farben wieder bei Zug 1.\n",
-    "Am besten helle, kräftige Farben wählen, damit die Schrift auf der Minimap gut lesbar bleibt. Standard: 1 Gelb, 2 Hellblau, 3 Rosa, 4 Hellgrün, 5 Orange, 6 Violett, 7 Türkis."
+    "Farbe dieses gegnerischen Zuges in der Spielerliste. Ab Zug 8 beginnen die Farben wieder bei Zug 1.\n",
+    "Standard: 1 Blau, 2 Grün, 3 Gelb, 4 Rosa, 5 Orange, 6 Violett, 7 Türkis."
   ]
 }

@@ -9,7 +9,6 @@ from altminimapvehiclenames.settings.config_param import TeamNamesMode
 from altminimapvehiclenames.settings.config_param import SquadNameContent
 from altminimapvehiclenames.settings.config_param import EnemySquadStarPosition
 from altminimapvehiclenames.settings.config_param import SquadNumberStyle
-from altminimapvehiclenames.core import squad_colors
 
 _logger = logging.getLogger(__name__)
 _logger.setLevel(logging.INFO)
@@ -342,18 +341,6 @@ def _applyNameRules(plugin):
         _logger.info('%s Toggle n/a: as_showVehiclesNameS', _TAG)
     _applyAllNamesVisibility(plugin, _altDown)
     _applySquadNames(plugin, _altDown)
-    _applyAllLabelColors(plugin)
-
-
-def _applyAllLabelColors(plugin):
-    entries = getattr(plugin, '_entries', None)
-    if not entries:
-        return
-    for vehicleID, entry in entries.iteritems():
-        try:
-            squad_colors.applyLabelColor(plugin, entry, vehicleID, _vehInfo.get(vehicleID))
-        except Exception:
-            _logger.exception('%s Zugfarbe: Fehler bei einzel-Entry', _TAG)
 
 
 def _ensureInitialReset(plugin):
@@ -363,7 +350,6 @@ def _ensureInitialReset(plugin):
     _resetDone = True
     _altDown = False
     _vehInfo.clear()
-    squad_colors.reset()
     _loggedSmallNumbers.clear()
     _applyNameRules(plugin)
 
@@ -395,7 +381,6 @@ def _patched_handleShowExtendedInfo(self, event):
         _altDown = isDown
         _applyAllNamesVisibility(self, isDown)
         _applySquadNames(self, isDown)
-        _applyAllLabelColors(self)
     except Exception:
         _logger.exception('%s Fehler in _patched_handleShowExtendedInfo', _TAG)
 
@@ -403,8 +388,6 @@ def _patched_handleShowExtendedInfo(self, event):
 def _patched_setVehicleInfo(self, vehicleID, entry, vInfo, guiProps, isSpotted=False):
     if not _modEnabled():
         _orig_setVehicleInfo(self, vehicleID, entry, vInfo, guiProps, isSpotted)
-        # Symbol hat mehrere Bilder (Zugfarben): immer auf Bild 1 stoppen.
-        squad_colors.applyLabelColor(self, entry, vehicleID, None)
         return
     _ensureInitialReset(self)
     _orig_setVehicleInfo(self, vehicleID, entry, vInfo, guiProps, isSpotted)
@@ -424,7 +407,6 @@ def _patched_setVehicleInfo(self, vehicleID, entry, vInfo, guiProps, isSpotted=F
             'squadIndex': getattr(vInfo, 'squadIndex', 0),
         }
         _vehInfo[vehicleID] = info
-        squad_colors.applyLabelColor(self, entry, vehicleID, info)
         _applyEntryNameVisibility(self, entry, _altDown, info)
         if isSquad and isEnemy and g_configParams.markEnemySquads():
             self._invoke(entry.getID(), 'setVehicleInfo', vehicleID,
@@ -439,7 +421,6 @@ def _patched_setVehicleInfo(self, vehicleID, entry, vInfo, guiProps, isSpotted=F
                          info['guiPropsName'], '')
     except Exception:
         _logger.exception('%s Fehler in _patched_setVehicleInfo', _TAG)
-        squad_colors.applyLabelColor(self, entry, vehicleID, None)
 
 
 def _patched_setActive(self, entry, active):
@@ -501,7 +482,6 @@ def _applyPatch():
         return
     _altDown = False
     _vehInfo.clear()
-    squad_colors.reset()
     _loggedSmallNumbers.clear()
     _resetDone = False
     cls = _importPlugin()
@@ -544,7 +524,6 @@ def _removePatch():
     _PATCHED = False
     _altDown = False
     _vehInfo.clear()
-    squad_colors.reset()
     _loggedSmallNumbers.clear()
     _resetDone = False
     _log('Patch entfernt.')
@@ -557,7 +536,6 @@ def _resetBattleState():
     global _altDown, _resetDone
     _altDown = False
     _vehInfo.clear()
-    squad_colors.reset()
     _loggedSmallNumbers.clear()
     _resetDone = False
 
