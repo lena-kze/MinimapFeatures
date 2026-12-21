@@ -29,6 +29,8 @@ class AltMinimapVehiclenamesMod(object):
             panel_colors.init()
             from altminimapvehiclenames.core import server_filter
             server_filter.init()
+            from altminimapvehiclenames.core import vehicle_markers
+            vehicle_markers.init()
             self.__resolveSoftDependenciesSafely()
             if self.isModsSettingsApiPresent:
                 from altminimapvehiclenames.support import mods_settings_api_support
@@ -67,6 +69,8 @@ class AltMinimapVehiclenamesMod(object):
             panel_colors.fini()
             from altminimapvehiclenames.core import server_filter
             server_filter.fini()
+            from altminimapvehiclenames.core import vehicle_markers
+            vehicle_markers.fini()
         except Exception:
             logger.error('Error occurred while finalizing AltMinimapVehiclenames mod', exc_info=True)
 

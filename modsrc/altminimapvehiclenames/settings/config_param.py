@@ -31,6 +31,14 @@ class SquadNameContent(object):
     VEHICLE = 'vehicle'
 
 
+class MarkerNumberFormat(object):
+    # Zugnummer in den Overhead-Markern (Marker-Text kann kein HTML)
+    MIXED_NORMAL = 'mixed-normal'      # 1-3 hochgestellt, ab 4 normale Ziffer
+    MIXED_BRACKETS = 'mixed-brackets'  # 1-3 hochgestellt, ab 4 in [ ]
+    BRACKETS = 'brackets'              # alle in [ ]
+    MIXED_STAR = 'mixed-star'          # 1-3 hochgestellt, ab 4 ein Stern
+
+
 class SquadNumberStyle(object):
     MIXED = 'mixed'   # 1-3 hochgestellt, ab 4 kleine Ziffern
     SMALL = 'small'   # alle Ziffern klein
@@ -60,6 +68,12 @@ _SQUAD_CONTENT_OPTIONS = [
 _SQUAD_NUMBER_STYLE_OPTIONS = [
     Option(SquadNumberStyle.MIXED, 0, 'number-style.option.mixed'),
     Option(SquadNumberStyle.SMALL, 1, 'number-style.option.small'),
+]
+_MARKER_NUMBER_FORMAT_OPTIONS = [
+    Option(MarkerNumberFormat.MIXED_NORMAL, 0, 'marker-number-format.option.mixed-normal'),
+    Option(MarkerNumberFormat.MIXED_BRACKETS, 1, 'marker-number-format.option.mixed-brackets'),
+    Option(MarkerNumberFormat.BRACKETS, 2, 'marker-number-format.option.brackets'),
+    Option(MarkerNumberFormat.MIXED_STAR, 3, 'marker-number-format.option.mixed-star'),
 ]
 _ENEMY_SQUAD_STAR_OPTIONS = [
     Option(EnemySquadStarPosition.BEFORE, 0, 'star-position.option.before'),
@@ -106,6 +120,12 @@ class ConfigParams(object):
             'enemy-squad-number-style'], list(_SQUAD_NUMBER_STYLE_OPTIONS),
             defaultValue=SquadNumberStyle.MIXED,
             disabledValue=SquadNumberStyle.MIXED)
+        self.enemySquadNumbersInMarkers = BooleanParam([
+            'enemy-squad-numbers-in-markers'], defaultValue=True, disabledValue=False)
+        self.enemySquadMarkerNumberFormat = OptionsParam([
+            'enemy-squad-marker-number-format'], list(_MARKER_NUMBER_FORMAT_OPTIONS),
+            defaultValue=MarkerNumberFormat.MIXED_NORMAL,
+            disabledValue=MarkerNumberFormat.MIXED_NORMAL)
         self.enemySquadColorsPanel = BooleanParam([
             'enemy-squad-colors-panel'], defaultValue=True, disabledValue=False)
         self.enemySquadColorsLastAlivePlain = BooleanParam([

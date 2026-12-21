@@ -134,6 +134,21 @@ CONFIG_TEMPLATE = '''{
     // characters, 4 and up as small digits; "small" = all digits small.
     "enemy-squad-number-style": %(enemy-squad-number-style)s,
 
+    // Valid values: true/false (default: true)
+    // Overhead vehicle markers: enemy platoon members get their platoon number
+    // (formatted like on the minimap: position, space, star/number, normal size).
+    // It is added to the vehicle name, or to the player name if only that is
+    // visible. Nothing is added when the marker shows neither.
+    "enemy-squad-numbers-in-markers": %(enemy-squad-numbers-in-markers)s,
+
+    // Valid values: ["mixed-normal", "mixed-brackets", "brackets", "mixed-star"]
+    // (default: "mixed-normal")
+    // Marker text cannot use small digits; the marker font only has 1-3 as
+    // superscript. "mixed-normal" = 1-3 superscript, 4+ as normal digit;
+    // "mixed-brackets" = 1-3 superscript, 4+ as [4]; "brackets" = all as [n];
+    // "mixed-star" = 1-3 superscript, 4+ as *.
+    "enemy-squad-marker-number-format": %(enemy-squad-marker-number-format)s,
+
     // Valid values: true/false (default: false)
     // "Thorben ist salty": EU3 no longer exists. EU3 is missing from the server
     // list at login and in the garage, the automatic server choice never picks
@@ -142,6 +157,6 @@ CONFIG_TEMPLATE = '''{
     "thorben-ist-salty": %(thorben-ist-salty)s,
 
     // DO NOT touch "__version__" field
-    "__version__": 17
+    "__version__": 18
 }
 '''

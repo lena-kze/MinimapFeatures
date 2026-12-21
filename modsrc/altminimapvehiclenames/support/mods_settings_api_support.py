@@ -85,6 +85,12 @@ def _createTeamSettingsPart():
       g_configParams.enemySquadMarkerSpace.renderParam(
           header=Tr.ENEMY_SQUAD_MARKER_SPACE_HEADER,
           body=Tr.ENEMY_SQUAD_MARKER_SPACE_BODY),
+      g_configParams.enemySquadNumbersInMarkers.renderParam(
+          header=Tr.ENEMY_SQUAD_NUMBERS_IN_MARKERS_HEADER,
+          body=Tr.ENEMY_SQUAD_NUMBERS_IN_MARKERS_BODY),
+      g_configParams.enemySquadMarkerNumberFormat.renderParam(
+          header=Tr.ENEMY_SQUAD_MARKER_NUMBER_FORMAT_HEADER,
+          body=Tr.ENEMY_SQUAD_MARKER_NUMBER_FORMAT_BODY),
       g_configParams.enemySquadColorsPanel.renderParam(
           header=Tr.ENEMY_SQUAD_COLORS_PANEL_HEADER,
           body=Tr.ENEMY_SQUAD_COLORS_PANEL_BODY),

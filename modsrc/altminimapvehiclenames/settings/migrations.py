@@ -24,7 +24,8 @@ class ConfigVersion(object):
     V15 = 15
     V16 = 16
     V17 = 17
-    CURRENT = V17
+    V18 = 18
+    CURRENT = V18
 
 
 def _migrateV1ToV2(configDict):
@@ -128,6 +129,12 @@ def _migrateV16ToV17(configDict):
             configDict['enemy-squad-color-%d' % n] = color
 
 
+def _migrateV17ToV18(configDict):
+    # V18: Zugnummer in den Overhead-Markern (Standard an).
+    configDict.setdefault('enemy-squad-numbers-in-markers', True)
+    configDict.setdefault('enemy-squad-marker-number-format', 'mixed-normal')
+
+
 _MIGRATIONS = {
     ConfigVersion.V2: _migrateV1ToV2,
     ConfigVersion.V3: _migrateV2ToV3,
@@ -144,6 +151,7 @@ _MIGRATIONS = {
     ConfigVersion.V15: _migrateV14ToV15,
     ConfigVersion.V16: _migrateV15ToV16,
     ConfigVersion.V17: _migrateV16ToV17,
+    ConfigVersion.V18: _migrateV17ToV18,
 }
 
 

@@ -118,6 +118,23 @@
   ],
   "number-style.option.mixed": "¹²³ superscript, 4+ small",
   "number-style.option.small": "All small",
+  "enemy-squad-numbers-in-markers.header": "Platoon number in overhead markers",
+  "enemy-squad-numbers-in-markers.body": [
+    "Enemy platoon members also get their platoon number in the marker above the vehicle. Formatted like on the minimap (position before/after/both, space, star instead of number, normal size).\n",
+    "The number goes next to the vehicle name, or next to the player name if only that is visible. If the marker shows no name at the moment (e.g. destroyed vehicles, depending on the game's marker settings), no number is shown either."
+  ],
+  "enemy-squad-marker-number-format.header": "Platoon number in markers from 4 on",
+  "enemy-squad-marker-number-format.body": [
+    "The marker font only has ¹ ² ³ as superscript; small digits are not possible there.\n",
+    "- ¹²³ superscript, 4+ normal: e.g. T-34 ² and T-34 5\n",
+    "- ¹²³ superscript, 4+ in [ ]: e.g. T-34 ² and T-34[5]\n",
+    "- All in [ ]: e.g. T-34[2]\n",
+    "- ¹²³ superscript, 4+ star: e.g. T-34 ² and T-34*"
+  ],
+  "marker-number-format.option.mixed-normal": "¹²³ superscript, 4+ normal",
+  "marker-number-format.option.mixed-brackets": "¹²³ superscript, 4+ in [ ]",
+  "marker-number-format.option.brackets": "All in [ ]",
+  "marker-number-format.option.mixed-star": "¹²³ superscript, 4+ star",
   "enemy-squad-colors-panel.header": "Color enemy platoons: players panel",
   "enemy-squad-colors-panel.body": [
     "Every enemy platoon gets its own color (by its platoon number from the team list). In the players panel the row background of its living members is tinted in that color.\n",

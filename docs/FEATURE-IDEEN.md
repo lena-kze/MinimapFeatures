@@ -171,3 +171,12 @@ Zug bereit sind, ohne dass ich überhaupt noch klicken muss.
   **Im Spiel noch nicht bestätigt.**
 - Farben einstellbar seit 1.7.0: 7 Farbwaehler (enemy-squad-color-1..7), gelten fuer Minimap und
   Spielerliste gleich (beide Faerbungen laufen ueber das Flash-Modul).
+## Zugnummer in den Overhead-Markern (1.9.0)
+
+**Status:** umgesetzt in 1.9.0, im Spiel noch nicht getestet. Optionen `enemy-squad-numbers-in-markers` (Standard an) und `enemy-squad-marker-number-format`.
+
+- Technik: `core/vehicle_markers.py` haengt sich an `VehicleMarkerPlugin._setVehicleInfoMarker` (Python, keine Spieldatei veraendert). Die Nummer kommt an den Fahrzeugnamen. Ist nur der Spielername sichtbar, kommt sie an den Spielernamen. Ist keins von beiden sichtbar, kommt sie nirgends hin. Welche Felder sichtbar sind, liest die Mod aus den Marker-Einstellungen des Spiels (`enemy`/`dead`, `markerBase*`/`markerAlt*`).
+- Bei Alt, Abschuss oder geaenderten Marker-Einstellungen werden die Infos neu gesendet. Das passiert nur, wenn sich das beschriftete Feld aendert.
+- Format wie Minimap: Position, Leerzeichen, Stern/Zahl, normale Groesse (`core.markerLabel`).
+- Der Marker-Text ist kein HTML. Die Marker-Schrift ZurichCond hat nur die Hochzahlen 1-3 (geprueft in fonts_sd.swf; nur Tahoma hat 0 und 4-9). Daher gibt es eine Auswahl fuer Zugnummern ab 4: normal, [ ], alle [ ] oder Stern.
+- Normale Ziffern bekommen immer ein Leerzeichen, sonst liefe die Zahl in den Namen hinein ("T-345").

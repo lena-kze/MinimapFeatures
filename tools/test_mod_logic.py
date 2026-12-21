@@ -94,6 +94,8 @@ g_configParams = _t.SimpleNamespace(
     enemySquadColorsLastAlivePlain=_FakeParam(True),
     enemySquadColorsPanel=_FakeParam(True),
     enemySquadNumberStyle=_FakeParam("mixed"),
+    enemySquadNumbersInMarkers=_FakeParam(True, disabledValue=False),
+    enemySquadMarkerNumberFormat=_FakeParam("mixed-normal"),
 )
 for _n, _rgb in enumerate([(64, 196, 255), (178, 255, 89), (255, 215, 64), (255, 128, 171),
                            (255, 171, 64), (234, 128, 252), (100, 255, 218)], 1):
@@ -106,6 +108,8 @@ _stubParams.SquadNameContent = _SquadNameContent
 _stubParams.EnemySquadStarPosition = _EnemySquadStarPosition
 _stubParams.DEFAULT_SQUAD_COLORS = ['#40C4FF', '#B2FF59', '#FFD740', '#FF80AB', '#FFAB40', '#EA80FC', '#64FFDA']
 _stubParams.SquadNumberStyle = _t.SimpleNamespace(MIXED="mixed", SMALL="small")
+_stubParams.MarkerNumberFormat = _t.SimpleNamespace(MIXED_NORMAL="mixed-normal", MIXED_BRACKETS="mixed-brackets",
+                                                    BRACKETS="brackets", MIXED_STAR="mixed-star")
 
 # Paquet-Stubs, damit der Core die echte Settings-Datei NICHT laedt.
 _pkg = _t.ModuleType("altminimapvehiclenames")
@@ -792,6 +796,42 @@ check("Eigene Farbe Zug 1 in der Spielerliste",
       _sc.panelColors(_FakeArenaDP([_pinfo(1, 2, True, 8), _pinfo(2, 2, True, 8)])) == {"1": 0xFF0000, "2": 0xFF0000})
 g_configParams.enemySquadColor1.value = (64, 196, 255)
 check("Zugfarben: 7 Farben", len(_sc.SQUAD_COLORS) == 7)
+
+# ---------------------------------------------------------------------------
+# Zugnummer in den Overhead-Markern
+# ---------------------------------------------------------------------------
+ml = ns["markerLabel"]
+P = g_configParams
+P.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_AFTER
+check("Marker: Zug 2 hinten hochgestellt", ml(u"T-34", 2) == u"T-34\u00b2")
+check("Marker: Zug 12 hochgestellt", ml(u"T-34", 12) == u"T-34\u00b9\u00b2")
+check("Marker: Zug 5 normal mit Pflicht-Leerzeichen", ml(u"T-34", 5) == u"T-34 5")
+check("Marker: Zug 10 (0 nicht hoch) normal", ml(u"T-34", 10) == u"T-34 10")
+P.enemySquadMarkerSpace.value = True
+check("Marker: Leerzeichen-Option", ml(u"T-34", 2) == u"T-34 \u00b2")
+P.enemySquadMarkerSpace.value = False
+P.enemySquadMarkerNumberFormat.value = "mixed-brackets"
+check("Marker: ab 4 in [ ]", ml(u"T-34", 5) == u"T-34[5]" and ml(u"T-34", 3) == u"T-34\u00b3")
+P.enemySquadMarkerNumberFormat.value = "brackets"
+check("Marker: alle in [ ]", ml(u"T-34", 2) == u"T-34[2]")
+P.enemySquadNumberNormalSize.value = True
+check("Marker: alle in [ ] gilt auch bei normaler Groesse", ml(u"T-34", 2) == u"T-34[2]")
+P.enemySquadMarkerNumberFormat.value = "mixed-star"
+check("Marker: normale Groesse -> normale Ziffer mit Leerzeichen", ml(u"T-34", 2) == u"T-34 2")
+P.enemySquadNumberNormalSize.value = False
+check("Marker: ab 4 Stern", ml(u"T-34", 5) == u"T-34*" and ml(u"T-34", 1) == u"T-34\u00b9")
+P.enemySquadMarkerNumberFormat.value = "mixed-normal"
+P.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_BEFORE
+check("Marker: Nummer vorne", ml(u"T-34", 2) == u"\u00b2T-34" and ml(u"T-34", 6) == u"6 T-34")
+P.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_BOTH
+check("Marker: Nummer beidseitig", ml(u"T-34", 2) == u"\u00b2T-34\u00b2")
+P.enemySquadStarPosition.value = _EnemySquadStarPosition.AFTER
+check("Marker: Stern statt Zahl (wie Minimap)", ml(u"T-34", 2) == u"T-34*")
+P.enemySquadStarPosition.value = _EnemySquadStarPosition.BOTH
+check("Marker: Stern beidseitig", ml(u"T-34", 2) == u"*T-34*")
+P.enemySquadStarPosition.value = _EnemySquadStarPosition.AFTER
+check("Minimap-Beschriftung unveraendert (Stern hinten)",
+      ns["_squadDisplayedName"]({"isForeignSquad": True, "isEnemy": True, "vehicleName": "T-34", "squadIndex": 2}, False) == "T-34*")
 
 sd = ns["_superscriptDigits"]
 check("Zugnummer 1-3 hochgestellt wie bisher", sd("1") == u"\u00b9" and sd("2") == u"\u00b2" and sd("3") == u"\u00b3")
