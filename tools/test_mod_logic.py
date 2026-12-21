@@ -820,6 +820,15 @@ P.enemySquadMarkerNumberFormat.value = "mixed-star"
 check("Marker: normale Groesse -> normale Ziffer mit Leerzeichen", ml(u"T-34", 2) == u"T-34 2")
 P.enemySquadNumberNormalSize.value = False
 check("Marker: ab 4 Stern", ml(u"T-34", 5) == u"T-34*" and ml(u"T-34", 1) == u"T-34\u00b9")
+P.enemySquadMarkerSpace.value = True
+check("Marker: Stern ersetzt die Ziffer, Leerzeichen wie bei der Hochzahl",
+      ml(u"T-34", 5) == u"T-34 *" and ml(u"T-34", 2) == u"T-34 \u00b2")
+P.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_BEFORE
+check("Marker: Stern vorne mit Leerzeichen", ml(u"T-34", 5) == u"* T-34" and ml(u"T-34", 2) == u"\u00b2 T-34")
+P.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_BOTH
+check("Marker: Stern beidseitig mit Leerzeichen", ml(u"T-34", 5) == u"* T-34 *")
+P.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_AFTER
+P.enemySquadMarkerSpace.value = False
 P.enemySquadMarkerNumberFormat.value = "mixed-normal"
 P.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_BEFORE
 check("Marker: Nummer vorne", ml(u"T-34", 2) == u"\u00b2T-34" and ml(u"T-34", 6) == u"6 T-34")

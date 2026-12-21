@@ -126,11 +126,12 @@
   ],
   "enemy-squad-marker-number-format.header": "Zugnummer im Marker ab 4",
   "enemy-squad-marker-number-format.body": [
-    "Die Marker-Schrift kennt nur ¹ ² ³ als Hochzahlen, kleine Ziffern sind dort nicht möglich.\n",
-    "- ¹²³ hoch, ab 4 Stern (Standard): z. B. T-34 ² und T-34*\n",
-    "- ¹²³ hoch, ab 4 normal: z. B. T-34 ² und T-34 5\n",
-    "- ¹²³ hoch, ab 4 in [ ]: z. B. T-34 ² und T-34[5]\n",
-    "- Alle in [ ]: z. B. T-34[2]"
+    "Die Marker-Schrift kennt nur ¹ ² ³ als Hochzahlen, kleine Ziffern sind dort nicht möglich. Beispiele für Zug 2 und Zug 5:\n",
+    "- ¹²³ hoch, ab 4 Stern (Standard): T-34² und T-34* (der Stern ersetzt die Ziffer)\n",
+    "- ¹²³ hoch, ab 4 normal: T-34² und T-34 5\n",
+    "- ¹²³ hoch, ab 4 in [ ]: T-34² und T-34[5]\n",
+    "- Alle in [ ]: T-34[2] und T-34[5]\n",
+    "Position und Leerzeichen kommen aus den Minimap-Einstellungen, z. B. mit Leerzeichen: T-34 ² und T-34 *"
   ],
   "marker-number-format.option.mixed-normal": "¹²³ hoch, ab 4 normal",
   "marker-number-format.option.mixed-brackets": "¹²³ hoch, ab 4 in [ ]",

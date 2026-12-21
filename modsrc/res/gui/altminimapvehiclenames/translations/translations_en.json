@@ -125,11 +125,12 @@
   ],
   "enemy-squad-marker-number-format.header": "Platoon number in markers from 4 on",
   "enemy-squad-marker-number-format.body": [
-    "The marker font only has ¹ ² ³ as superscript; small digits are not possible there.\n",
-    "- ¹²³ superscript, 4+ star (default): e.g. T-34 ² and T-34*\n",
-    "- ¹²³ superscript, 4+ normal: e.g. T-34 ² and T-34 5\n",
-    "- ¹²³ superscript, 4+ in [ ]: e.g. T-34 ² and T-34[5]\n",
-    "- All in [ ]: e.g. T-34[2]"
+    "The marker font only has ¹ ² ³ as superscript; small digits are not possible there. Examples for platoon 2 and platoon 5:\n",
+    "- ¹²³ superscript, 4+ star (default): T-34² and T-34* (the star replaces the digit)\n",
+    "- ¹²³ superscript, 4+ normal: T-34² and T-34 5\n",
+    "- ¹²³ superscript, 4+ in [ ]: T-34² and T-34[5]\n",
+    "- All in [ ]: T-34[2] and T-34[5]\n",
+    "Position and space come from the minimap settings, e.g. with space: T-34 ² and T-34 *"
   ],
   "marker-number-format.option.mixed-normal": "¹²³ superscript, 4+ normal",
   "marker-number-format.option.mixed-brackets": "¹²³ superscript, 4+ in [ ]",
