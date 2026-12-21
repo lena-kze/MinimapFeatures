@@ -108,7 +108,7 @@ def _markerNumberFormat():
         return g_configParams.enemySquadMarkerNumberFormat()
     except Exception:
         _logger.exception('%s Einstellung enemy-squad-marker-number-format nicht lesbar', _TAG)
-        return MarkerNumberFormat.MIXED_NORMAL
+        return MarkerNumberFormat.MIXED_STAR
 
 
 def _plainSquadNumber(digits):

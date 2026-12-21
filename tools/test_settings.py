@@ -318,11 +318,18 @@ migrations.performConfigMigrations()
 d_legacy = config_file.g_configFiles.config.loadConfigDict()
 check("Migration V1->V3: squad-names default -> always",
       d_legacy.get("squad-names") == "always")
-check("Migration V1->V18: __version__ = 18",
-      d_legacy.get("__version__") == migrations.ConfigVersion.V18)
-check("Migration V17->V18: Zugnummer in Markern an, Format normal ab 4",
+check("Migration V1->V19: __version__ = 19",
+      d_legacy.get("__version__") == migrations.ConfigVersion.V19)
+check("Migration V17->V19: Zugnummer in Markern an, ab 4 Stern",
       d_legacy.get("enemy-squad-numbers-in-markers") is True
-      and d_legacy.get("enemy-squad-marker-number-format") == "mixed-normal")
+      and d_legacy.get("enemy-squad-marker-number-format") == "mixed-star")
+_m = {"enemy-squad-marker-number-format": "mixed-normal"}
+migrations._migrateV18ToV19(_m)
+check("Migration V18->V19: 1.9.0-Standard (normal) -> Stern", _m["enemy-squad-marker-number-format"] == "mixed-star")
+_m = {"enemy-squad-marker-number-format": "brackets"}
+migrations._migrateV18ToV19(_m)
+check("Migration V18->V19: andere Wahl bleibt", _m["enemy-squad-marker-number-format"] == "brackets")
+check("Marker-Format Standard: Stern", g_configParams.enemySquadMarkerNumberFormat.defaultValue == "mixed-star")
 check("Migration V16->V17: alte Standardfarben -> neue Reihenfolge (Blau, Gruen, Gelb)",
       [d_legacy.get("enemy-squad-color-%d" % i) for i in (1, 2, 3)]
       == [[64, 196, 255], [178, 255, 89], [255, 215, 64]])

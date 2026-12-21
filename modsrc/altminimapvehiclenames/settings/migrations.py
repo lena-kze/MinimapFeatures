@@ -25,7 +25,8 @@ class ConfigVersion(object):
     V16 = 16
     V17 = 17
     V18 = 18
-    CURRENT = V18
+    V19 = 19
+    CURRENT = V19
 
 
 def _migrateV1ToV2(configDict):
@@ -132,7 +133,14 @@ def _migrateV16ToV17(configDict):
 def _migrateV17ToV18(configDict):
     # V18: Zugnummer in den Overhead-Markern (Standard an).
     configDict.setdefault('enemy-squad-numbers-in-markers', True)
-    configDict.setdefault('enemy-squad-marker-number-format', 'mixed-normal')
+    configDict.setdefault('enemy-squad-marker-number-format', 'mixed-star')
+
+
+def _migrateV18ToV19(configDict):
+    # V19: Standard fuer Zugnummern ab 4 im Marker ist jetzt der Stern. 1.9.0
+    # hatte "mixed-normal" als Standard eingetragen -> einmalig umstellen.
+    if configDict.get('enemy-squad-marker-number-format', 'mixed-normal') == 'mixed-normal':
+        configDict['enemy-squad-marker-number-format'] = 'mixed-star'
 
 
 _MIGRATIONS = {
@@ -152,6 +160,7 @@ _MIGRATIONS = {
     ConfigVersion.V16: _migrateV15ToV16,
     ConfigVersion.V17: _migrateV16ToV17,
     ConfigVersion.V18: _migrateV17ToV18,
+    ConfigVersion.V19: _migrateV18ToV19,
 }
 
 

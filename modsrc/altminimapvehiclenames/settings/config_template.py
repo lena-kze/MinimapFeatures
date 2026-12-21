@@ -142,7 +142,7 @@ CONFIG_TEMPLATE = '''{
     "enemy-squad-numbers-in-markers": %(enemy-squad-numbers-in-markers)s,
 
     // Valid values: ["mixed-normal", "mixed-brackets", "brackets", "mixed-star"]
-    // (default: "mixed-normal")
+    // (default: "mixed-star")
     // Marker text cannot use small digits; the marker font only has 1-3 as
     // superscript. "mixed-normal" = 1-3 superscript, 4+ as normal digit;
     // "mixed-brackets" = 1-3 superscript, 4+ as [4]; "brackets" = all as [n];
@@ -157,6 +157,6 @@ CONFIG_TEMPLATE = '''{
     "thorben-ist-salty": %(thorben-ist-salty)s,
 
     // DO NOT touch "__version__" field
-    "__version__": 18
+    "__version__": 19
 }
 '''

@@ -124,8 +124,8 @@ class ConfigParams(object):
             'enemy-squad-numbers-in-markers'], defaultValue=True, disabledValue=False)
         self.enemySquadMarkerNumberFormat = OptionsParam([
             'enemy-squad-marker-number-format'], list(_MARKER_NUMBER_FORMAT_OPTIONS),
-            defaultValue=MarkerNumberFormat.MIXED_NORMAL,
-            disabledValue=MarkerNumberFormat.MIXED_NORMAL)
+            defaultValue=MarkerNumberFormat.MIXED_STAR,
+            disabledValue=MarkerNumberFormat.MIXED_STAR)
         self.enemySquadColorsPanel = BooleanParam([
             'enemy-squad-colors-panel'], defaultValue=True, disabledValue=False)
         self.enemySquadColorsLastAlivePlain = BooleanParam([
