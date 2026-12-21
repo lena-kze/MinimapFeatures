@@ -21,7 +21,7 @@ TOKENS_PY = os.path.join(PROJ, "modsrc", "altminimapvehiclenames",
                          "settings", "translations.py")
 
 # Label-Tokens, die bewusst leer sein duerfen (verschachtelte Ueberschriften).
-ALLOWED_EMPTY = {"ally-settings.label", "squad-settings.label"}
+ALLOWED_EMPTY = set()
 
 fails = []
 
@@ -74,32 +74,32 @@ check("option.vehicle DE == 'Fahrzeugbezeichnung'",
       de.get("option.vehicle") == "Fahrzeugbezeichnung")
 check("option.username EN == 'Username'", en.get("option.username") == "Username")
 check("option.vehicle EN == 'Vehicle'", en.get("option.vehicle") == "Vehicle")
-check("squad-names-no-alt.header DE",
-      de.get("squad-names-no-alt.header") == "Eigene Zugmitgliedsbezeichnung Ohne ALT")
-check("squad-names-alt.header DE",
-      de.get("squad-names-alt.header") == "Eigene Zugmitgliedsbezeichnung Mit ALT-Taste")
-check("squad-names-no-alt.header EN",
-      en.get("squad-names-no-alt.header") == "Own platoon member label variable Without ALT")
-check("squad-names-alt.header EN",
-      en.get("squad-names-alt.header") == "Own platoon member label variable With ALT key")
 check("credits DE", de.get("credits.label") == "Von Lena_Kze in Deutschland gemacht. <3")
 check("mark-enemy-squads DE", de.get("mark-enemy-squads.header") == "Gegnerische Züge auf der Minimap markieren")
-check("enemy-squad-star-only DE",
-      de.get("enemy-squad-star-only.header") == "Zugmarkierung bei ausgeblendeten Bezeichnungen")
-check("enemy-squad-star-only EN",
-      en.get("enemy-squad-star-only.header") == "Platoon marker also when labels hidden")
-check("keep-visible-on-alt DE",
-      de.get("enemy-squad-keep-visible-on-alt.header") == "Gegner-Zugbezeichnungen bei ALT sichtbar lassen")
-check("normal-size-number EN",
-      en.get("enemy-squad-number-normal-size.header") == "Use normal-size platoon numbers")
-check("marker-space DE",
-      de.get("enemy-squad-marker-space.header") == "Leerzeichen bei Zugnummer einfügen")
-check("star-position options DE",
-       [de.get("star-position.option.before"), de.get("star-position.option.both"),
-       de.get("star-position.option.after")] == ["*Bezeichnung", "*Bezeichnung*", "Bezeichnung*"])
-check("platoon-number options DE",
-      [de.get("platoon-number.option.before"), de.get("platoon-number.option.both"),
-       de.get("platoon-number.option.after")] == ["¹Bezeichnung", "¹Bezeichnung¹", "Bezeichnung¹"])
+
+# Optionstexte der Dropdowns (Option(..., 'key')) muessen in beiden Sprachen da sein.
+PARAMS_PY = os.path.join(PROJ, "modsrc", "altminimapvehiclenames", "settings", "config_param.py")
+option_keys = set(re.findall(r"Option\([^)]*'([a-z0-9.-]+)'\)", open(PARAMS_PY, "r").read()))
+check("Optionstexte gefunden (%d)" % len(option_keys), len(option_keys) == 19)
+check("Optionstexte in DE vorhanden", option_keys <= set(de))
+check("Optionstexte in EN vorhanden", option_keys <= set(en))
+
+# Minimap und Marker: gleich aufgebaute Einstellungen
+for part in ("squad-mark", "squad-position", "squad-space", "squad-number-style"):
+    check("Minimap/Marker gleiche Ueberschrift: %s" % part,
+          de.get("minimap-%s.header" % part) == de.get("marker-%s.header" % part)
+          and en.get("minimap-%s.header" % part) == en.get("marker-%s.header" % part))
+check("Bereichs-Ueberschriften DE",
+      [de.get(k) for k in ("minimap-names.label", "minimap-squads.label", "marker-squads.label",
+                           "panel-colors.label", "ping-settings.label", "ready-settings.label",
+                           "server-settings.label")]
+      == ["Minimap: Namen", "Minimap: Gegnerische Züge", "Overhead-Marker: Gegnerische Züge",
+          "Spielerliste: Zugfarben", "Zug-Pings", "Garage: Bereit-Button", "Login-Server"])
+check("Alte Tokens entfernt",
+      not [k for k in de if k.startswith(("star-position.", "platoon-number.", "enemy-squad-star-position",
+                                           "enemy-squad-number-normal-size", "enemy-squad-marker-space",
+                                           "enemy-squad-numbers-in-markers", "enemy-squad-marker-number-format",
+                                           "enemy-settings", "ally-settings", "squad-settings"))])
 
 print("")
 if fails:

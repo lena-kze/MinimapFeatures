@@ -3,155 +3,150 @@
   "checked": "checked",
   "unchecked": "unchecked",
   "defaultValue": "default",
-  "enemy-settings.label": "Minimap label per team",
-  "enemy-names.header": "Enemy labels",
-  "enemy-names.body": [
-    "Determines when vehicle names of enemy tanks are displayed:\n",
-    "- Only on ALT - only while ALT is pressed,\n",
-    "- Hide on ALT - visible without ALT, hidden with ALT (default),\n",
-    "- Always - vehicle names are always displayed,\n",
-    "- Never - vehicle names are never displayed."
-  ],
-  "ally-settings.label": "",
-  "ally-names.header": "Ally labels",
-  "ally-names.body": [
-    "Determines when vehicle names of allied tanks are displayed:\n",
-    "- Only on ALT - hidden without ALT, visible with ALT (default),\n",
-    "- Hide on ALT - visible without ALT, hidden with ALT,\n",
-    "- Always - vehicle names are always displayed,\n",
-    "- Never - vehicle names are never displayed."
-  ],
-  "squad-settings.label": "",
-  "squad-names.header": "Own platoon member labels",
-  "squad-names.body": [
-    "Determines when your own platoon members are labeled (same 4 modes as for\n",
-    "enemies and allies):\n",
-    "- Only on ALT - only while ALT is pressed,\n",
-    "- Hide on ALT - visible without ALT, hidden with ALT,\n",
-    "- Always - always visible (default),\n",
-    "- Never - your own platoon members are never labeled.\n\n",
-    "These settings apply only to your own platoon. Other allies and enemy platoons are not treated as your own platoon members.\n\n",
-    "The name shown is chosen in the two dropdowns below:\n",
-    "'Without ALT' and 'With ALT' - player name or vehicle name."
-  ],
-  "squad-names-no-alt.header": "Own platoon member label variable Without ALT",
-  "squad-names-no-alt.body": [
-    "Name shown for your own platoon members while ALT is not pressed:\n",
-    "- Username - the player name (default),\n",
-    "- Vehicle - the vehicle name."
-  ],
-  "squad-names-alt.header": "Own platoon member label variable With ALT key",
-  "squad-names-alt.body": [
-    "Name shown for your own platoon members while ALT is pressed:\n",
-    "- Username - the player name,\n",
-    "- Vehicle - the vehicle name (default)."
-  ],
   "option.show-on-alt": "Only on ALT",
   "option.hide-on-alt": "Hide on ALT",
   "option.always": "Always",
   "option.never": "Never",
   "option.username": "Username",
   "option.vehicle": "Vehicle",
-  "star-position.option.before": "*Name",
-  "star-position.option.both": "*Name*",
-  "star-position.option.after": "Name*",
-  "platoon-number.option.before": "¹Name",
-  "platoon-number.option.both": "¹Name¹",
-  "platoon-number.option.after": "Name¹",
-  "mark-enemy-squads.header": "Mark enemy platoons on the minimap",
-  "mark-enemy-squads.body": [
-    "Marks detected enemy platoon members on the minimap with either a star or a superscript platoon number. Choose the marker and its position in the dropdown below."
-  ],
-  "enemy-squad-star-position.header": "Enemy platoon marker and position",
-  "enemy-squad-star-position.body": [
-    "Chooses between a star and a superscript platoon number for detected enemy platoons, and places it before, on both sides, or after the vehicle name. The number matches the team-list number."
-  ],
-  "enemy-squad-star-only.header": "Platoon marker also when labels hidden",
-  "enemy-squad-star-only.body": [
-    "Keeps the selected platoon marker visible for detected enemy platoon members even while their vehicle label is hidden by the enemy mode - e.g. while ALT is pressed.\n",
-    "Requires the marker above. Only relevant for 'Only on ALT' or 'Hide on ALT'; unnecessary with 'Always', with 'Never' the markers stay hidden too."
-  ],
-  "credits.label": "Von Lena_Kze in Deutschland gemacht. <3",
-  "enemy-squad-keep-visible-on-alt.header": "Keep enemy platoon labels visible on ALT",
-  "enemy-squad-keep-visible-on-alt.body": [
-    "When enabled, detected enemy platoon member labels are not hidden while ALT is pressed.\n",
-    "Only relevant when 'Enemy labels' is set to 'Hide on ALT'. Other non-platoon enemy labels still follow the normal enemy mode."
-  ],
-  "enemy-squad-number-normal-size.header": "Use normal-size platoon numbers",
-  "enemy-squad-number-normal-size.body": [
-    "When enabled, platoon-number markers use normal-size digits instead of superscript digits (e.g. 2 Name / 2 Name 2 / Name 2).\n",
-    "Only applies when a platoon-number marker position is selected."
-  ],
-  "enemy-squad-marker-space.header": "Add space after/before platoon number",
-  "enemy-squad-marker-space.body": [
-    "Adds a space between the platoon-number marker and the vehicle name (e.g. ² Name, ² Name ², Name ² or 2 Name, 2 Name 2, Name 2).\n",
-    "Only applies when a platoon-number marker position is selected."
-  ],
-  "ping-settings.label": "Platoon pings in blue",
-  "squad-ping-color-enabled.header": "Show platoon pings in blue",
-  "squad-ping-color-enabled.body": [
-    "While you play in a platoon, pings of your platoon - including your own - are shown in aqua blue, on the minimap and in the battle world.\n",
-    "Pings of all other players keep the default yellow. Without a platoon nothing is recolored. Changes apply to the next ping, also during a battle."
-  ],
-  "ready-settings.label": "Ready button in a platoon",
-  "squad-ready-button.header": "\"Ready\" in the battle button",
-  "squad-ready-button.body": [
-    "If you are platoon commander and not ready yet, the big button at the top of the garage shows \"Ready!\" instead of a greyed out \"Battle!\". Clicking it only sets you ready, no battle is started.\n",
-    "Once you are ready it turns back into the normal \"Battle!\" button. Nothing changes as a platoon member or without a platoon."
-  ],
-  "squad-ready-one-click.header": "One click: ready + battle",
-  "squad-ready-one-click.body": [
-    "If all other platoon members are already ready, one click on \"Ready!\" sets you ready and starts the battle right away. No second click needed.\n",
-    "If someone is not ready yet, the click only sets you ready as usual. Works only together with \"\"Ready\" in the battle button\"."
-  ],
-  "squad-auto-start.header": "Start battle automatically when everyone is ready",
-  "squad-auto-start.body": [
-    "If you are platoon commander and ready yourself, the battle starts automatically as soon as all other members are ready (also with only two players).\n",
-    "You still set yourself ready. If you cancel the battle search, it only starts again after someone was not ready in between."
-  ],
-  "enemy-squad-number-style.header": "Platoon number style",
-  "enemy-squad-number-style.body": [
-    "The minimap font only has ¹ ² ³ as superscript characters, so from 4 on the platoon number is drawn as a small digit.\n",
-    "- ¹²³ superscript, 4+ small: 1 to 3 stay superscript as before,\n",
-    "- All small: all platoon numbers as small digits.\n",
-    "Not used when normal-size platoon numbers are enabled."
-  ],
+  "squad-mark.option.star": "Star",
+  "squad-mark.option.number": "Platoon number",
+  "squad-mark-position.option.after": "After",
+  "squad-mark-position.option.before": "Before",
+  "squad-mark-position.option.both": "Before and after",
   "number-style.option.mixed": "¹²³ superscript, 4+ small",
   "number-style.option.small": "All small",
-  "enemy-squad-numbers-in-markers.header": "Platoon number in overhead markers",
-  "enemy-squad-numbers-in-markers.body": [
-    "Enemy platoon members also get their platoon number in the marker above the vehicle. Formatted like on the minimap (position before/after/both, space, star instead of number, normal size).\n",
-    "The number goes next to the vehicle name, or next to the player name if only that is visible. If the marker shows no name at the moment (e.g. destroyed vehicles, depending on the game's marker settings), no number is shown either."
-  ],
-  "enemy-squad-marker-number-format.header": "Platoon number in markers from 4 on",
-  "enemy-squad-marker-number-format.body": [
-    "The marker font only has ¹ ² ³ as superscript; small digits are not possible there. Examples for platoon 2 and platoon 5:\n",
-    "- ¹²³ superscript, 4+ star (default): T-34² and T-34* (the star replaces the digit)\n",
-    "- ¹²³ superscript, 4+ normal: T-34² and T-34 5\n",
-    "- ¹²³ superscript, 4+ in [ ]: T-34² and T-34[5]\n",
-    "- All in [ ]: T-34[2] and T-34[5]\n",
-    "Position and space come from the minimap settings, e.g. with space: T-34 ² and T-34 *"
-  ],
-  "marker-number-format.option.mixed-normal": "¹²³ superscript, 4+ normal",
-  "marker-number-format.option.mixed-brackets": "¹²³ superscript, 4+ in [ ]",
-  "marker-number-format.option.brackets": "All in [ ]",
+  "number-style.option.normal": "All normal size",
   "marker-number-format.option.mixed-star": "¹²³ superscript, 4+ star",
-  "enemy-squad-colors-panel.header": "Color enemy platoons: players panel",
+  "marker-number-format.option.mixed-brackets": "¹²³ superscript, 4+ in [ ]",
+  "marker-number-format.option.mixed-normal": "¹²³ superscript, 4+ normal size",
+  "marker-number-format.option.brackets": "All in [ ]",
+  "marker-number-format.option.normal": "All normal size",
+  "minimap-names.label": "Minimap: names",
+  "enemy-names.header": "Enemy names",
+  "enemy-names.body": [
+    "When enemy vehicle names show up on the minimap:\n",
+    "- Only on ALT: only while you hold ALT\n",
+    "- Hide on ALT: shown, gone while you hold ALT (default)\n",
+    "- Always: always shown\n",
+    "- Never: never shown"
+  ],
+  "ally-names.header": "Ally names",
+  "ally-names.body": [
+    "When your teammates' vehicle names show up on the minimap:\n",
+    "- Only on ALT: only while you hold ALT (default)\n",
+    "- Hide on ALT: shown, gone while you hold ALT\n",
+    "- Always: always shown\n",
+    "- Never: never shown"
+  ],
+  "squad-names.header": "Your platoon mates' names",
+  "squad-names.body": [
+    "When your own platoon mates are labelled on the minimap:\n",
+    "- Only on ALT: only while you hold ALT\n",
+    "- Hide on ALT: shown, gone while you hold ALT\n",
+    "- Always: always shown (default)\n",
+    "- Never: never shown\n",
+    "\n",
+    "Only for your own platoon. Whether it shows the player name or the vehicle is set in the two fields below."
+  ],
+  "squad-names-no-alt.header": "Platoon mates without ALT",
+  "squad-names-no-alt.body": [
+    "What your platoon mates show while you don't hold ALT:\n",
+    "- Username: the player name (default)\n",
+    "- Vehicle: the vehicle"
+  ],
+  "squad-names-alt.header": "Platoon mates with ALT",
+  "squad-names-alt.body": [
+    "What your platoon mates show while you hold ALT:\n",
+    "- Username: the player name\n",
+    "- Vehicle: the vehicle (default)"
+  ],
+  "minimap-squads.label": "Minimap: enemy platoons",
+  "mark-enemy-squads.header": "Mark enemy platoons on the minimap",
+  "mark-enemy-squads.body": [
+    "Enemies playing together in a platoon get a star or their platoon number next to their vehicle name on the minimap. How it looks is set below.\n",
+    "The platoon number is the same as in the players panel."
+  ],
+  "minimap-squad-mark.header": "Star or platoon number",
+  "minimap-squad-mark.body": [
+    "What platoon members get on the minimap:\n",
+    "- Star: every platoon gets a * (default)\n",
+    "- Platoon number: every platoon gets its number, so you can also see who belongs together"
+  ],
+  "minimap-squad-position.header": "Position",
+  "minimap-squad-position.body": [
+    "Where the star or number goes on the minimap, e.g. for platoon 2:\n",
+    "- After: T-34² (default)\n",
+    "- Before: ²T-34\n",
+    "- Before and after: ²T-34²"
+  ],
+  "minimap-squad-space.header": "Space in between",
+  "minimap-squad-space.body": [
+    "Puts a space between the name and the mark, e.g. T-34 ² instead of T-34² or T-34 * instead of T-34*.\n",
+    "Normal-size numbers always get a space, otherwise T-34 and 5 would turn into T-345."
+  ],
+  "minimap-squad-number-style.header": "Platoon number style",
+  "minimap-squad-number-style.body": [
+    "The minimap font only has ¹ ² ³ as superscript. From 4 on the number is drawn as a small digit.\n",
+    "- ¹²³ superscript, 4+ small: 1 to 3 superscript, the rest small (default)\n",
+    "- All small: all numbers equally small\n",
+    "- All normal size: plain numbers, always with a space\n",
+    "Only applies when \"Platoon number\" is selected above."
+  ],
+  "enemy-squad-star-only.header": "Show mark even without a name",
+  "enemy-squad-star-only.body": [
+    "When enemy names are hidden right now (e.g. with ALT), platoon members still show their star or number.\n",
+    "Only useful with \"Only on ALT\" or \"Hide on ALT\". With \"Never\" the mark stays hidden too."
+  ],
+  "enemy-squad-keep-visible-on-alt.header": "Keep enemy platoons on ALT",
+  "enemy-squad-keep-visible-on-alt.body": [
+    "If \"Enemy names\" is set to \"Hide on ALT\", platoon members keep their names while you hold ALT. All other enemies disappear as usual."
+  ],
+  "marker-squads.label": "Overhead markers: enemy platoons",
+  "marker-mark-enemy-squads.header": "Mark enemy platoons in the markers",
+  "marker-mark-enemy-squads.body": [
+    "Enemies playing together in a platoon also get a star or their platoon number in the marker above the vehicle.\n",
+    "The mark goes next to the vehicle name. If only the player name is visible, it goes there. If no name is shown at all (e.g. destroyed vehicles, depending on the game's marker settings), there's no mark either. With ALT it shows up as soon as a name is visible.\n",
+    "The game shortens very long player names, so the mark may get cut off at the end."
+  ],
+  "marker-squad-mark.header": "Star or platoon number",
+  "marker-squad-mark.body": [
+    "What platoon members get in the marker:\n",
+    "- Star: every platoon gets a * (default)\n",
+    "- Platoon number: every platoon gets its number, so you can also see who belongs together"
+  ],
+  "marker-squad-position.header": "Position",
+  "marker-squad-position.body": [
+    "Where the star or number goes in the marker, e.g. for platoon 2:\n",
+    "- After: T-34² (default)\n",
+    "- Before: ²T-34\n",
+    "- Before and after: ²T-34²"
+  ],
+  "marker-squad-space.header": "Space in between",
+  "marker-squad-space.body": [
+    "Puts a space between the name and the mark, e.g. T-34 ² instead of T-34² or T-34 * instead of T-34*.\n",
+    "Normal-size numbers always get a space, otherwise T-34 and 5 would turn into T-345."
+  ],
+  "marker-squad-number-style.header": "Platoon number style",
+  "marker-squad-number-style.body": [
+    "The marker font only has ¹ ² ³ as superscript, small digits aren't possible there. Here's platoon 2 and platoon 5:\n",
+    "- ¹²³ superscript, 4+ star: T-34² and T-34* (default)\n",
+    "- ¹²³ superscript, 4+ in [ ]: T-34² and T-34[5]\n",
+    "- ¹²³ superscript, 4+ normal size: T-34² and T-34 5\n",
+    "- All in [ ]: T-34[2] and T-34[5]\n",
+    "- All normal size: T-34 2 and T-34 5\n",
+    "Only applies when \"Platoon number\" is selected above."
+  ],
+  "panel-colors.label": "Players panel: platoon colors",
+  "enemy-squad-colors-panel.header": "Color enemy platoons",
   "enemy-squad-colors-panel.body": [
-    "Every enemy platoon gets its own color (by its platoon number from the team list). In the players panel the row background of its living members is tinted in that color.\n",
-    "Destroyed players look normal. When switched off the players panel stays as before."
+    "Every enemy platoon gets its own color, matching its platoon number. In the players panel the row background is tinted in the platoon color.\n",
+    "Destroyed players look normal."
   ],
-  "enemy-squad-colors-last-alive-plain.header": "Don't color the last survivor of a platoon",
+  "enemy-squad-colors-last-alive-plain.header": "Don't color the last survivor",
   "enemy-squad-colors-last-alive-plain.body": [
-    "When only one player of an enemy platoon is still alive, their row in the players panel is shown normally again, since there is no teamwork left.\n",
-    "This way you only see platoons with at least two living players."
-  ],
-  "server-settings.label": "Login server",
-  "thorben-ist-salty.header": "Thorben ist salty",
-  "thorben-ist-salty.body": [
-    "When this option is enabled, EU3 no longer exists.\n",
-    "At login the game no longer connects to EU3 automatically: EU3 is missing from the server list at login and in the garage, the automatic server choice never picks it, and a saved EU3 server is replaced by the automatic choice.\n",
-    "Takes effect at the next login."
+    "If only one member of an enemy platoon is left, their row goes back to normal. It's not really a platoon anymore anyway.\n",
+    "That way you only see platoons with at least two players still alive."
   ],
   "enemy-squad-color-1.header": "Color platoon 1",
   "enemy-squad-color-2.header": "Color platoon 2",
@@ -161,7 +156,37 @@
   "enemy-squad-color-6.header": "Color platoon 6",
   "enemy-squad-color-7.header": "Color platoon 7",
   "enemy-squad-color.body": [
-    "Color of this enemy platoon in the players panel. From platoon 8 on the colors start again with platoon 1.\n",
+    "The color of this platoon in the players panel. From platoon 8 on it starts again at color 1.\n",
     "Default: 1 blue, 2 green, 3 yellow, 4 pink, 5 orange, 6 violet, 7 turquoise."
-  ]
+  ],
+  "ping-settings.label": "Platoon pings",
+  "squad-ping-color-enabled.header": "Show platoon pings in blue",
+  "squad-ping-color-enabled.body": [
+    "When you play in a platoon, your platoon's pings (your own too) are aqua blue, on the minimap and in battle.\n",
+    "All other pings stay yellow. Without a platoon nothing changes. Applies from the next ping, even mid-battle."
+  ],
+  "ready-settings.label": "Garage: ready button",
+  "squad-ready-button.header": "\"Ready\" on the battle button",
+  "squad-ready-button.body": [
+    "If you're platoon commander and not ready yet, the big button at the top says \"Ready!\" instead of a grey \"Battle!\". One click only makes you ready, the battle doesn't start yet.\n",
+    "Once you're ready, it's the normal \"Battle!\" button again. As a platoon member or without a platoon nothing changes."
+  ],
+  "squad-ready-one-click.header": "One click: ready + battle",
+  "squad-ready-one-click.body": [
+    "If everyone else in the platoon is ready already, one click on \"Ready!\" makes you ready and starts the battle right away. No more double clicking.\n",
+    "If someone isn't ready yet, you just get ready as usual. Only works with \"Ready\" on the battle button turned on."
+  ],
+  "squad-auto-start.header": "Start the battle when everyone is ready",
+  "squad-auto-start.body": [
+    "If you're platoon commander and ready yourself, the battle starts automatically as soon as everyone else is ready too (2-player platoons included).\n",
+    "You still have to get ready yourself. If you cancel the queue, it only starts again after someone was not ready for a moment."
+  ],
+  "server-settings.label": "Login server",
+  "thorben-ist-salty.header": "Thorben ist salty",
+  "thorben-ist-salty.body": [
+    "When this is on, EU3 simply doesn't exist anymore.\n",
+    "EU3 is missing from the server list at login and in the garage, the automatic server choice never picks it, and if EU3 is saved, the automatic choice is used instead.\n",
+    "Applies from the next login."
+  ],
+  "credits.label": "Von Lena_Kze in Deutschland gemacht. <3"
 }

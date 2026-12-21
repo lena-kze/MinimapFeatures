@@ -171,15 +171,7 @@ def same(source, target):
 # ----------------------------------------------------------------------
 registered = sorted(t for t, _ in g_configParams.items())
 check("Params registriert",
-      registered == sorted(["ally-names",
-                            "enabled", "enemy-names",
-                            "enemy-squad-keep-visible-on-alt",
-                            "enemy-squad-marker-space",
-                            "enemy-squad-number-normal-size",
-                            "enemy-squad-star-only", "enemy-squad-star-position",
-                            "mark-enemy-squads",
-                            "squad-names", "squad-names-alt", "squad-names-no-alt",
-                            "squad-ping-color-enabled", "squad-ready-button", "squad-ready-one-click", "squad-auto-start", "enemy-squad-colors-panel", "enemy-squad-colors-last-alive-plain", "enemy-squad-numbers-in-markers", "thorben-ist-salty", "enemy-squad-color-1", "enemy-squad-color-2", "enemy-squad-color-3", "enemy-squad-color-4", "enemy-squad-color-5", "enemy-squad-color-6", "enemy-squad-color-7", "enemy-squad-number-style", "enemy-squad-marker-number-format"]))
+      registered == sorted(["ally-names", "enabled", "enemy-names", "enemy-squad-keep-visible-on-alt", "enemy-squad-star-only", "mark-enemy-squads", "minimap-squad-mark", "minimap-squad-position", "minimap-squad-space", "minimap-squad-number-style", "marker-mark-enemy-squads", "marker-squad-mark", "marker-squad-position", "marker-squad-space", "marker-squad-number-style", "squad-names", "squad-names-alt", "squad-names-no-alt", "squad-ping-color-enabled", "squad-ready-button", "squad-ready-one-click", "squad-auto-start", "enemy-squad-colors-panel", "enemy-squad-colors-last-alive-plain", "thorben-ist-salty"] + ["enemy-squad-color-%d" % i for i in range(1, 8)]))
 check("Kein Farbwaehler mehr (feste blaue Variante)", not hasattr(g_configParams, "squadPingColor"))
 check("squad-ping-color-enabled default True", g_configParams.squadPingColorEnabled.defaultValue is True)
 check("squad-ready-button default True", g_configParams.squadReadyButton.defaultValue is True)
@@ -198,16 +190,21 @@ check("squad-names-no-alt default", same(g_configParams.squadNamesNoAlt.defaultV
 check("squad-names-alt default", same(g_configParams.squadNamesAlt.defaultValue, "vehicle"))
 check("enabled default True", g_configParams.enabled.defaultValue is True)
 check("mark-enemy-squads default True", g_configParams.markEnemySquads.defaultValue is True)
-check("enemy-squad-star-position default after",
-      g_configParams.enemySquadStarPosition.defaultValue == "after")
+check("Minimap: Stern hinten, ohne Leerzeichen, 1-3 hoch (Standard)",
+      g_configParams.minimapSquadMark.defaultValue == "star"
+      and g_configParams.minimapSquadPosition.defaultValue == "after"
+      and g_configParams.minimapSquadSpace.defaultValue is False
+      and g_configParams.minimapSquadNumberStyle.defaultValue == "mixed")
+check("Marker: an, Stern hinten, ohne Leerzeichen, ab 4 Stern (Standard)",
+      g_configParams.markerMarkEnemySquads.defaultValue is True
+      and g_configParams.markerSquadMark.defaultValue == "star"
+      and g_configParams.markerSquadPosition.defaultValue == "after"
+      and g_configParams.markerSquadSpace.defaultValue is False
+      and g_configParams.markerSquadNumberStyle.defaultValue == "mixed-star")
 check("enemy-squad-star-only default False",
       g_configParams.enemySquadStarOnly.defaultValue is False)
 check("enemy-squad-keep-visible-on-alt default False",
       g_configParams.enemySquadKeepVisibleOnAlt.defaultValue is False)
-check("enemy-squad-number-normal-size default False",
-      g_configParams.enemySquadNumberNormalSize.defaultValue is False)
-check("enemy-squad-marker-space default False",
-      g_configParams.enemySquadMarkerSpace.defaultValue is False)
 check("TeamNamesMode-Konstanten",
       {TeamNamesMode.SHOW_ON_ALT, TeamNamesMode.HIDE_ON_ALT,
        TeamNamesMode.ALWAYS, TeamNamesMode.NEVER}
@@ -264,9 +261,15 @@ check("enemy-names msa hide-on-alt = 1", enemy.toMsaValue("hide-on-alt") == 1)
 check("enemy-names msa always = 2", enemy.toMsaValue("always") == 2)
 check("enemy-names msa never = 3", enemy.toMsaValue("never") == 3)
 check("enemy-names fromMsa(2) = always", same(enemy.fromMsaValue(2), "always"))
-check("enemy-squad-star-position options",
-      [o.value for o in g_configParams.enemySquadStarPosition.options]
-      == ["before", "both", "after", "number-before", "number-both", "number-after"])
+check("Art/Position: gleiche Optionen fuer Minimap und Marker",
+      [o.value for o in g_configParams.minimapSquadMark.options] == ["star", "number"]
+      == [o.value for o in g_configParams.markerSquadMark.options]
+      and [o.value for o in g_configParams.minimapSquadPosition.options] == ["after", "before", "both"]
+      == [o.value for o in g_configParams.markerSquadPosition.options])
+check("Darstellung Minimap / Marker: Optionen",
+      [o.value for o in g_configParams.minimapSquadNumberStyle.options] == ["mixed", "small", "normal"]
+      and [o.value for o in g_configParams.markerSquadNumberStyle.options]
+      == ["mixed-star", "mixed-brackets", "mixed-normal", "brackets", "normal"])
 check("enabled jsonValue True -> 'true'", same(g_configParams.enabled.jsonValue, "true"))
 g_configParams.enabled.jsonValue = "false"
 check("enabled jsonValue 'false' setzt value False",
@@ -277,8 +280,8 @@ g_configParams.enabled.jsonValue = True
 # 4) CONFIG_TEMPLATE: Platzhalter vollstaendig, JSON parsebar
 # ----------------------------------------------------------------------
 default_tokens = settings_mod.getDefaultConfigTokens()
-check("getDefaultConfigTokens: alle 29 Tokens",
-      sorted(default_tokens) == sorted(["ally-names", "enabled", "enemy-names", "enemy-squad-keep-visible-on-alt", "enemy-squad-marker-space", "enemy-squad-number-normal-size", "enemy-squad-star-only", "enemy-squad-star-position", "mark-enemy-squads", "squad-names", "squad-names-alt", "squad-names-no-alt", "squad-ping-color-enabled", "squad-ready-button", "squad-ready-one-click", "squad-auto-start", "enemy-squad-colors-panel", "enemy-squad-colors-last-alive-plain", "enemy-squad-numbers-in-markers", "thorben-ist-salty", "enemy-squad-color-1", "enemy-squad-color-2", "enemy-squad-color-3", "enemy-squad-color-4", "enemy-squad-color-5", "enemy-squad-color-6", "enemy-squad-color-7", "enemy-squad-number-style", "enemy-squad-marker-number-format"]))
+check("getDefaultConfigTokens: alle 32 Tokens",
+      sorted(default_tokens) == sorted(["ally-names", "enabled", "enemy-names", "enemy-squad-keep-visible-on-alt", "enemy-squad-star-only", "mark-enemy-squads", "minimap-squad-mark", "minimap-squad-position", "minimap-squad-space", "minimap-squad-number-style", "marker-mark-enemy-squads", "marker-squad-mark", "marker-squad-position", "marker-squad-space", "marker-squad-number-style", "squad-names", "squad-names-alt", "squad-names-no-alt", "squad-ping-color-enabled", "squad-ready-button", "squad-ready-one-click", "squad-auto-start", "enemy-squad-colors-panel", "enemy-squad-colors-last-alive-plain", "thorben-ist-salty"] + ["enemy-squad-color-%d" % i for i in range(1, 8)]))
 missing = re.findall(r'%\(([^)]*)\)s', CONFIG_TEMPLATE)
 check("Template-Platzhalter = Tokenliste", sorted(set(missing)) == sorted(default_tokens))
 rendered = CONFIG_TEMPLATE % default_tokens
@@ -318,18 +321,43 @@ migrations.performConfigMigrations()
 d_legacy = config_file.g_configFiles.config.loadConfigDict()
 check("Migration V1->V3: squad-names default -> always",
       d_legacy.get("squad-names") == "always")
-check("Migration V1->V19: __version__ = 19",
-      d_legacy.get("__version__") == migrations.ConfigVersion.V19)
-check("Migration V17->V19: Zugnummer in Markern an, ab 4 Stern",
-      d_legacy.get("enemy-squad-numbers-in-markers") is True
-      and d_legacy.get("enemy-squad-marker-number-format") == "mixed-star")
+check("Migration V1->V20: __version__ = 20",
+      d_legacy.get("__version__") == migrations.ConfigVersion.V20 == 20)
+check("Migration ->V20: Marker an, ab 4 Stern",
+      d_legacy.get("marker-mark-enemy-squads") is True
+      and d_legacy.get("marker-squad-number-style") == "mixed-star")
+check("Migration ->V20: alte Schluessel entfernt",
+      not [k for k in ("enemy-squad-star-position", "enemy-squad-marker-space", "enemy-squad-number-normal-size",
+                       "enemy-squad-number-style", "enemy-squad-numbers-in-markers",
+                       "enemy-squad-marker-number-format") if k in d_legacy])
 _m = {"enemy-squad-marker-number-format": "mixed-normal"}
 migrations._migrateV18ToV19(_m)
 check("Migration V18->V19: 1.9.0-Standard (normal) -> Stern", _m["enemy-squad-marker-number-format"] == "mixed-star")
 _m = {"enemy-squad-marker-number-format": "brackets"}
 migrations._migrateV18ToV19(_m)
 check("Migration V18->V19: andere Wahl bleibt", _m["enemy-squad-marker-number-format"] == "brackets")
-check("Marker-Format Standard: Stern", g_configParams.enemySquadMarkerNumberFormat.defaultValue == "mixed-star")
+_m = {"enemy-squad-star-position": "number-before", "enemy-squad-marker-space": True,
+      "enemy-squad-number-normal-size": False, "enemy-squad-number-style": "small",
+      "enemy-squad-numbers-in-markers": False, "enemy-squad-marker-number-format": "mixed-brackets"}
+migrations._migrateV19ToV20(_m)
+check("Migration V19->V20: Zugnummer vorne mit Leerzeichen bleibt (Minimap + Marker)",
+      (_m["minimap-squad-mark"], _m["minimap-squad-position"], _m["minimap-squad-space"]) == ("number", "before", True)
+      and (_m["marker-squad-mark"], _m["marker-squad-position"], _m["marker-squad-space"]) == ("number", "before", True))
+check("Migration V19->V20: Darstellung und Marker-Schalter uebernommen",
+      _m["minimap-squad-number-style"] == "small" and _m["marker-squad-number-style"] == "mixed-brackets"
+      and _m["marker-mark-enemy-squads"] is False)
+_m = {"enemy-squad-star-position": "both", "enemy-squad-marker-space": True,
+      "enemy-squad-number-normal-size": True, "enemy-squad-marker-number-format": "mixed-star"}
+migrations._migrateV19ToV20(_m)
+check("Migration V19->V20: Stern beidseitig, Leerzeichen galt nur fuer Zahlen -> aus",
+      (_m["minimap-squad-mark"], _m["minimap-squad-position"], _m["minimap-squad-space"]) == ("star", "both", False)
+      and _m["marker-squad-space"] is False)
+check("Migration V19->V20: normale Groesse -> 'normal' bei Minimap und Marker",
+      _m["minimap-squad-number-style"] == "normal" and _m["marker-squad-number-style"] == "normal")
+_m = {"enemy-squad-number-normal-size": True, "enemy-squad-marker-number-format": "brackets"}
+migrations._migrateV19ToV20(_m)
+check("Migration V19->V20: [ ] blieb bisher auch bei normaler Groesse",
+      _m["marker-squad-number-style"] == "brackets" and _m["minimap-squad-mark"] == "star")
 check("Migration V16->V17: alte Standardfarben -> neue Reihenfolge (Blau, Gruen, Gelb)",
       [d_legacy.get("enemy-squad-color-%d" % i) for i in (1, 2, 3)]
       == [[64, 196, 255], [178, 255, 89], [255, 215, 64]])
@@ -342,8 +370,8 @@ check("Migration V16->V17: eigene Farben bleiben", _own["enemy-squad-color-1"] =
       and _own["enemy-squad-color-3"] == [1, 2, 3])
 check("Migration V14->V15: Thorben ist salty aus",
       d_legacy.get("thorben-ist-salty") is False)
-check("Migration V12->V13: Zugnummer-Darstellung gemischt",
-      d_legacy.get("enemy-squad-number-style") == "mixed")
+check("Migration V12->V13(->V20): Zugnummer-Darstellung gemischt",
+      d_legacy.get("minimap-squad-number-style") == "mixed")
 check("Migration V11->V12: Zugfarben standardmaessig an",
       d_legacy.get("enemy-squad-colors-panel") is True
       and "enemy-squad-colors" not in d_legacy)
@@ -361,12 +389,11 @@ check("Migration V3->V4: Platoon-Markierungen aktiv",
       d_legacy.get("mark-enemy-squads") is True)
 check("Migration V5->V6: Nur-Sternchen inaktiv",
       d_legacy.get("enemy-squad-star-only") is False)
-check("Migration V6->V7: Sternposition Standard",
-      d_legacy.get("enemy-squad-star-position") == "after")
+check("Migration V6->V7(->V20): Stern hinten",
+      d_legacy.get("minimap-squad-mark") == "star" and d_legacy.get("minimap-squad-position") == "after")
 check("Migration V7->V8: neue Optionen Standard false",
       d_legacy.get("enemy-squad-keep-visible-on-alt") is False
-      and d_legacy.get("enemy-squad-number-normal-size") is False
-      and d_legacy.get("enemy-squad-marker-space") is False)
+      and d_legacy.get("minimap-squad-space") is False)
 check("Migration V1->V3: uebrige Werte unveraendert",
       d_legacy.get("enemy-names") == "always"
        and d_legacy.get("ally-names") == "show-on-alt")
@@ -497,24 +524,51 @@ def dropdown_names():
 check("Dropdowns vorhanden", sorted(dropdown_names()) ==
       sorted(["enemy-names", "ally-names", "squad-names",
               "squad-names-no-alt", "squad-names-alt",
-              "enemy-squad-star-position", "enemy-squad-number-style", "enemy-squad-marker-number-format"]))
-check("Platoon-Markierungen vorhanden",
+              "minimap-squad-mark", "minimap-squad-position", "minimap-squad-number-style",
+              "marker-squad-mark", "marker-squad-position", "marker-squad-number-style"]))
+check("Checkboxen vorhanden",
       sorted(p.get("varName") for p in modal["column1"] if p.get("type") == "CheckBox")
-      == sorted(["enemy-squad-keep-visible-on-alt", "enemy-squad-marker-space",
-          "enemy-squad-number-normal-size", "enemy-squad-star-only", "mark-enemy-squads"]
-          + ["squad-ping-color-enabled", "squad-ready-button", "squad-ready-one-click", "squad-auto-start", "enemy-squad-colors-panel", "enemy-squad-colors-last-alive-plain", "enemy-squad-numbers-in-markers", "thorben-ist-salty"]))
+      == sorted(["enemy-squad-keep-visible-on-alt", "enemy-squad-star-only", "mark-enemy-squads",
+                 "minimap-squad-space", "marker-mark-enemy-squads", "marker-squad-space",
+                 "squad-ping-color-enabled", "squad-ready-button", "squad-ready-one-click", "squad-auto-start",
+                 "enemy-squad-colors-panel", "enemy-squad-colors-last-alive-plain", "thorben-ist-salty"]))
 check("7 Zugfarben-Waehler im Menue",
       [p.get("varName") for p in modal["column1"] if p.get("type") == "ColorChoice"]
       == ["enemy-squad-color-%d" % i for i in range(1, 8)])
-check("Marker-Format-Dropdown: 4 Varianten",
-      len(dropdown("enemy-squad-marker-number-format")["options"]) == 4)
-check("Zugnummer in Markern: Standard an", g_configParams.enemySquadNumbersInMarkers.defaultValue is True)
-check("Sternposition-Dropdown vorhanden",
-       [p.get("varName") for p in modal["column1"] if p.get("type") == "Dropdown"].count("enemy-squad-star-position") == 1)
-check("Gegner-Zug-Markierung: Stern und Zugnummer",
-       [o["label"] for o in dropdown("enemy-squad-star-position")["options"]]
-       == ["*Bezeichnung", "*Bezeichnung*", "Bezeichnung*",
-           "¹Bezeichnung", "¹Bezeichnung¹", "Bezeichnung¹"])
+_labels = [p["text"] for p in modal["column1"] if p.get("type") == "Label"]
+check("Bereiche im Menue in fester Reihenfolge", _labels ==
+      ["Minimap: Namen", "Minimap: Gegnerische Züge", "Overhead-Marker: Gegnerische Züge",
+       "Spielerliste: Zugfarben", "Zug-Pings", "Garage: Bereit-Button", "Login-Server",
+       "Von Lena_Kze in Deutschland gemacht. <3"])
+def _section(label):
+    col = modal["column1"]
+    i = [n for n, p in enumerate(col) if p.get("type") == "Label" and p["text"] == label][0]
+    out = []
+    for p in col[i + 1:]:
+        if p.get("type") == "Label":
+            break
+        if p.get("varName"):
+            out.append(p["varName"])
+    return out
+check("Bereich Minimap: Gegnerische Zuege",
+      _section("Minimap: Gegnerische Züge") == ["mark-enemy-squads", "minimap-squad-mark", "minimap-squad-position",
+                                               "minimap-squad-space", "minimap-squad-number-style",
+                                               "enemy-squad-star-only", "enemy-squad-keep-visible-on-alt"])
+check("Bereich Overhead-Marker: gleich aufgebaut wie Minimap",
+      _section("Overhead-Marker: Gegnerische Züge") == ["marker-mark-enemy-squads", "marker-squad-mark",
+                                                      "marker-squad-position", "marker-squad-space",
+                                                      "marker-squad-number-style"])
+check("Bereich Spielerliste: Zugfarben",
+      _section("Spielerliste: Zugfarben") == ["enemy-squad-colors-panel", "enemy-squad-colors-last-alive-plain"]
+      + ["enemy-squad-color-%d" % i for i in range(1, 8)])
+check("Art/Position-Optionen (DE)",
+      [o["label"] for o in dropdown("marker-squad-mark")["options"]] == ["Sternchen", "Zugnummer"]
+      and [o["label"] for o in dropdown("minimap-squad-position")["options"]] == ["Hinten", "Vorne", "Vorne und hinten"])
+check("Darstellung Marker: 5 Varianten",
+      len(dropdown("marker-squad-number-style")["options"]) == 5)
+check("Darstellung Minimap: 3 Varianten",
+      [o["label"] for o in dropdown("minimap-squad-number-style")["options"]]
+      == ["¹²³ hoch, ab 4 klein", "Alle klein", "Alle normal groß"])
 check("enemy-names 4 Optionen (DE)",
       [o["label"] for o in dropdown("enemy-names")["options"]]
       == ["Nur bei ALT", "Bei ALT verstecken", "Immer", "Nie"])
@@ -562,20 +616,7 @@ msa_support.onConfigFileReload()
 linkage_pushed, pushed = FAKE_MSA.updated[-1]
 check("onConfigFileReload pusht alle Tokens",
       linkage_pushed == msa_support.modLinkage
-      and sorted(pushed) == sorted(["enemy-names", "ally-names", "squad-names",
-                                      "squad-names-no-alt", "squad-names-alt",
-                                      "mark-enemy-squads", "enemy-squad-star-position",
-                                      "enemy-squad-star-only",
-                                      "enemy-squad-keep-visible-on-alt",
-                                      "enemy-squad-number-normal-size",
-                                      "enemy-squad-marker-space",
-                                      "squad-ping-color-enabled",
-                                      "squad-ready-button",
-                                      "squad-ready-one-click",
-                                      "squad-auto-start",
-                                      "enemy-squad-colors-panel", "enemy-squad-colors-last-alive-plain", "enemy-squad-numbers-in-markers", "thorben-ist-salty", "enemy-squad-color-1", "enemy-squad-color-2", "enemy-squad-color-3", "enemy-squad-color-4", "enemy-squad-color-5", "enemy-squad-color-6", "enemy-squad-color-7",
-                                      "enemy-squad-number-style", "enemy-squad-marker-number-format",
-                                      "enabled"]))
+      and sorted(pushed) == sorted(["ally-names", "enabled", "enemy-names", "enemy-squad-keep-visible-on-alt", "enemy-squad-star-only", "mark-enemy-squads", "minimap-squad-mark", "minimap-squad-position", "minimap-squad-space", "minimap-squad-number-style", "marker-mark-enemy-squads", "marker-squad-mark", "marker-squad-position", "marker-squad-space", "marker-squad-number-style", "squad-names", "squad-names-alt", "squad-names-no-alt", "squad-ping-color-enabled", "squad-ready-button", "squad-ready-one-click", "squad-auto-start", "enemy-squad-colors-panel", "enemy-squad-colors-last-alive-plain", "thorben-ist-salty"] + ["enemy-squad-color-%d" % i for i in range(1, 8)]))
 check("onConfigFileReload enemy-names msa 1 (hide-on-alt)",
       pushed["enemy-names"] == 1)
 

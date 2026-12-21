@@ -16,7 +16,7 @@ modDisplayName = 'Minimap Features'
 def registerSoftDependencySupport():
     template = {'modDisplayName': (modDisplayName), 
        'enabled': (g_configParams.enabled.defaultMsaValue), 
-       'column1': (_createTeamSettingsPart() + _endSection() + _createPingSettingsPart() + _endSection() + _createReadySettingsPart() + _endSection() + _createServerSettingsPart() + _endSection() + _createCreditsPart())}
+       'column1': (_createMinimapNamesPart() + _endSection() + _createMinimapSquadsPart() + _endSection() + _createMarkerSquadsPart() + _endSection() + _createPanelColorsPart() + _endSection() + _createPingSettingsPart() + _endSection() + _createReadySettingsPart() + _endSection() + _createServerSettingsPart() + _endSection() + _createCreditsPart())}
     g_modsSettingsApi.setModTemplate(modLinkage, template, onModSettingsChanged)
 
 
@@ -59,81 +59,64 @@ def _emptyLine(count=1):
     return [{'type': 'Empty'}] * count
 
 
-def _createTeamSettingsPart():
-    return [{'type': 'Label', 'text': (Tr.ENEMY_SETTINGS_LABEL)}] + _emptyLine(2) + [
+def _sectionLabel(text):
+    return [{'type': 'Label', 'text': text}] + _emptyLine(2)
+
+
+def _createMinimapNamesPart():
+    return _sectionLabel(Tr.MINIMAP_NAMES_LABEL) + [
      g_configParams.enemyNames.renderParam(header=Tr.ENEMY_NAMES_HEADER, body=Tr.ENEMY_NAMES_BODY),
-     g_configParams.allyNames.renderParam(header=Tr.ALLY_NAMES_HEADER, body=Tr.ALLY_NAMES_BODY)] + _emptyLine(2) + [
-      g_configParams.squadNames.renderParam(header=Tr.SQUAD_NAMES_HEADER, body=Tr.SQUAD_NAMES_BODY),
-      g_configParams.squadNamesNoAlt.renderParam(header=Tr.SQUAD_NAMES_NO_ALT_HEADER, body=Tr.SQUAD_NAMES_NO_ALT_BODY),
-      g_configParams.squadNamesAlt.renderParam(header=Tr.SQUAD_NAMES_ALT_HEADER, body=Tr.SQUAD_NAMES_ALT_BODY),
-      g_configParams.markEnemySquads.renderParam(header=Tr.MARK_ENEMY_SQUADS_HEADER, body=Tr.MARK_ENEMY_SQUADS_BODY),
-      g_configParams.enemySquadStarPosition.renderParam(
-          header=Tr.ENEMY_SQUAD_STAR_POSITION_HEADER,
-          body=Tr.ENEMY_SQUAD_STAR_POSITION_BODY),
-      g_configParams.enemySquadStarOnly.renderParam(
-          header=Tr.ENEMY_SQUAD_STAR_ONLY_HEADER,
-          body=Tr.ENEMY_SQUAD_STAR_ONLY_BODY),
-      g_configParams.enemySquadKeepVisibleOnAlt.renderParam(
-          header=Tr.ENEMY_SQUAD_KEEP_VISIBLE_ON_ALT_HEADER,
-          body=Tr.ENEMY_SQUAD_KEEP_VISIBLE_ON_ALT_BODY),
-      g_configParams.enemySquadNumberNormalSize.renderParam(
-          header=Tr.ENEMY_SQUAD_NUMBER_NORMAL_SIZE_HEADER,
-          body=Tr.ENEMY_SQUAD_NUMBER_NORMAL_SIZE_BODY),
-      g_configParams.enemySquadNumberStyle.renderParam(
-          header=Tr.ENEMY_SQUAD_NUMBER_STYLE_HEADER,
-          body=Tr.ENEMY_SQUAD_NUMBER_STYLE_BODY),
-      g_configParams.enemySquadMarkerSpace.renderParam(
-          header=Tr.ENEMY_SQUAD_MARKER_SPACE_HEADER,
-          body=Tr.ENEMY_SQUAD_MARKER_SPACE_BODY),
-      g_configParams.enemySquadNumbersInMarkers.renderParam(
-          header=Tr.ENEMY_SQUAD_NUMBERS_IN_MARKERS_HEADER,
-          body=Tr.ENEMY_SQUAD_NUMBERS_IN_MARKERS_BODY),
-      g_configParams.enemySquadMarkerNumberFormat.renderParam(
-          header=Tr.ENEMY_SQUAD_MARKER_NUMBER_FORMAT_HEADER,
-          body=Tr.ENEMY_SQUAD_MARKER_NUMBER_FORMAT_BODY),
-      g_configParams.enemySquadColorsPanel.renderParam(
-          header=Tr.ENEMY_SQUAD_COLORS_PANEL_HEADER,
-          body=Tr.ENEMY_SQUAD_COLORS_PANEL_BODY),
-      g_configParams.enemySquadColorsLastAlivePlain.renderParam(
-          header=Tr.ENEMY_SQUAD_COLORS_LAST_ALIVE_PLAIN_HEADER,
-          body=Tr.ENEMY_SQUAD_COLORS_LAST_ALIVE_PLAIN_BODY)] + _emptyLine() + [
-      g_configParams.enemySquadColor1.renderParam(
-          header=Tr.ENEMY_SQUAD_COLOR_1_HEADER,
-          body=Tr.ENEMY_SQUAD_COLOR_BODY),
-      g_configParams.enemySquadColor2.renderParam(
-          header=Tr.ENEMY_SQUAD_COLOR_2_HEADER,
-          body=Tr.ENEMY_SQUAD_COLOR_BODY),
-      g_configParams.enemySquadColor3.renderParam(
-          header=Tr.ENEMY_SQUAD_COLOR_3_HEADER,
-          body=Tr.ENEMY_SQUAD_COLOR_BODY),
-      g_configParams.enemySquadColor4.renderParam(
-          header=Tr.ENEMY_SQUAD_COLOR_4_HEADER,
-          body=Tr.ENEMY_SQUAD_COLOR_BODY),
-      g_configParams.enemySquadColor5.renderParam(
-          header=Tr.ENEMY_SQUAD_COLOR_5_HEADER,
-          body=Tr.ENEMY_SQUAD_COLOR_BODY),
-      g_configParams.enemySquadColor6.renderParam(
-          header=Tr.ENEMY_SQUAD_COLOR_6_HEADER,
-          body=Tr.ENEMY_SQUAD_COLOR_BODY),
-      g_configParams.enemySquadColor7.renderParam(
-          header=Tr.ENEMY_SQUAD_COLOR_7_HEADER,
-          body=Tr.ENEMY_SQUAD_COLOR_BODY)]
+     g_configParams.allyNames.renderParam(header=Tr.ALLY_NAMES_HEADER, body=Tr.ALLY_NAMES_BODY)] + _emptyLine() + [
+     g_configParams.squadNames.renderParam(header=Tr.SQUAD_NAMES_HEADER, body=Tr.SQUAD_NAMES_BODY),
+     g_configParams.squadNamesNoAlt.renderParam(header=Tr.SQUAD_NAMES_NO_ALT_HEADER, body=Tr.SQUAD_NAMES_NO_ALT_BODY),
+     g_configParams.squadNamesAlt.renderParam(header=Tr.SQUAD_NAMES_ALT_HEADER, body=Tr.SQUAD_NAMES_ALT_BODY)]
+
+
+def _createMinimapSquadsPart():
+    return _sectionLabel(Tr.MINIMAP_SQUADS_LABEL) + [
+     g_configParams.markEnemySquads.renderParam(header=Tr.MARK_ENEMY_SQUADS_HEADER, body=Tr.MARK_ENEMY_SQUADS_BODY),
+     g_configParams.minimapSquadMark.renderParam(header=Tr.MINIMAP_SQUAD_MARK_HEADER, body=Tr.MINIMAP_SQUAD_MARK_BODY),
+     g_configParams.minimapSquadPosition.renderParam(header=Tr.MINIMAP_SQUAD_POSITION_HEADER, body=Tr.MINIMAP_SQUAD_POSITION_BODY),
+     g_configParams.minimapSquadSpace.renderParam(header=Tr.MINIMAP_SQUAD_SPACE_HEADER, body=Tr.MINIMAP_SQUAD_SPACE_BODY),
+     g_configParams.minimapSquadNumberStyle.renderParam(header=Tr.MINIMAP_SQUAD_NUMBER_STYLE_HEADER, body=Tr.MINIMAP_SQUAD_NUMBER_STYLE_BODY)] + _emptyLine() + [
+     g_configParams.enemySquadStarOnly.renderParam(header=Tr.ENEMY_SQUAD_STAR_ONLY_HEADER, body=Tr.ENEMY_SQUAD_STAR_ONLY_BODY),
+     g_configParams.enemySquadKeepVisibleOnAlt.renderParam(
+         header=Tr.ENEMY_SQUAD_KEEP_VISIBLE_ON_ALT_HEADER, body=Tr.ENEMY_SQUAD_KEEP_VISIBLE_ON_ALT_BODY)]
+
+
+def _createMarkerSquadsPart():
+    return _sectionLabel(Tr.MARKER_SQUADS_LABEL) + [
+     g_configParams.markerMarkEnemySquads.renderParam(header=Tr.MARKER_MARK_ENEMY_SQUADS_HEADER, body=Tr.MARKER_MARK_ENEMY_SQUADS_BODY),
+     g_configParams.markerSquadMark.renderParam(header=Tr.MARKER_SQUAD_MARK_HEADER, body=Tr.MARKER_SQUAD_MARK_BODY),
+     g_configParams.markerSquadPosition.renderParam(header=Tr.MARKER_SQUAD_POSITION_HEADER, body=Tr.MARKER_SQUAD_POSITION_BODY),
+     g_configParams.markerSquadSpace.renderParam(header=Tr.MARKER_SQUAD_SPACE_HEADER, body=Tr.MARKER_SQUAD_SPACE_BODY),
+     g_configParams.markerSquadNumberStyle.renderParam(header=Tr.MARKER_SQUAD_NUMBER_STYLE_HEADER, body=Tr.MARKER_SQUAD_NUMBER_STYLE_BODY)]
+
+
+def _createPanelColorsPart():
+    return _sectionLabel(Tr.PANEL_COLORS_LABEL) + [
+     g_configParams.enemySquadColorsPanel.renderParam(header=Tr.ENEMY_SQUAD_COLORS_PANEL_HEADER, body=Tr.ENEMY_SQUAD_COLORS_PANEL_BODY),
+     g_configParams.enemySquadColorsLastAlivePlain.renderParam(
+         header=Tr.ENEMY_SQUAD_COLORS_LAST_ALIVE_PLAIN_HEADER, body=Tr.ENEMY_SQUAD_COLORS_LAST_ALIVE_PLAIN_BODY)] + _emptyLine() + [
+     getattr(g_configParams, 'enemySquadColor%d' % number).renderParam(
+         header=getattr(Tr, 'ENEMY_SQUAD_COLOR_%d_HEADER' % number), body=Tr.ENEMY_SQUAD_COLOR_BODY)
+     for number in range(1, 8)]
 
 
 def _createPingSettingsPart():
-    return [{'type': 'Label', 'text': (Tr.PING_SETTINGS_LABEL)}] + _emptyLine(2) + [
+    return _sectionLabel(Tr.PING_SETTINGS_LABEL) + [
      g_configParams.squadPingColorEnabled.renderParam(header=Tr.SQUAD_PING_COLOR_ENABLED_HEADER, body=Tr.SQUAD_PING_COLOR_ENABLED_BODY)]
 
 
 def _createReadySettingsPart():
-    return [{'type': 'Label', 'text': (Tr.READY_SETTINGS_LABEL)}] + _emptyLine(2) + [
+    return _sectionLabel(Tr.READY_SETTINGS_LABEL) + [
      g_configParams.squadReadyButton.renderParam(header=Tr.SQUAD_READY_BUTTON_HEADER, body=Tr.SQUAD_READY_BUTTON_BODY),
      g_configParams.squadReadyOneClick.renderParam(header=Tr.SQUAD_READY_ONE_CLICK_HEADER, body=Tr.SQUAD_READY_ONE_CLICK_BODY),
      g_configParams.squadAutoStart.renderParam(header=Tr.SQUAD_AUTO_START_HEADER, body=Tr.SQUAD_AUTO_START_BODY)]
 
 
 def _createServerSettingsPart():
-    return [{'type': 'Label', 'text': (Tr.SERVER_SETTINGS_LABEL)}] + _emptyLine(2) + [
+    return _sectionLabel(Tr.SERVER_SETTINGS_LABEL) + [
      g_configParams.thorbenIstSalty.renderParam(header=Tr.THORBEN_IST_SALTY_HEADER, body=Tr.THORBEN_IST_SALTY_BODY)]
 
 

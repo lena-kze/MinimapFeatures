@@ -31,26 +31,32 @@ class SquadNameContent(object):
     VEHICLE = 'vehicle'
 
 
+class SquadMark(object):
+    # Was gegnerische Zugmitglieder bekommen (Minimap und Marker getrennt)
+    STAR = 'star'
+    NUMBER = 'number'
+
+
+class SquadMarkPosition(object):
+    AFTER = 'after'
+    BEFORE = 'before'
+    BOTH = 'both'
+
+
 class MarkerNumberFormat(object):
     # Zugnummer in den Overhead-Markern (Marker-Text kann kein HTML)
-    MIXED_NORMAL = 'mixed-normal'      # 1-3 hochgestellt, ab 4 normale Ziffer
-    MIXED_BRACKETS = 'mixed-brackets'  # 1-3 hochgestellt, ab 4 in [ ]
-    BRACKETS = 'brackets'              # alle in [ ]
     MIXED_STAR = 'mixed-star'          # 1-3 hochgestellt, ab 4 ein Stern
+    MIXED_BRACKETS = 'mixed-brackets'  # 1-3 hochgestellt, ab 4 in [ ]
+    MIXED_NORMAL = 'mixed-normal'      # 1-3 hochgestellt, ab 4 normale Ziffer
+    BRACKETS = 'brackets'              # alle in [ ]
+    NORMAL = 'normal'                  # alle als normale Ziffern
 
 
 class SquadNumberStyle(object):
-    MIXED = 'mixed'   # 1-3 hochgestellt, ab 4 kleine Ziffern
-    SMALL = 'small'   # alle Ziffern klein
-
-
-class EnemySquadStarPosition(object):
-    BEFORE = 'before'
-    BOTH = 'both'
-    AFTER = 'after'
-    NUMBER_BEFORE = 'number-before'
-    NUMBER_BOTH = 'number-both'
-    NUMBER_AFTER = 'number-after'
+    # Zugnummer auf der Minimap (HTML moeglich)
+    MIXED = 'mixed'    # 1-3 hochgestellt, ab 4 kleine Ziffern
+    SMALL = 'small'    # alle Ziffern klein
+    NORMAL = 'normal'  # alle als normale Ziffern
 
 
 _TEAM_OPTIONS = [
@@ -65,23 +71,26 @@ _SQUAD_CONTENT_OPTIONS = [
     Option(SquadNameContent.VEHICLE, 1, 'option.vehicle'),
 ]
 
+_SQUAD_MARK_OPTIONS = [
+    Option(SquadMark.STAR, 0, 'squad-mark.option.star'),
+    Option(SquadMark.NUMBER, 1, 'squad-mark.option.number'),
+]
+_SQUAD_MARK_POSITION_OPTIONS = [
+    Option(SquadMarkPosition.AFTER, 0, 'squad-mark-position.option.after'),
+    Option(SquadMarkPosition.BEFORE, 1, 'squad-mark-position.option.before'),
+    Option(SquadMarkPosition.BOTH, 2, 'squad-mark-position.option.both'),
+]
 _SQUAD_NUMBER_STYLE_OPTIONS = [
     Option(SquadNumberStyle.MIXED, 0, 'number-style.option.mixed'),
     Option(SquadNumberStyle.SMALL, 1, 'number-style.option.small'),
+    Option(SquadNumberStyle.NORMAL, 2, 'number-style.option.normal'),
 ]
 _MARKER_NUMBER_FORMAT_OPTIONS = [
-    Option(MarkerNumberFormat.MIXED_NORMAL, 0, 'marker-number-format.option.mixed-normal'),
+    Option(MarkerNumberFormat.MIXED_STAR, 0, 'marker-number-format.option.mixed-star'),
     Option(MarkerNumberFormat.MIXED_BRACKETS, 1, 'marker-number-format.option.mixed-brackets'),
-    Option(MarkerNumberFormat.BRACKETS, 2, 'marker-number-format.option.brackets'),
-    Option(MarkerNumberFormat.MIXED_STAR, 3, 'marker-number-format.option.mixed-star'),
-]
-_ENEMY_SQUAD_STAR_OPTIONS = [
-    Option(EnemySquadStarPosition.BEFORE, 0, 'star-position.option.before'),
-    Option(EnemySquadStarPosition.BOTH, 1, 'star-position.option.both'),
-    Option(EnemySquadStarPosition.AFTER, 2, 'star-position.option.after'),
-    Option(EnemySquadStarPosition.NUMBER_BEFORE, 3, 'platoon-number.option.before'),
-    Option(EnemySquadStarPosition.NUMBER_BOTH, 4, 'platoon-number.option.both'),
-    Option(EnemySquadStarPosition.NUMBER_AFTER, 5, 'platoon-number.option.after'),
+    Option(MarkerNumberFormat.MIXED_NORMAL, 2, 'marker-number-format.option.mixed-normal'),
+    Option(MarkerNumberFormat.BRACKETS, 3, 'marker-number-format.option.brackets'),
+    Option(MarkerNumberFormat.NORMAL, 4, 'marker-number-format.option.normal'),
 ]
 
 
@@ -102,30 +111,39 @@ class ConfigParams(object):
             'squad-names-alt'], list(_SQUAD_CONTENT_OPTIONS), defaultValue=SquadNameContent.VEHICLE, disabledValue=SquadNameContent.VEHICLE)
         self.markEnemySquads = BooleanParam([
             'mark-enemy-squads'], defaultValue=True)
-        self.enemySquadStarPosition = OptionsParam([
-            'enemy-squad-star-position'], list(_ENEMY_SQUAD_STAR_OPTIONS),
-            defaultValue=EnemySquadStarPosition.AFTER,
-            disabledValue=EnemySquadStarPosition.AFTER)
+        # Minimap: gegnerische Zuege
+        self.minimapSquadMark = OptionsParam([
+            'minimap-squad-mark'], list(_SQUAD_MARK_OPTIONS),
+            defaultValue=SquadMark.STAR, disabledValue=SquadMark.STAR)
+        self.minimapSquadPosition = OptionsParam([
+            'minimap-squad-position'], list(_SQUAD_MARK_POSITION_OPTIONS),
+            defaultValue=SquadMarkPosition.AFTER, disabledValue=SquadMarkPosition.AFTER)
+        self.minimapSquadSpace = BooleanParam([
+            'minimap-squad-space'], defaultValue=False, disabledValue=False)
+        self.minimapSquadNumberStyle = OptionsParam([
+            'minimap-squad-number-style'], list(_SQUAD_NUMBER_STYLE_OPTIONS),
+            defaultValue=SquadNumberStyle.MIXED, disabledValue=SquadNumberStyle.MIXED)
         self.enemySquadStarOnly = BooleanParam([
             'enemy-squad-star-only'], defaultValue=False, disabledValue=False)
         self.enemySquadKeepVisibleOnAlt = BooleanParam([
             'enemy-squad-keep-visible-on-alt'], defaultValue=False, disabledValue=False)
-        self.enemySquadNumberNormalSize = BooleanParam([
-            'enemy-squad-number-normal-size'], defaultValue=False, disabledValue=False)
-        self.enemySquadMarkerSpace = BooleanParam([
-            'enemy-squad-marker-space'], defaultValue=False, disabledValue=False)
-        self.squadPingColorEnabled = BooleanParam([
-            'squad-ping-color-enabled'], defaultValue=True, disabledValue=False)
-        self.enemySquadNumberStyle = OptionsParam([
-            'enemy-squad-number-style'], list(_SQUAD_NUMBER_STYLE_OPTIONS),
-            defaultValue=SquadNumberStyle.MIXED,
-            disabledValue=SquadNumberStyle.MIXED)
-        self.enemySquadNumbersInMarkers = BooleanParam([
-            'enemy-squad-numbers-in-markers'], defaultValue=True, disabledValue=False)
-        self.enemySquadMarkerNumberFormat = OptionsParam([
-            'enemy-squad-marker-number-format'], list(_MARKER_NUMBER_FORMAT_OPTIONS),
+        # Overhead-Marker: gegnerische Zuege
+        self.markerMarkEnemySquads = BooleanParam([
+            'marker-mark-enemy-squads'], defaultValue=True, disabledValue=False)
+        self.markerSquadMark = OptionsParam([
+            'marker-squad-mark'], list(_SQUAD_MARK_OPTIONS),
+            defaultValue=SquadMark.STAR, disabledValue=SquadMark.STAR)
+        self.markerSquadPosition = OptionsParam([
+            'marker-squad-position'], list(_SQUAD_MARK_POSITION_OPTIONS),
+            defaultValue=SquadMarkPosition.AFTER, disabledValue=SquadMarkPosition.AFTER)
+        self.markerSquadSpace = BooleanParam([
+            'marker-squad-space'], defaultValue=False, disabledValue=False)
+        self.markerSquadNumberStyle = OptionsParam([
+            'marker-squad-number-style'], list(_MARKER_NUMBER_FORMAT_OPTIONS),
             defaultValue=MarkerNumberFormat.MIXED_STAR,
             disabledValue=MarkerNumberFormat.MIXED_STAR)
+        self.squadPingColorEnabled = BooleanParam([
+            'squad-ping-color-enabled'], defaultValue=True, disabledValue=False)
         self.enemySquadColorsPanel = BooleanParam([
             'enemy-squad-colors-panel'], defaultValue=True, disabledValue=False)
         self.enemySquadColorsLastAlivePlain = BooleanParam([

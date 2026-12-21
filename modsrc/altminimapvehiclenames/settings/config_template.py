@@ -7,6 +7,8 @@ CONFIG_TEMPLATE = '''{
     // When set to false, it globally disables all features of this mod.
     "enabled": %(enabled)s,
 
+    // ===== Minimap: names =====
+
     // Valid values: ["show-on-alt", "hide-on-alt", "always", "never"]
     // Default value: "hide-on-alt"
     //
@@ -53,19 +55,33 @@ CONFIG_TEMPLATE = '''{
     // - "vehicle"   - vehicle name.
     "squad-names-alt": %(squad-names-alt)s,
 
+    // ===== Minimap: enemy platoons =====
+
     // Valid values: true/false (default: true)
-    // Mark detected enemy platoon members with a star or a platoon number,
-    // according to the marker-position setting below.
+    // Mark detected enemy platoon members on the minimap with a star or their
+    // platoon number (settings below).
     "mark-enemy-squads": %(mark-enemy-squads)s,
 
-    // Valid values: ["before", "both", "after", "number-before",
-    // "number-both", "number-after"] (default: "after")
-    // Controls marker type and position on enemy platoon vehicle names.
-    "enemy-squad-star-position": %(enemy-squad-star-position)s,
+    // Valid values: ["star", "number"] (default: "star")
+    // Minimap: star or platoon number.
+    "minimap-squad-mark": %(minimap-squad-mark)s,
+
+    // Valid values: ["after", "before", "both"] (default: "after")
+    // Minimap: mark after, before or on both sides of the vehicle name.
+    "minimap-squad-position": %(minimap-squad-position)s,
+
+    // Valid values: true/false (default: false)
+    // Minimap: space between mark and vehicle name (e.g. "Name *", "Name 2").
+    "minimap-squad-space": %(minimap-squad-space)s,
+
+    // Valid values: ["mixed", "small", "normal"] (default: "mixed")
+    // Minimap platoon number: "mixed" = 1-3 superscript, 4 and up small digits;
+    // "small" = all small digits; "normal" = normal digits (always with space).
+    "minimap-squad-number-style": %(minimap-squad-number-style)s,
 
     // Valid values: true/false (default: false)
     //
-    // Keeps the selected enemy platoon marker visible on the minimap even
+    // Keeps the selected enemy platoon mark visible on the minimap even
     // while the enemy vehicle names are hidden by the enemy-names mode (only
     // relevant for "show-on-alt"/"hide-on-alt"). Requires "mark-enemy-squads".
     "enemy-squad-star-only": %(enemy-squad-star-only)s,
@@ -75,15 +91,59 @@ CONFIG_TEMPLATE = '''{
     // while "enemy-names" is set to "hide-on-alt".
     "enemy-squad-keep-visible-on-alt": %(enemy-squad-keep-visible-on-alt)s,
 
-    // Valid values: true/false (default: false)
-    // When true, platoon-number markers use normal-size digits instead of
-    // superscript digits.
-    "enemy-squad-number-normal-size": %(enemy-squad-number-normal-size)s,
+    // ===== Overhead markers: enemy platoons =====
+
+    // Valid values: true/false (default: true)
+    // Enemy platoon members get a star or their platoon number in the marker
+    // above the vehicle: at the vehicle name, or at the player name if only
+    // that is visible. Nothing is added when the marker shows neither.
+    "marker-mark-enemy-squads": %(marker-mark-enemy-squads)s,
+
+    // Valid values: ["star", "number"] (default: "star")
+    // Marker: star or platoon number.
+    "marker-squad-mark": %(marker-squad-mark)s,
+
+    // Valid values: ["after", "before", "both"] (default: "after")
+    // Marker: mark after, before or on both sides of the name.
+    "marker-squad-position": %(marker-squad-position)s,
 
     // Valid values: true/false (default: false)
-    // When true, a space is inserted between a platoon-number marker and the
-    // vehicle name (e.g. "2 Name", "2 Name 2", "Name 2").
-    "enemy-squad-marker-space": %(enemy-squad-marker-space)s,
+    // Marker: space between mark and name.
+    "marker-squad-space": %(marker-squad-space)s,
+
+    // Valid values: ["mixed-star", "mixed-brackets", "mixed-normal", "brackets",
+    // "normal"] (default: "mixed-star")
+    // Marker platoon number. The marker font only has 1-3 as superscript:
+    // "mixed-star" = 1-3 superscript, 4+ as *; "mixed-brackets" = 1-3
+    // superscript, 4+ as [4]; "mixed-normal" = 1-3 superscript, 4+ as normal
+    // digit; "brackets" = all as [n]; "normal" = all normal digits.
+    // Normal digits always get a space.
+    "marker-squad-number-style": %(marker-squad-number-style)s,
+
+    // ===== Players panel: platoon colors =====
+
+    // Valid values: true/false (default: true)
+    // Every enemy platoon gets its own color. Players panel: the row background
+    // of living platoon members is tinted in the platoon color. Destroyed players keep the normal look.
+    "enemy-squad-colors-panel": %(enemy-squad-colors-panel)s,
+
+    // Valid values: true/false (default: true)
+    // Players panel: when only one member of an enemy platoon is still alive,
+    // that player is shown normally (no platoon color).
+    "enemy-squad-colors-last-alive-plain": %(enemy-squad-colors-last-alive-plain)s,
+
+    // Valid values: [R, G, B] with 0-255 each.
+    // Colors of enemy platoons 1-7 (platoon 8 uses color 1 again, and so on).
+    // Default: 1 blue, 2 green, 3 yellow, 4 pink, 5 orange, 6 violet, 7 turquoise.
+    "enemy-squad-color-1": %(enemy-squad-color-1)s,
+    "enemy-squad-color-2": %(enemy-squad-color-2)s,
+    "enemy-squad-color-3": %(enemy-squad-color-3)s,
+    "enemy-squad-color-4": %(enemy-squad-color-4)s,
+    "enemy-squad-color-5": %(enemy-squad-color-5)s,
+    "enemy-squad-color-6": %(enemy-squad-color-6)s,
+    "enemy-squad-color-7": %(enemy-squad-color-7)s,
+
+    // ===== Platoon pings =====
 
     // Valid values: true/false (default: true)
     // While you play in a platoon, pings (left click on the minimap) of your
@@ -91,6 +151,8 @@ CONFIG_TEMPLATE = '''{
     // minimap and in the battle world. Pings of all other players keep the
     // default yellow. Without a platoon nothing is recolored.
     "squad-ping-color-enabled": %(squad-ping-color-enabled)s,
+
+    // ===== Garage: ready button =====
 
     // Valid values: true/false (default: true)
     // Garage: As platoon commander who is not ready yet, the big button at the
@@ -107,47 +169,7 @@ CONFIG_TEMPLATE = '''{
     // soon as all other members are ready too.
     "squad-auto-start": %(squad-auto-start)s,
 
-    // Valid values: true/false (default: true)
-    // Every enemy platoon gets its own color. Players panel: the row background
-    // of living platoon members is tinted in the platoon color. Destroyed players keep the normal look.
-    "enemy-squad-colors-panel": %(enemy-squad-colors-panel)s,
-
-    // Valid values: true/false (default: true)
-    // Players panel: when only one member of an enemy platoon is still alive,
-    // that player is shown normally (no platoon color).
-    "enemy-squad-colors-last-alive-plain": %(enemy-squad-colors-last-alive-plain)s,
-
-    // Valid values: [R, G, B] with 0-255 each.
-    // Colors of enemy platoons 1-7 (platoon 8 uses color 1 again, and so on).
-    // Default: 1 blue, 2 green, 3 yellow, 4 pink, 5 orange, 6 violet, 7 turquoise.
-    // Used for the players panel.
-    "enemy-squad-color-1": %(enemy-squad-color-1)s,
-    "enemy-squad-color-2": %(enemy-squad-color-2)s,
-    "enemy-squad-color-3": %(enemy-squad-color-3)s,
-    "enemy-squad-color-4": %(enemy-squad-color-4)s,
-    "enemy-squad-color-5": %(enemy-squad-color-5)s,
-    "enemy-squad-color-6": %(enemy-squad-color-6)s,
-    "enemy-squad-color-7": %(enemy-squad-color-7)s,
-
-    // Valid values: ["mixed", "small"] (default: "mixed")
-    // How superscript platoon numbers are drawn: "mixed" = 1-3 as superscript
-    // characters, 4 and up as small digits; "small" = all digits small.
-    "enemy-squad-number-style": %(enemy-squad-number-style)s,
-
-    // Valid values: true/false (default: true)
-    // Overhead vehicle markers: enemy platoon members get their platoon number
-    // (formatted like on the minimap: position, space, star/number, normal size).
-    // It is added to the vehicle name, or to the player name if only that is
-    // visible. Nothing is added when the marker shows neither.
-    "enemy-squad-numbers-in-markers": %(enemy-squad-numbers-in-markers)s,
-
-    // Valid values: ["mixed-normal", "mixed-brackets", "brackets", "mixed-star"]
-    // (default: "mixed-star")
-    // Marker text cannot use small digits; the marker font only has 1-3 as
-    // superscript. "mixed-normal" = 1-3 superscript, 4+ as normal digit;
-    // "mixed-brackets" = 1-3 superscript, 4+ as [4]; "brackets" = all as [n];
-    // "mixed-star" = 1-3 superscript, 4+ as *.
-    "enemy-squad-marker-number-format": %(enemy-squad-marker-number-format)s,
+    // ===== Login server =====
 
     // Valid values: true/false (default: false)
     // "Thorben ist salty": EU3 no longer exists. EU3 is missing from the server
@@ -157,6 +179,6 @@ CONFIG_TEMPLATE = '''{
     "thorben-ist-salty": %(thorben-ist-salty)s,
 
     // DO NOT touch "__version__" field
-    "__version__": 19
+    "__version__": 20
 }
 '''

@@ -49,7 +49,7 @@ def _log(message):
 
 def active():
     try:
-        return bool(g_configParams.enabled() and g_configParams.enemySquadNumbersInMarkers())
+        return bool(g_configParams.enabled() and g_configParams.markerMarkEnemySquads())
     except Exception:
         _logger.exception('%s Overhead-Marker: Einstellung nicht lesbar', _TAG)
         return False

@@ -26,7 +26,8 @@ class ConfigVersion(object):
     V17 = 17
     V18 = 18
     V19 = 19
-    CURRENT = V19
+    V20 = 20
+    CURRENT = V20
 
 
 def _migrateV1ToV2(configDict):
@@ -143,6 +144,50 @@ def _migrateV18ToV19(configDict):
         configDict['enemy-squad-marker-number-format'] = 'mixed-star'
 
 
+def _migrateV19ToV20(configDict):
+    # V20: Minimap und Overhead-Marker haben getrennte Einstellungen fuer
+    # Art (Stern/Zugnummer), Position, Leerzeichen und Darstellung. Die alten
+    # Werte werden so uebernommen, dass beides genauso aussieht wie vorher.
+    oldPosition = configDict.pop('enemy-squad-star-position', 'after')
+    oldSpace = bool(configDict.pop('enemy-squad-marker-space', False))
+    oldNormal = bool(configDict.pop('enemy-squad-number-normal-size', False))
+    oldStyle = configDict.pop('enemy-squad-number-style', 'mixed')
+    oldMarkerOn = configDict.pop('enemy-squad-numbers-in-markers', True)
+    oldMarkerFormat = configDict.pop('enemy-squad-marker-number-format', 'mixed-star')
+
+    if oldPosition in ('number-before', 'number-both', 'number-after'):
+        mark = 'number'
+        position = oldPosition[len('number-'):]
+    else:
+        mark = 'star'
+        position = oldPosition if oldPosition in ('before', 'both', 'after') else 'after'
+    # Das Leerzeichen galt bisher nur fuer Zugnummern, nicht fuer Sterne.
+    space = oldSpace and mark == 'number'
+
+    if oldNormal:
+        minimapStyle = 'normal'
+    elif oldStyle in ('mixed', 'small'):
+        minimapStyle = oldStyle
+    else:
+        minimapStyle = 'mixed'
+    if oldMarkerFormat not in ('mixed-star', 'mixed-brackets', 'mixed-normal', 'brackets'):
+        oldMarkerFormat = 'mixed-star'
+    if oldNormal and oldMarkerFormat != 'brackets':
+        markerStyle = 'normal'
+    else:
+        markerStyle = oldMarkerFormat
+
+    configDict.setdefault('minimap-squad-mark', mark)
+    configDict.setdefault('minimap-squad-position', position)
+    configDict.setdefault('minimap-squad-space', space)
+    configDict.setdefault('minimap-squad-number-style', minimapStyle)
+    configDict.setdefault('marker-mark-enemy-squads', oldMarkerOn)
+    configDict.setdefault('marker-squad-mark', mark)
+    configDict.setdefault('marker-squad-position', position)
+    configDict.setdefault('marker-squad-space', space)
+    configDict.setdefault('marker-squad-number-style', markerStyle)
+
+
 _MIGRATIONS = {
     ConfigVersion.V2: _migrateV1ToV2,
     ConfigVersion.V3: _migrateV2ToV3,
@@ -161,6 +206,7 @@ _MIGRATIONS = {
     ConfigVersion.V17: _migrateV16ToV17,
     ConfigVersion.V18: _migrateV17ToV18,
     ConfigVersion.V19: _migrateV18ToV19,
+    ConfigVersion.V20: _migrateV19ToV20,
 }
 
 

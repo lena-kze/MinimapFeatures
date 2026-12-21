@@ -173,10 +173,18 @@ Zug bereit sind, ohne dass ich überhaupt noch klicken muss.
   Spielerliste gleich (beide Faerbungen laufen ueber das Flash-Modul).
 ## Zugnummer in den Overhead-Markern (1.9.0)
 
-**Status:** umgesetzt in 1.9.0, im Spiel noch nicht getestet. Optionen `enemy-squad-numbers-in-markers` (Standard an) und `enemy-squad-marker-number-format`.
+**Status:** umgesetzt in 1.9.0, von Lena im Spiel bestätigt. Seit 1.10.0 (Config V20) hat der Marker eigene Einstellungen: `marker-mark-enemy-squads`, `marker-squad-mark`, `marker-squad-position`, `marker-squad-space`, `marker-squad-number-style`.
 
 - Technik: `core/vehicle_markers.py` haengt sich an `VehicleMarkerPlugin._setVehicleInfoMarker` (Python, keine Spieldatei veraendert). Die Nummer kommt an den Fahrzeugnamen. Ist nur der Spielername sichtbar, kommt sie an den Spielernamen. Ist keins von beiden sichtbar, kommt sie nirgends hin. Welche Felder sichtbar sind, liest die Mod aus den Marker-Einstellungen des Spiels (`enemy`/`dead`, `markerBase*`/`markerAlt*`).
 - Bei Alt, Abschuss oder geaenderten Marker-Einstellungen werden die Infos neu gesendet. Das passiert nur, wenn sich das beschriftete Feld aendert.
-- Format wie Minimap: Position, Leerzeichen, Stern/Zahl, normale Groesse (`core.markerLabel`).
+- Format (`core.markerLabel`): bis 1.9.2 von der Minimap übernommen. Seit 1.10.0 getrennt und gleich aufgebaut wie die Minimap (Wunsch von Lena): Art (Stern/Zugnummer), Position, Leerzeichen, Darstellung. Die Minimap hat dafür `minimap-squad-mark`, `minimap-squad-position`, `minimap-squad-space` und `minimap-squad-number-style` (die alte Checkbox "normale Größe" steckt jetzt im Dropdown).
 - Der Marker-Text ist kein HTML. Die Marker-Schrift ZurichCond hat nur die Hochzahlen 1-3 (geprueft in fonts_sd.swf; nur Tahoma hat 0 und 4-9). Daher gibt es eine Auswahl fuer Zugnummern ab 4: normal, [ ], alle [ ] oder Stern. Standard seit 1.9.1 ist der Stern (Wunsch von Lena); Config V19 stellt den 1.9.0-Standard "mixed-normal" einmalig um.
-- Normale Ziffern bekommen immer ein Leerzeichen, sonst liefe die Zahl in den Namen hinein ("T-345").
+- Normale Ziffern bekommen immer ein Leerzeichen, sonst liefe die Zahl in den Namen hinein ("T-345"). Seit 1.10.0 gilt das auch auf der Minimap.
+
+## Einstellungsmenü in Bereichen (1.10.0)
+
+**Status:** umgesetzt in 1.10.0, im Spiel noch nicht angesehen.
+
+- Eine Spalte, Bereiche mit Überschrift: Minimap: Namen / Minimap: Gegnerische Züge / Overhead-Marker: Gegnerische Züge / Spielerliste: Zugfarben / Zug-Pings / Garage: Bereit-Button / Login-Server.
+- Tooltips locker und kurz, mit "du" (Lenas Wahl). EN-Texte im gleichen Ton.
+- Migration V19 -> V20 übernimmt die alten Werte so, dass Minimap und Marker gleich aussehen wie vorher. Das alte Leerzeichen galt nur für Zugnummern, deshalb wird es bei Stern-Einstellungen nicht übernommen.

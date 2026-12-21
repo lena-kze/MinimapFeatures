@@ -3,156 +3,150 @@
   "checked": "aktiviert",
   "unchecked": "deaktiviert",
   "defaultValue": "Standard",
-  "enemy-settings.label": "Minimapbezeichnung pro Team",
-  "enemy-names.header": "Feindliche Bezeichnungen",
-  "enemy-names.body": [
-    "Legt fest, wann Fahrzeugnamen feindlicher Panzer angezeigt werden:\n",
-    "- Nur bei ALT - nur bei gedrückter ALT-Taste,\n",
-    "- Bei ALT verstecken - ohne Alt sichtbar, mit Alt ausgeblendet (Standard),\n",
-    "- Immer - Fahrzeugnamen werden immer angezeigt,\n",
-    "- Nie - Fahrzeugnamen werden nie angezeigt."
-  ],
-  "ally-settings.label": "",
-  "ally-names.header": "Verbündete Bezeichnungen",
-  "ally-names.body": [
-    "Legt fest, wann Fahrzeugnamen verbündeter Panzer angezeigt werden:\n",
-    "- Nur bei ALT - ohne Alt ausgeblendet, mit Alt sichtbar (Standard),\n",
-    "- Bei ALT verstecken - ohne Alt sichtbar, mit Alt ausgeblendet,\n",
-    "- Immer - Fahrzeugnamen werden immer angezeigt,\n",
-    "- Nie - Fahrzeugnamen werden nie angezeigt."
-  ],
-  "squad-settings.label": "",
-  "squad-names.header": "Eigene Zugmitglied-Bezeichnungen",
-  "squad-names.body": [
-    "Legt fest, wann die Bezeichnungen deiner eigenen Zugmitglieder angezeigt werden (gleiche 4 Modi wie bei\n",
-    "Feinden und Verbündeten):\n",
-    "- Nur bei ALT - nur bei gedrückter ALT-Taste,\n",
-    "- Bei ALT verstecken - ohne Alt sichtbar, mit Alt ausgeblendet,\n",
-    "- Immer - immer sichtbar (Standard),\n",
-    "- Nie - eigene Zugmitglieder werden nie beschriftet.\n\n",
-    "Diese Einstellungen gelten nur für deinen eigenen Zug. Andere Verbündete und gegnerische Züge werden damit nicht als eigene Zugmitglieder behandelt.\n\n",
-    "Welcher Name angezeigt wird, wählst du in den zwei Dropdowns darunter: \n",
-    "'Ohne ALT' und 'Mit ALT' - jeweils Spielername oder Fahrzeugbezeichnung."
-  ],
-  "squad-names-no-alt.header": "Eigene Zugmitgliedsbezeichnung Ohne ALT",
-  "squad-names-no-alt.body": [
-    "Welcher Name für deine eigenen Zugmitglieder angezeigt wird, solange ALT nicht \n",
-    "gedrückt ist:\n",
-    "- Username - der Spielername (Standard),\n",
-    "- Fahrzeugbezeichnung - der Fahrzeugname."
-  ],
-  "squad-names-alt.header": "Eigene Zugmitgliedsbezeichnung Mit ALT-Taste",
-  "squad-names-alt.body": [
-    "Welcher Name für deine eigenen Zugmitglieder angezeigt wird, während ALT gedrückt ist:\n",
-    "- Username - der Spielername,\n",
-    "- Fahrzeugbezeichnung - der Fahrzeugname (Standard)."
-  ],
   "option.show-on-alt": "Nur bei ALT",
   "option.hide-on-alt": "Bei ALT verstecken",
   "option.always": "Immer",
   "option.never": "Nie",
   "option.username": "Username",
   "option.vehicle": "Fahrzeugbezeichnung",
-  "star-position.option.before": "*Bezeichnung",
-  "star-position.option.both": "*Bezeichnung*",
-  "star-position.option.after": "Bezeichnung*",
-  "platoon-number.option.before": "¹Bezeichnung",
-  "platoon-number.option.both": "¹Bezeichnung¹",
-  "platoon-number.option.after": "Bezeichnung¹",
-  "mark-enemy-squads.header": "Gegnerische Züge auf der Minimap markieren",
-  "mark-enemy-squads.body": [
-    "Markiert erkannte gegnerische Zugmitglieder auf der Minimap mit einem Sternchen oder der hochgestellten Zugnummer. Die Markierungsart und ihre Position wählst du im Dropdown darunter."
-  ],
-  "enemy-squad-star-position.header": "Markierung und Position bei Gegner-Zügen",
-  "enemy-squad-star-position.body": [
-    "Wählt für erkannte gegnerische Züge zwischen Sternchen bzw. hochgestellter Zugnummer und legt die Position vor, beidseitig oder hinter der Fahrzeugbezeichnung fest. Die Zugnummer entspricht der Nummer aus der Teamliste."
-  ],
-  "enemy-squad-star-only.header": "Zugmarkierung bei ausgeblendeten Bezeichnungen",
-  "enemy-squad-star-only.body": [
-    "Zeigt die gewählte Zugmarkierung für erkannte gegnerische Zugmitglieder auch dann, wenn ihre Fahrzeugbezeichnung laut Feind-Modus gerade ausgeblendet ist – z. B. bei gedrückter ALT-Taste.\n",
-    "Erfordert die Markierung oben. Sinnvoll nur bei „Nur bei ALT“ oder „Bei ALT verstecken“; bei „Immer“ ist sie unnötig, bei „Nie“ bleiben auch die Markierungen ausgeblendet."
-  ],
-  "credits.label": "Von Lena_Kze in Deutschland gemacht. <3",
-  "enemy-squad-keep-visible-on-alt.header": "Gegner-Zugbezeichnungen bei ALT sichtbar lassen",
-  "enemy-squad-keep-visible-on-alt.body": [
-    "Wenn aktiviert, werden erkannte gegnerische Zugmitglied-Bezeichnungen bei gedrückter ALT-Taste nicht ausgeblendet.\n",
-    "Nur relevant, wenn 'Feind-Bezeichnungen' auf 'Bei ALT ausblenden' steht. Andere gegnerische Nicht-Zug-Bezeichnungen folgen weiter dem normalen Feind-Modus."
-  ],
-  "enemy-squad-number-normal-size.header": "Zugnummern in normaler Größe anzeigen",
-  "enemy-squad-number-normal-size.body": [
-    "Wenn aktiviert, werden Zugnummern-Markierungen als normale Ziffern statt als hochgestellte Ziffern angezeigt (z. B. 2 Name / 2 Name 2 / Name 2).\n",
-    "Gilt nur, wenn eine Zugnummer-Positionsoption ausgewählt ist."
-  ],
-  "enemy-squad-marker-space.header": "Leerzeichen bei Zugnummer einfügen",
-  "enemy-squad-marker-space.body": [
-    "Fügt ein Leerzeichen zwischen Zugnummer-Markierung und Fahrzeugname ein (z. B. ² Name, ² Name ², Name ² oder 2 Name, 2 Name 2, Name 2).\n",
-    "Gilt nur, wenn eine Zugnummer-Positionsoption ausgewählt ist."
-  ],
-  "ping-settings.label": "Zug-Pings in Blau",
-  "squad-ping-color-enabled.header": "Zug-Pings blau anzeigen",
-  "squad-ping-color-enabled.body": [
-    "Wenn du im Zug spielst, werden die Pings deines Zuges – auch deine eigenen – in Aqua-Blau angezeigt, auf der Minimap und in der Spielwelt.\n",
-    "Pings aller anderen Spieler bleiben im normalen Gelb. Spielst du ohne Zug, wird nichts eingefärbt. Änderungen gelten ab dem nächsten Ping, auch im Gefecht."
-  ],
-  "ready-settings.label": "Bereit-Button im Zug",
-  "squad-ready-button.header": "„Bereit“ oben im Gefechts-Button",
-  "squad-ready-button.body": [
-    "Bist du Zugführer und noch nicht bereit, zeigt der große Button oben in der Garage „Bereit!“ statt eines ausgegrauten „Gefecht!“. Ein Klick setzt dich nur auf bereit, das Gefecht startet dabei nicht.\n",
-    "Sobald du bereit bist, wird daraus wieder der normale „Gefecht!“-Button. Als Zugmitglied und ohne Zug ändert sich nichts."
-  ],
-  "squad-ready-one-click.header": "Ein Klick: bereit + Gefecht",
-  "squad-ready-one-click.body": [
-    "Sind alle anderen im Zug schon bereit, setzt dich ein Klick auf „Bereit!“ bereit und startet direkt das Gefecht. Du musst nicht zweimal klicken.\n",
-    "Ist noch jemand nicht bereit, setzt dich der Klick wie gewohnt nur auf bereit. Funktioniert nur mit „„Bereit“ oben im Gefechts-Button“."
-  ],
-  "squad-auto-start.header": "Automatisch ins Gefecht, wenn alle bereit sind",
-  "squad-auto-start.body": [
-    "Bist du Zugführer und selbst bereit, startet das Gefecht automatisch, sobald alle anderen im Zug bereit sind (auch im 2er-Zug).\n",
-    "Bereit gehen musst du weiterhin selbst. Brichst du die Gefechtssuche ab, startet es erst wieder, nachdem jemand kurz nicht bereit war."
-  ],
-  "enemy-squad-number-style.header": "Darstellung der Zugnummer",
-  "enemy-squad-number-style.body": [
-    "Die Minimap-Schrift kennt nur ¹ ² ³ als hochgestellte Zeichen. Ab 4 erscheint die Zugnummer deshalb als kleine Ziffer.\n",
-    "- ¹²³ hoch, ab 4 klein: 1 bis 3 wie bisher hochgestellt,\n",
-    "- Alle klein: alle Zugnummern einheitlich als kleine Ziffern.\n",
-    "Gilt nicht, wenn „Zugnummern in normaler Größe“ aktiv ist."
-  ],
+  "squad-mark.option.star": "Sternchen",
+  "squad-mark.option.number": "Zugnummer",
+  "squad-mark-position.option.after": "Hinten",
+  "squad-mark-position.option.before": "Vorne",
+  "squad-mark-position.option.both": "Vorne und hinten",
   "number-style.option.mixed": "¹²³ hoch, ab 4 klein",
   "number-style.option.small": "Alle klein",
-  "enemy-squad-numbers-in-markers.header": "Zugnummer in den Overhead-Markern",
-  "enemy-squad-numbers-in-markers.body": [
-    "Gegnerische Zugmitglieder bekommen ihre Zugnummer auch im Marker über dem Fahrzeug. Format wie auf der Minimap (Position vorne/hinten/beidseitig, Leerzeichen, Stern statt Zahl, normale Größe).\n",
-    "Die Nummer steht beim Fahrzeugnamen. Ist nur der Spielername sichtbar, steht sie dort. Zeigt der Marker gerade keinen Namen (z. B. bei Zerstörten, je nach Marker-Einstellungen des Spiels), bleibt auch die Nummer weg."
-  ],
-  "enemy-squad-marker-number-format.header": "Zugnummer im Marker ab 4",
-  "enemy-squad-marker-number-format.body": [
-    "Die Marker-Schrift kennt nur ¹ ² ³ als Hochzahlen, kleine Ziffern sind dort nicht möglich. Beispiele für Zug 2 und Zug 5:\n",
-    "- ¹²³ hoch, ab 4 Stern (Standard): T-34² und T-34* (der Stern ersetzt die Ziffer)\n",
-    "- ¹²³ hoch, ab 4 normal: T-34² und T-34 5\n",
-    "- ¹²³ hoch, ab 4 in [ ]: T-34² und T-34[5]\n",
-    "- Alle in [ ]: T-34[2] und T-34[5]\n",
-    "Position und Leerzeichen kommen aus den Minimap-Einstellungen, z. B. mit Leerzeichen: T-34 ² und T-34 *"
-  ],
-  "marker-number-format.option.mixed-normal": "¹²³ hoch, ab 4 normal",
-  "marker-number-format.option.mixed-brackets": "¹²³ hoch, ab 4 in [ ]",
-  "marker-number-format.option.brackets": "Alle in [ ]",
+  "number-style.option.normal": "Alle normal groß",
   "marker-number-format.option.mixed-star": "¹²³ hoch, ab 4 Stern",
-  "enemy-squad-colors-panel.header": "Gegnerische Züge farbig: Spielerliste",
+  "marker-number-format.option.mixed-brackets": "¹²³ hoch, ab 4 in [ ]",
+  "marker-number-format.option.mixed-normal": "¹²³ hoch, ab 4 normal groß",
+  "marker-number-format.option.brackets": "Alle in [ ]",
+  "marker-number-format.option.normal": "Alle normal groß",
+  "minimap-names.label": "Minimap: Namen",
+  "enemy-names.header": "Namen der Gegner",
+  "enemy-names.body": [
+    "Wann die Panzernamen der Gegner auf der Minimap stehen:\n",
+    "- Nur bei ALT: nur, solange du ALT drückst\n",
+    "- Bei ALT verstecken: normal da, mit ALT weg (Standard)\n",
+    "- Immer: immer da\n",
+    "- Nie: nie da"
+  ],
+  "ally-names.header": "Namen der Verbündeten",
+  "ally-names.body": [
+    "Wann die Panzernamen deiner Teamkollegen auf der Minimap stehen:\n",
+    "- Nur bei ALT: nur, solange du ALT drückst (Standard)\n",
+    "- Bei ALT verstecken: normal da, mit ALT weg\n",
+    "- Immer: immer da\n",
+    "- Nie: nie da"
+  ],
+  "squad-names.header": "Namen deiner Zugkollegen",
+  "squad-names.body": [
+    "Wann deine eigenen Zugkollegen auf der Minimap beschriftet sind:\n",
+    "- Nur bei ALT: nur, solange du ALT drückst\n",
+    "- Bei ALT verstecken: normal da, mit ALT weg\n",
+    "- Immer: immer da (Standard)\n",
+    "- Nie: nie da\n",
+    "\n",
+    "Gilt nur für deinen eigenen Zug. Ob da der Spielername oder der Panzer steht, stellst du in den zwei Feldern darunter ein."
+  ],
+  "squad-names-no-alt.header": "Zugkollegen ohne ALT",
+  "squad-names-no-alt.body": [
+    "Was bei deinen Zugkollegen steht, solange du ALT nicht drückst:\n",
+    "- Username: der Spielername (Standard)\n",
+    "- Fahrzeugbezeichnung: der Panzer"
+  ],
+  "squad-names-alt.header": "Zugkollegen mit ALT",
+  "squad-names-alt.body": [
+    "Was bei deinen Zugkollegen steht, während du ALT drückst:\n",
+    "- Username: der Spielername\n",
+    "- Fahrzeugbezeichnung: der Panzer (Standard)"
+  ],
+  "minimap-squads.label": "Minimap: Gegnerische Züge",
+  "mark-enemy-squads.header": "Gegnerische Züge auf der Minimap markieren",
+  "mark-enemy-squads.body": [
+    "Gegner, die zusammen im Zug sind, kriegen auf der Minimap ein Sternchen oder ihre Zugnummer an den Panzernamen. Wie das aussieht, stellst du darunter ein.\n",
+    "Die Zugnummer ist dieselbe wie in der Spielerliste."
+  ],
+  "minimap-squad-mark.header": "Sternchen oder Zugnummer",
+  "minimap-squad-mark.body": [
+    "Was die Zugmitglieder auf der Minimap kriegen:\n",
+    "- Sternchen: jeder Zug kriegt ein * (Standard)\n",
+    "- Zugnummer: jeder Zug kriegt seine Nummer, so siehst du auch, wer zu wem gehört"
+  ],
+  "minimap-squad-position.header": "Position",
+  "minimap-squad-position.body": [
+    "Wo das Sternchen oder die Nummer auf der Minimap steht, z. B. bei Zug 2:\n",
+    "- Hinten: T-34² (Standard)\n",
+    "- Vorne: ²T-34\n",
+    "- Vorne und hinten: ²T-34²"
+  ],
+  "minimap-squad-space.header": "Leerzeichen dazwischen",
+  "minimap-squad-space.body": [
+    "Packt ein Leerzeichen zwischen Namen und Markierung, z. B. T-34 ² statt T-34² oder T-34 * statt T-34*.\n",
+    "Bei normal großen Zahlen ist das Leerzeichen immer da, sonst wird aus T-34 und 5 ein T-345."
+  ],
+  "minimap-squad-number-style.header": "Darstellung der Zugnummer",
+  "minimap-squad-number-style.body": [
+    "Die Minimap-Schrift hat nur ¹ ² ³ als Hochzahlen. Ab 4 kommt die Nummer deshalb als kleine Zahl.\n",
+    "- ¹²³ hoch, ab 4 klein: 1 bis 3 hochgestellt, der Rest klein (Standard)\n",
+    "- Alle klein: alle Nummern gleich klein\n",
+    "- Alle normal groß: ganz normale Zahlen, immer mit Leerzeichen\n",
+    "Greift nur, wenn oben „Zugnummer“ eingestellt ist."
+  ],
+  "enemy-squad-star-only.header": "Markierung auch ohne Namen zeigen",
+  "enemy-squad-star-only.body": [
+    "Sind die Gegnernamen gerade ausgeblendet (z. B. mit ALT), siehst du bei Zugmitgliedern trotzdem das Sternchen oder die Nummer.\n",
+    "Bringt nur was bei „Nur bei ALT“ oder „Bei ALT verstecken“. Bei „Nie“ bleibt auch die Markierung weg."
+  ],
+  "enemy-squad-keep-visible-on-alt.header": "Gegnerische Züge bei ALT nicht ausblenden",
+  "enemy-squad-keep-visible-on-alt.body": [
+    "Steht „Namen der Gegner“ auf „Bei ALT verstecken“, bleiben die Namen von Zugmitgliedern mit ALT trotzdem stehen. Alle anderen Gegner verschwinden wie gewohnt."
+  ],
+  "marker-squads.label": "Overhead-Marker: Gegnerische Züge",
+  "marker-mark-enemy-squads.header": "Gegnerische Züge in den Markern markieren",
+  "marker-mark-enemy-squads.body": [
+    "Gegner, die zusammen im Zug sind, kriegen auch im Marker über dem Panzer ein Sternchen oder ihre Zugnummer.\n",
+    "Die Markierung kommt an den Panzernamen. Ist nur der Spielername zu sehen, kommt sie dahin. Steht gar kein Name dran (z. B. bei Zerstörten, je nach Marker-Einstellungen im Spiel), gibt's auch keine Markierung. Mit ALT taucht sie auf, sobald ein Name zu sehen ist.\n",
+    "Sehr lange Spielernamen kürzt das Spiel, da kann die Markierung hinten abgeschnitten sein."
+  ],
+  "marker-squad-mark.header": "Sternchen oder Zugnummer",
+  "marker-squad-mark.body": [
+    "Was die Zugmitglieder im Marker kriegen:\n",
+    "- Sternchen: jeder Zug kriegt ein * (Standard)\n",
+    "- Zugnummer: jeder Zug kriegt seine Nummer, so siehst du auch, wer zu wem gehört"
+  ],
+  "marker-squad-position.header": "Position",
+  "marker-squad-position.body": [
+    "Wo das Sternchen oder die Nummer im Marker steht, z. B. bei Zug 2:\n",
+    "- Hinten: T-34² (Standard)\n",
+    "- Vorne: ²T-34\n",
+    "- Vorne und hinten: ²T-34²"
+  ],
+  "marker-squad-space.header": "Leerzeichen dazwischen",
+  "marker-squad-space.body": [
+    "Packt ein Leerzeichen zwischen Namen und Markierung, z. B. T-34 ² statt T-34² oder T-34 * statt T-34*.\n",
+    "Bei normal großen Zahlen ist das Leerzeichen immer da, sonst wird aus T-34 und 5 ein T-345."
+  ],
+  "marker-squad-number-style.header": "Darstellung der Zugnummer",
+  "marker-squad-number-style.body": [
+    "Die Marker-Schrift hat nur ¹ ² ³ als Hochzahlen, kleine Zahlen gehen da nicht. So sieht's bei Zug 2 und Zug 5 aus:\n",
+    "- ¹²³ hoch, ab 4 Stern: T-34² und T-34* (Standard)\n",
+    "- ¹²³ hoch, ab 4 in [ ]: T-34² und T-34[5]\n",
+    "- ¹²³ hoch, ab 4 normal groß: T-34² und T-34 5\n",
+    "- Alle in [ ]: T-34[2] und T-34[5]\n",
+    "- Alle normal groß: T-34 2 und T-34 5\n",
+    "Greift nur, wenn oben „Zugnummer“ eingestellt ist."
+  ],
+  "panel-colors.label": "Spielerliste: Zugfarben",
+  "enemy-squad-colors-panel.header": "Gegnerische Züge farbig markieren",
   "enemy-squad-colors-panel.body": [
-    "Jeder gegnerische Zug bekommt eine eigene Farbe (nach seiner Zugnummer aus der Teamliste). In der Spielerliste wird der Zeilen-Hintergrund lebender Spieler dieses Zuges in der Zugfarbe getönt.\n",
-    "Zerstörte Spieler sehen ganz normal aus. Ausgeschaltet bleibt die Spielerliste wie bisher."
+    "Jeder gegnerische Zug kriegt seine eigene Farbe, passend zur Zugnummer. In der Spielerliste wird der Hintergrund der Zeile in der Zugfarbe eingefärbt.\n",
+    "Zerstörte sehen ganz normal aus."
   ],
-  "enemy-squad-colors-last-alive-plain.header": "Letzten Überlebenden eines Zuges nicht färben",
+  "enemy-squad-colors-last-alive-plain.header": "Letzten Überlebenden nicht färben",
   "enemy-squad-colors-last-alive-plain.body": [
-    "Lebt aus einem gegnerischen Zug nur noch ein Spieler, wird seine Zeile in der Spielerliste wieder ganz normal angezeigt, denn ein Zusammenspiel gibt es dann nicht mehr.\n",
-    "So siehst du nur Züge, in denen noch mindestens zwei Spieler leben."
-  ],
-  "server-settings.label": "Login-Server",
-  "thorben-ist-salty.header": "Thorben ist salty",
-  "thorben-ist-salty.body": [
-    "Wenn diese Option aktiviert ist, existiert EU3 nicht mehr.\n",
-    "Beim Login verbindet das Spiel nicht mehr automatisch mit EU3: EU3 fehlt in der Serverauswahl beim Login und in der Garage, die automatische Serverwahl nimmt es nie, und ein gespeichertes EU3 wird durch die automatische Wahl ersetzt.\n",
-    "Wirkt ab dem nächsten Login."
+    "Ist von einem gegnerischen Zug nur noch einer übrig, wird seine Zeile wieder normal angezeigt. Ein Zug ist das dann ja eh nicht mehr.\n",
+    "So siehst du auf einen Blick nur die Züge, wo noch mindestens zwei leben."
   ],
   "enemy-squad-color-1.header": "Farbe Zug 1",
   "enemy-squad-color-2.header": "Farbe Zug 2",
@@ -162,7 +156,37 @@
   "enemy-squad-color-6.header": "Farbe Zug 6",
   "enemy-squad-color-7.header": "Farbe Zug 7",
   "enemy-squad-color.body": [
-    "Farbe dieses gegnerischen Zuges in der Spielerliste. Ab Zug 8 beginnen die Farben wieder bei Zug 1.\n",
+    "Die Farbe für diesen Zug in der Spielerliste. Ab Zug 8 geht's wieder bei Farbe 1 los.\n",
     "Standard: 1 Blau, 2 Grün, 3 Gelb, 4 Rosa, 5 Orange, 6 Violett, 7 Türkis."
-  ]
+  ],
+  "ping-settings.label": "Zug-Pings",
+  "squad-ping-color-enabled.header": "Zug-Pings blau anzeigen",
+  "squad-ping-color-enabled.body": [
+    "Spielst du im Zug, sind die Pings von deinem Zug (auch deine eigenen) aqua-blau, auf der Minimap und im Gefecht.\n",
+    "Alle anderen Pings bleiben gelb. Ohne Zug ändert sich nichts. Greift ab dem nächsten Ping, auch mitten im Gefecht."
+  ],
+  "ready-settings.label": "Garage: Bereit-Button",
+  "squad-ready-button.header": "„Bereit“ oben im Gefechts-Button",
+  "squad-ready-button.body": [
+    "Bist du Zugführer und noch nicht bereit, steht oben auf dem großen Button „Bereit!“ statt einem grauen „Gefecht!“. Ein Klick macht dich nur bereit, das Gefecht startet da noch nicht.\n",
+    "Sobald du bereit bist, ist es wieder der normale „Gefecht!“-Button. Als Zugmitglied oder ohne Zug ändert sich nichts."
+  ],
+  "squad-ready-one-click.header": "Ein Klick: bereit + Gefecht",
+  "squad-ready-one-click.body": [
+    "Sind alle anderen im Zug schon bereit, macht dich ein Klick auf „Bereit!“ bereit und startet direkt das Gefecht. Also kein doppeltes Klicken mehr.\n",
+    "Ist noch jemand nicht bereit, wirst du wie gewohnt nur bereit. Geht nur, wenn „Bereit“ oben im Gefechts-Button an ist."
+  ],
+  "squad-auto-start.header": "Automatisch ins Gefecht, wenn alle bereit sind",
+  "squad-auto-start.body": [
+    "Bist du Zugführer und selbst bereit, geht's automatisch ins Gefecht, sobald alle anderen auch bereit sind (auch im 2er-Zug).\n",
+    "Bereit machen musst du dich weiterhin selbst. Brichst du die Suche ab, startet es erst wieder, wenn jemand zwischendurch mal nicht bereit war."
+  ],
+  "server-settings.label": "Login-Server",
+  "thorben-ist-salty.header": "Thorben ist salty",
+  "thorben-ist-salty.body": [
+    "Ist das an, gibt's EU3 einfach nicht mehr.\n",
+    "EU3 fehlt in der Serverauswahl beim Login und in der Garage, die automatische Serverwahl nimmt es nie, und ist EU3 gespeichert, wird stattdessen automatisch gewählt.\n",
+    "Greift ab dem nächsten Login."
+  ],
+  "credits.label": "Von Lena_Kze in Deutschland gemacht. <3"
 }

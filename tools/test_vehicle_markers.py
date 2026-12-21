@@ -40,7 +40,7 @@ class _FakeParam(object):
 
 
 g_configParams = _t.SimpleNamespace(enabled=_FakeParam(True, disabledValue=False),
-                                    enemySquadNumbersInMarkers=_FakeParam(True, disabledValue=False))
+                                    markerMarkEnemySquads=_FakeParam(True, disabledValue=False))
 
 # --- Spiel-Stubs -------------------------------------------------------------
 _callbacks = []
@@ -216,10 +216,10 @@ _listeners["showExtendedInfo"](_t.SimpleNamespace(ctx={'isDown': False}))
 INFOS[1].alive = True
 
 # Option aus / Mod aus
-g_configParams.enemySquadNumbersInMarkers.value = False
+g_configParams.markerMarkEnemySquads.value = False
 plugin._setVehicleInfo("marker1", INFOS[1], None, None)
 check("Option aus: unveraendert", names(1) == (u"T-34", u"Gegner1"))
-g_configParams.enemySquadNumbersInMarkers.value = True
+g_configParams.markerMarkEnemySquads.value = True
 g_configParams.enabled.value = False
 plugin._setVehicleInfo("marker1", INFOS[1], None, None)
 check("Mod aus: unveraendert", names(1) == (u"T-34", u"Gegner1"))

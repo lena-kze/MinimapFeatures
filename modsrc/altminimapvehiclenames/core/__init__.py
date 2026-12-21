@@ -7,7 +7,8 @@ from PlayerEvents import g_playerEvents
 from altminimapvehiclenames.settings.config_param import g_configParams
 from altminimapvehiclenames.settings.config_param import TeamNamesMode
 from altminimapvehiclenames.settings.config_param import SquadNameContent
-from altminimapvehiclenames.settings.config_param import EnemySquadStarPosition
+from altminimapvehiclenames.settings.config_param import SquadMark
+from altminimapvehiclenames.settings.config_param import SquadMarkPosition
 from altminimapvehiclenames.settings.config_param import SquadNumberStyle
 from altminimapvehiclenames.settings.config_param import MarkerNumberFormat
 
@@ -74,7 +75,11 @@ def _squadNameContent(isDown):
 def _squadDisplayedName(info, isDown):
     if info.get('isForeignSquad'):
         if info.get('isEnemy') and g_configParams.markEnemySquads():
-            return _decorateEnemySquadName(info['vehicleName'], _enemySquadMarker(info))
+            marker, forceSpace = _minimapSquadMarker(info)
+            return _decorateEnemySquadName(
+                info['vehicleName'], marker,
+                _setting(g_configParams.minimapSquadPosition, SquadMarkPosition.AFTER),
+                forceSpace or _setting(g_configParams.minimapSquadSpace, False))
         return info['vehicleName']
     if not info.get('isOwnSquad'):
         return info['vehicleName']
@@ -83,41 +88,46 @@ def _squadDisplayedName(info, isDown):
     return info['playerName']
 
 
-def _decorateEnemySquadName(name, marker, forceSpace=False):
-    """Setzt Stern/Zugnummer nach den Minimap-Einstellungen (Position,
-    Leerzeichen) an den Namen. forceSpace: immer ein Leerzeichen (fuer normale
-    Ziffern im Marker, sonst liefe die Zahl in den Namen hinein)."""
-    position = g_configParams.enemySquadStarPosition()
-    sep = ''
-    if position in (EnemySquadStarPosition.NUMBER_BEFORE,
-                    EnemySquadStarPosition.NUMBER_BOTH,
-                    EnemySquadStarPosition.NUMBER_AFTER):
-        if forceSpace or g_configParams.enemySquadMarkerSpace():
-            sep = ' '
-    if position in (EnemySquadStarPosition.BEFORE,
-                    EnemySquadStarPosition.NUMBER_BEFORE):
+def _setting(param, fallback):
+    """Liest eine Einstellung; bei einem Fehler wird geloggt und der
+    Ersatzwert genommen, damit Minimap und Marker weiterlaufen."""
+    try:
+        return param()
+    except Exception:
+        _logger.exception('%s Einstellung %s nicht lesbar', _TAG,
+                          getattr(param, 'tokenName', param))
+        return fallback
+
+
+def _decorateEnemySquadName(name, marker, position, space):
+    """Setzt Stern/Zugnummer vor, hinter oder beidseitig an den Namen."""
+    sep = ' ' if space else ''
+    if position == SquadMarkPosition.BEFORE:
         return marker + sep + name
-    if position in (EnemySquadStarPosition.BOTH,
-                    EnemySquadStarPosition.NUMBER_BOTH):
+    if position == SquadMarkPosition.BOTH:
         return marker + sep + name + sep + marker
     return name + sep + marker
 
 
-def _markerNumberFormat():
+def _squadDigits(squadIndex):
+    """Zugnummer als Ziffernfolge, '' wenn es keine gueltige Nummer gibt."""
     try:
-        return g_configParams.enemySquadMarkerNumberFormat()
-    except Exception:
-        _logger.exception('%s Einstellung enemy-squad-marker-number-format nicht lesbar', _TAG)
-        return MarkerNumberFormat.MIXED_STAR
+        digits = str(int(squadIndex))
+    except (TypeError, ValueError):
+        return ''
+    if not digits or digits.startswith('-') or digits == '0':
+        return ''
+    return digits
 
 
 def _plainSquadNumber(digits):
     """Zugnummer als reiner Text fuer die Overhead-Marker (kein HTML).
-    Liefert (Text, braucht Leerzeichen)."""
-    fmt = _markerNumberFormat()
+    Liefert (Text, braucht Leerzeichen). Normale Ziffern bekommen immer ein
+    Leerzeichen, sonst liefe die Zahl in den Namen hinein (T-345)."""
+    fmt = _setting(g_configParams.markerSquadNumberStyle, MarkerNumberFormat.MIXED_STAR)
     if fmt == MarkerNumberFormat.BRACKETS:
         return u'[%s]' % digits, False
-    if g_configParams.enemySquadNumberNormalSize():
+    if fmt == MarkerNumberFormat.NORMAL:
         return u'%s' % digits, True
     if all(d in _SUPERSCRIPT_DIGITS for d in digits):
         return u''.join(_SUPERSCRIPT_DIGITS[d] for d in digits), False
@@ -129,39 +139,21 @@ def _plainSquadNumber(digits):
 
 
 def markerLabel(name, squadIndex):
-    """Name mit Zugnummer (oder Stern) fuer die Overhead-Marker, formatiert
-    wie auf der Minimap (Position, Leerzeichen, Stern/Zahl, normale Groesse)."""
-    position = g_configParams.enemySquadStarPosition()
-    forceSpace = False
-    marker = u'*'
-    if position in (EnemySquadStarPosition.NUMBER_BEFORE,
-                    EnemySquadStarPosition.NUMBER_BOTH,
-                    EnemySquadStarPosition.NUMBER_AFTER):
-        try:
-            digits = str(int(squadIndex))
-        except (TypeError, ValueError):
-            digits = ''
-        if digits and not digits.startswith('-') and digits != '0':
+    """Name mit Zugnummer (oder Stern) fuer die Overhead-Marker, nach den
+    eigenen Marker-Einstellungen (Art, Position, Leerzeichen, Darstellung)."""
+    marker, forceSpace = u'*', False
+    if _setting(g_configParams.markerSquadMark, SquadMark.STAR) == SquadMark.NUMBER:
+        digits = _squadDigits(squadIndex)
+        if digits:
             marker, forceSpace = _plainSquadNumber(digits)
-    return _decorateEnemySquadName(name, marker, forceSpace)
-
-
-def _superscriptNumber(number):
-    try:
-        digits = str(int(number))
-    except (TypeError, ValueError):
-        return ''
-    if not digits or digits.startswith('-'):
-        return ''
-    return _superscriptDigits(digits)
+    return _decorateEnemySquadName(
+        name, marker,
+        _setting(g_configParams.markerSquadPosition, SquadMarkPosition.AFTER),
+        forceSpace or _setting(g_configParams.markerSquadSpace, False))
 
 
 def _numberStyle():
-    try:
-        return g_configParams.enemySquadNumberStyle()
-    except Exception:
-        _logger.exception('%s Einstellung enemy-squad-number-style nicht lesbar', _TAG)
-        return SquadNumberStyle.MIXED
+    return _setting(g_configParams.minimapSquadNumberStyle, SquadNumberStyle.MIXED)
 
 
 def _superscriptDigits(digits):
@@ -183,21 +175,20 @@ def _superscriptDigits(digits):
     return text
 
 
+def _minimapSquadMarker(info):
+    """Stern oder Zugnummer fuer die Minimap. Liefert (Text, braucht
+    Leerzeichen); normale Ziffern bekommen immer ein Leerzeichen."""
+    if _setting(g_configParams.minimapSquadMark, SquadMark.STAR) == SquadMark.NUMBER:
+        digits = _squadDigits(info.get('squadIndex', 0))
+        if digits:
+            if _numberStyle() == SquadNumberStyle.NORMAL:
+                return digits, True
+            return _superscriptDigits(digits), False
+    return '*', False
+
+
 def _enemySquadMarker(info):
-    position = g_configParams.enemySquadStarPosition()
-    if position in (EnemySquadStarPosition.NUMBER_BEFORE,
-                    EnemySquadStarPosition.NUMBER_BOTH,
-                    EnemySquadStarPosition.NUMBER_AFTER):
-        number = info.get('squadIndex', 0)
-        try:
-            digits = str(int(number))
-        except (TypeError, ValueError):
-            digits = ''
-        if digits and not digits.startswith('-'):
-            if g_configParams.enemySquadNumberNormalSize():
-                return digits
-            return _superscriptDigits(digits)
-    return '*'
+    return _minimapSquadMarker(info)[0]
 
 
 def _enemySquadMarkerFallbackVisible(entry, info, altPressed):

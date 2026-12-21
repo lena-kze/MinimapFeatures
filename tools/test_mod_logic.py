@@ -59,13 +59,15 @@ class _SquadNameContent(object):
     VEHICLE = 'vehicle'
 
 
-class _EnemySquadStarPosition(object):
+class _SquadMark(object):
+    STAR = 'star'
+    NUMBER = 'number'
+
+
+class _SquadMarkPosition(object):
+    AFTER = 'after'
     BEFORE = 'before'
     BOTH = 'both'
-    AFTER = 'after'
-    NUMBER_BEFORE = 'number-before'
-    NUMBER_BOTH = 'number-both'
-    NUMBER_AFTER = 'number-after'
 
 
 class _FakeParam(object):
@@ -86,16 +88,19 @@ g_configParams = _t.SimpleNamespace(
     squadNamesNoAlt=_FakeParam(_SquadNameContent.USERNAME),
     squadNamesAlt=_FakeParam(_SquadNameContent.VEHICLE),
     markEnemySquads=_FakeParam(True),
-    enemySquadStarPosition=_FakeParam(_EnemySquadStarPosition.AFTER),
+    minimapSquadMark=_FakeParam("star"),
+    minimapSquadPosition=_FakeParam("after"),
+    minimapSquadSpace=_FakeParam(False),
+    minimapSquadNumberStyle=_FakeParam("mixed"),
     enemySquadStarOnly=_FakeParam(False),
     enemySquadKeepVisibleOnAlt=_FakeParam(False),
-    enemySquadNumberNormalSize=_FakeParam(False),
-    enemySquadMarkerSpace=_FakeParam(False),
     enemySquadColorsLastAlivePlain=_FakeParam(True),
     enemySquadColorsPanel=_FakeParam(True),
-    enemySquadNumberStyle=_FakeParam("mixed"),
-    enemySquadNumbersInMarkers=_FakeParam(True, disabledValue=False),
-    enemySquadMarkerNumberFormat=_FakeParam("mixed-normal"),
+    markerMarkEnemySquads=_FakeParam(True, disabledValue=False),
+    markerSquadMark=_FakeParam("number"),
+    markerSquadPosition=_FakeParam("after"),
+    markerSquadSpace=_FakeParam(False),
+    markerSquadNumberStyle=_FakeParam("mixed-normal"),
 )
 for _n, _rgb in enumerate([(64, 196, 255), (178, 255, 89), (255, 215, 64), (255, 128, 171),
                            (255, 171, 64), (234, 128, 252), (100, 255, 218)], 1):
@@ -105,11 +110,13 @@ _stubParams = _t.ModuleType("altminimapvehiclenames.settings.config_param")
 _stubParams.g_configParams = g_configParams
 _stubParams.TeamNamesMode = _TeamNamesMode
 _stubParams.SquadNameContent = _SquadNameContent
-_stubParams.EnemySquadStarPosition = _EnemySquadStarPosition
+_stubParams.SquadMark = _SquadMark
+_stubParams.SquadMarkPosition = _SquadMarkPosition
 _stubParams.DEFAULT_SQUAD_COLORS = ['#40C4FF', '#B2FF59', '#FFD740', '#FF80AB', '#FFAB40', '#EA80FC', '#64FFDA']
-_stubParams.SquadNumberStyle = _t.SimpleNamespace(MIXED="mixed", SMALL="small")
+_stubParams.SquadNumberStyle = _t.SimpleNamespace(MIXED="mixed", SMALL="small", NORMAL="normal")
 _stubParams.MarkerNumberFormat = _t.SimpleNamespace(MIXED_NORMAL="mixed-normal", MIXED_BRACKETS="mixed-brackets",
-                                                    BRACKETS="brackets", MIXED_STAR="mixed-star")
+                                                    BRACKETS="brackets", MIXED_STAR="mixed-star",
+                                                    NORMAL="normal")
 
 # Paquet-Stubs, damit der Core die echte Settings-Datei NICHT laedt.
 _pkg = _t.ModuleType("altminimapvehiclenames")
@@ -197,17 +204,22 @@ def check(name, cond):
         fails.append(name)
 
 
+def setMinimap(mark, position):
+    g_configParams.minimapSquadMark.value = mark
+    g_configParams.minimapSquadPosition.value = position
+
+
 def resetParams():
     g_configParams.enabled.value = True
     g_configParams.enemyNames.value = _TeamNamesMode.HIDE_ON_ALT
     g_configParams.allyNames.value = _TeamNamesMode.SHOW_ON_ALT
     g_configParams.squadNames.value = _TeamNamesMode.ALWAYS
     g_configParams.markEnemySquads.value = True
-    g_configParams.enemySquadStarPosition.value = _EnemySquadStarPosition.AFTER
+    setMinimap("star", "after")
     g_configParams.enemySquadStarOnly.value = False
     g_configParams.enemySquadKeepVisibleOnAlt.value = False
-    g_configParams.enemySquadNumberNormalSize.value = False
-    g_configParams.enemySquadMarkerSpace.value = False
+    g_configParams.minimapSquadNumberStyle.value = "mixed"
+    g_configParams.minimapSquadSpace.value = False
 
 
 resetParams()
@@ -391,27 +403,27 @@ ns["_applySquadNames"] (enemySquadPlugin, False)
 enemyNames = [a for (i, n, a) in enemySquadPlugin.all_invokes if n == "setVehicleInfo"]
 check("Gegnerischer Zug: Fahrzeugname mit Stern", enemyNames[-1][2] == "EnemyTank*")
 check("Gegnerischer Zug: kein Username", enemyNames[-1][2] != "EnemyPlayer")
-for position, expected in ((_EnemySquadStarPosition.BEFORE, '*EnemyTank'),
-                           (_EnemySquadStarPosition.BOTH, '*EnemyTank*'),
-                           (_EnemySquadStarPosition.AFTER, 'EnemyTank*')):
-    g_configParams.enemySquadStarPosition.value = position
+for position, expected in (("before", '*EnemyTank'),
+                           ("both", '*EnemyTank*'),
+                           ("after", 'EnemyTank*')):
+    setMinimap("star", position)
     enemySquadPlugin.invoked = []
     enemySquadPlugin.all_invokes = []
     ns["_applySquadNames"](enemySquadPlugin, True)
     inv = [a for (i, n, a) in enemySquadPlugin.all_invokes if n == "setVehicleInfo"][-1]
     check("Gegnerischer Zug Sternposition %s" % position, inv[2] == expected)
-g_configParams.enemySquadStarPosition.value = _EnemySquadStarPosition.AFTER
+setMinimap("star", "after")
 
-for position, expected in ((_EnemySquadStarPosition.NUMBER_BEFORE, u'\u00b2EnemyTank'),
-                           (_EnemySquadStarPosition.NUMBER_BOTH, u'\u00b2EnemyTank\u00b2'),
-                           (_EnemySquadStarPosition.NUMBER_AFTER, u'EnemyTank\u00b2')):
-    g_configParams.enemySquadStarPosition.value = position
+for position, expected in (("before", u'\u00b2EnemyTank'),
+                           ("both", u'\u00b2EnemyTank\u00b2'),
+                           ("after", u'EnemyTank\u00b2')):
+    setMinimap("number", position)
     enemySquadPlugin.invoked = []
     enemySquadPlugin.all_invokes = []
     ns["_applySquadNames"](enemySquadPlugin, True)
     inv = [a for (i, n, a) in enemySquadPlugin.all_invokes if n == "setVehicleInfo"][-1]
     check("Gegnerischer Zug Zugnummerposition %s" % position, inv[2] == expected)
-g_configParams.enemySquadStarPosition.value = _EnemySquadStarPosition.AFTER
+setMinimap("star", "after")
 
 # Stern-Fallback: bei ausgeblendeter Bezeichnung einzelnes Sternchen
 g_configParams.enemySquadStarOnly.value = True
@@ -424,7 +436,7 @@ check("Stern-Fallback: Name ist nur '*'", starInv[2] == "*")
 check("Stern-Fallback: trotz show-on-alt ohne Alt sichtbar",
       starOnlyPlugin.invoked[-1] == (8, "showVehicleName"))
 # Auch der ausgewaehlte Zugnummern-Marker wird allein angezeigt.
-g_configParams.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_BEFORE
+setMinimap("number", "before")
 numberFallbackPlugin = FakePlugin()
 numberFallbackPlugin._entries = {8: Entry(8, True)}
 ns["_applySquadNames"](numberFallbackPlugin, False)
@@ -432,7 +444,7 @@ numberFallbackInv = [a for (i, n, a) in numberFallbackPlugin.all_invokes
                       if n == "setVehicleInfo"][-1]
 check("Stern-Fallback mit Zugnummer: hochgestellte Nummer allein",
       numberFallbackInv[2] == u'\u00b2')
-g_configParams.enemySquadStarPosition.value = _EnemySquadStarPosition.AFTER
+setMinimap("star", "after")
 # Bezeichnung sichtbar -> normale Markierung, kein einzelnes Sternchen
 starVisiblePlugin = FakePlugin()
 starVisiblePlugin._entries = {8: Entry(8, True)}
@@ -488,7 +500,7 @@ g_configParams.enemyNames.value = _TeamNamesMode.HIDE_ON_ALT
 # _patched_setVehicleInfo: gegnerischer Zug erscheint neu (show-on-alt, ohne Alt)
 g_configParams.enemySquadStarOnly.value = True
 g_configParams.enemyNames.value = _TeamNamesMode.SHOW_ON_ALT
-g_configParams.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_BEFORE
+setMinimap("number", "before")
 bpSqF = FakePlugin()
 eF = Entry(8, True)
 vF = _t.SimpleNamespace(
@@ -505,7 +517,7 @@ check("setVehicleInfo gegn. Zug: sichtbar",
       (8, "showVehicleName") in bpSqF.invoked)
 g_configParams.enemySquadStarOnly.value = False
 g_configParams.enemyNames.value = _TeamNamesMode.HIDE_ON_ALT
-g_configParams.enemySquadStarPosition.value = _EnemySquadStarPosition.AFTER
+setMinimap("star", "after")
 ns["_vehInfo"].pop(8, None)
 
 # Squad-names Modus "always" (Standard): ohne Alt Spielername, mit Alt Fahrzeugname
@@ -802,45 +814,70 @@ check("Zugfarben: 7 Farben", len(_sc.SQUAD_COLORS) == 7)
 # ---------------------------------------------------------------------------
 ml = ns["markerLabel"]
 P = g_configParams
-P.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_AFTER
+P.markerSquadMark.value = "number"
+P.markerSquadPosition.value = "after"
+P.markerSquadNumberStyle.value = "mixed-normal"
 check("Marker: Zug 2 hinten hochgestellt", ml(u"T-34", 2) == u"T-34\u00b2")
 check("Marker: Zug 12 hochgestellt", ml(u"T-34", 12) == u"T-34\u00b9\u00b2")
 check("Marker: Zug 5 normal mit Pflicht-Leerzeichen", ml(u"T-34", 5) == u"T-34 5")
 check("Marker: Zug 10 (0 nicht hoch) normal", ml(u"T-34", 10) == u"T-34 10")
-P.enemySquadMarkerSpace.value = True
+P.markerSquadSpace.value = True
 check("Marker: Leerzeichen-Option", ml(u"T-34", 2) == u"T-34 \u00b2")
-P.enemySquadMarkerSpace.value = False
-P.enemySquadMarkerNumberFormat.value = "mixed-brackets"
+P.markerSquadSpace.value = False
+P.markerSquadNumberStyle.value = "mixed-brackets"
 check("Marker: ab 4 in [ ]", ml(u"T-34", 5) == u"T-34[5]" and ml(u"T-34", 3) == u"T-34\u00b3")
-P.enemySquadMarkerNumberFormat.value = "brackets"
+P.markerSquadNumberStyle.value = "brackets"
 check("Marker: alle in [ ]", ml(u"T-34", 2) == u"T-34[2]")
-P.enemySquadNumberNormalSize.value = True
-check("Marker: alle in [ ] gilt auch bei normaler Groesse", ml(u"T-34", 2) == u"T-34[2]")
-P.enemySquadMarkerNumberFormat.value = "mixed-star"
-check("Marker: normale Groesse -> normale Ziffer mit Leerzeichen", ml(u"T-34", 2) == u"T-34 2")
-P.enemySquadNumberNormalSize.value = False
+P.markerSquadNumberStyle.value = "normal"
+check("Marker: alle normal gross mit Pflicht-Leerzeichen", ml(u"T-34", 2) == u"T-34 2" and ml(u"T-34", 5) == u"T-34 5")
+P.markerSquadPosition.value = "both"
+check("Marker: normal gross beidseitig", ml(u"T-34", 2) == u"2 T-34 2")
+P.markerSquadPosition.value = "after"
+P.markerSquadNumberStyle.value = "mixed-star"
 check("Marker: ab 4 Stern", ml(u"T-34", 5) == u"T-34*" and ml(u"T-34", 1) == u"T-34\u00b9")
-P.enemySquadMarkerSpace.value = True
+P.markerSquadSpace.value = True
 check("Marker: Stern ersetzt die Ziffer, Leerzeichen wie bei der Hochzahl",
       ml(u"T-34", 5) == u"T-34 *" and ml(u"T-34", 2) == u"T-34 \u00b2")
-P.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_BEFORE
+P.markerSquadPosition.value = "before"
 check("Marker: Stern vorne mit Leerzeichen", ml(u"T-34", 5) == u"* T-34" and ml(u"T-34", 2) == u"\u00b2 T-34")
-P.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_BOTH
+P.markerSquadPosition.value = "both"
 check("Marker: Stern beidseitig mit Leerzeichen", ml(u"T-34", 5) == u"* T-34 *")
-P.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_AFTER
-P.enemySquadMarkerSpace.value = False
-P.enemySquadMarkerNumberFormat.value = "mixed-normal"
-P.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_BEFORE
+P.markerSquadSpace.value = False
+P.markerSquadNumberStyle.value = "mixed-normal"
+P.markerSquadPosition.value = "before"
 check("Marker: Nummer vorne", ml(u"T-34", 2) == u"\u00b2T-34" and ml(u"T-34", 6) == u"6 T-34")
-P.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_BOTH
+P.markerSquadPosition.value = "both"
 check("Marker: Nummer beidseitig", ml(u"T-34", 2) == u"\u00b2T-34\u00b2")
-P.enemySquadStarPosition.value = _EnemySquadStarPosition.AFTER
-check("Marker: Stern statt Zahl (wie Minimap)", ml(u"T-34", 2) == u"T-34*")
-P.enemySquadStarPosition.value = _EnemySquadStarPosition.BOTH
+P.markerSquadMark.value = "star"
+P.markerSquadPosition.value = "after"
+check("Marker: Art Sternchen -> Stern statt Zahl", ml(u"T-34", 2) == u"T-34*")
+P.markerSquadPosition.value = "both"
 check("Marker: Stern beidseitig", ml(u"T-34", 2) == u"*T-34*")
-P.enemySquadStarPosition.value = _EnemySquadStarPosition.AFTER
-check("Minimap-Beschriftung unveraendert (Stern hinten)",
+P.markerSquadSpace.value = True
+check("Marker: Sternchen mit Leerzeichen", ml(u"T-34", 2) == u"* T-34 *")
+P.markerSquadSpace.value = False
+P.markerSquadPosition.value = "after"
+check("Marker: ungueltige Zugnummer -> Stern", ml(u"T-34", 0) == u"T-34*")
+# Getrennt: Minimap-Einstellungen aendern den Marker nicht und umgekehrt.
+P.markerSquadMark.value = "number"
+setMinimap("star", "before")
+P.minimapSquadSpace.value = True
+P.minimapSquadNumberStyle.value = "normal"
+check("Marker unabhaengig von der Minimap", ml(u"T-34", 2) == u"T-34\u00b2")
+P.minimapSquadSpace.value = False
+P.minimapSquadNumberStyle.value = "mixed"
+setMinimap("star", "after")
+P.markerSquadPosition.value = "both"
+P.markerSquadSpace.value = True
+check("Minimap unabhaengig vom Marker (Stern hinten)",
       ns["_squadDisplayedName"]({"isForeignSquad": True, "isEnemy": True, "vehicleName": "T-34", "squadIndex": 2}, False) == "T-34*")
+P.markerSquadPosition.value = "after"
+P.markerSquadSpace.value = False
+P.markerSquadNumberStyle.value = "mixed-star"
+P.minimapSquadSpace.value = True
+check("Minimap: Sternchen mit Leerzeichen",
+      ns["_squadDisplayedName"]({"isForeignSquad": True, "isEnemy": True, "vehicleName": "T-34", "squadIndex": 2}, False) == "T-34 *")
+P.minimapSquadSpace.value = False
 
 sd = ns["_superscriptDigits"]
 check("Zugnummer 1-3 hochgestellt wie bisher", sd("1") == u"\u00b9" and sd("2") == u"\u00b2" and sd("3") == u"\u00b3")
@@ -848,17 +885,12 @@ check("Zugnummer 4: kleine Ziffer per HTML", sd("4") == u'<font size="7">4</font
 check("Zugnummer 12: hochgestellt", sd("12") == u"\u00b9\u00b2")
 check("Zugnummer 10: 1 hoch, 0 klein", sd("10") == u'\u00b9<font size="7">0</font>')
 check("Zugnummer ab 4 wird geloggt (einmal)", ("4", False) in ns["_loggedSmallNumbers"])
-g_configParams.enemySquadNumberStyle.value = "small"
+g_configParams.minimapSquadNumberStyle.value = "small"
 check("Darstellung 'Alle klein': auch 1-3 klein", sd("2") == u'<font size="7">2</font>')
 check("Darstellung 'Alle klein': 12 komplett klein", sd("12") == u'<font size="7">1</font><font size="7">2</font>')
-g_configParams.enemySquadNumberStyle.value = "mixed"
+g_configParams.minimapSquadNumberStyle.value = "mixed"
 check("Darstellung zurueck auf gemischt", sd("2") == u"\u00b2")
 
-print("")
-if fails:
-    print("FEHLGESCHLAGEN: %d" % len(fails))
-    sys.exit(1)
-print("Alle Tests bestanden.")
 
 
 # Req 1 (Option): enemy-squad-keep-visible-on-alt haelt nur Zug-Gegner bei ALT sichtbar.
@@ -880,17 +912,31 @@ A(bpK2, bpK2._entries[5], altPressed=True, info=info_squad)
 check("Keep-on-ALT aus: Zug-Gegner wird bei ALT ausgeblendet", bpK2.invoked[-1] == (5, "hideVehicleName"))
 
 # Req 2/3: Normale Ziffer + Leerzeichen fuer Zugnummer.
-g_configParams.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_BEFORE
-g_configParams.enemySquadNumberNormalSize.value = True
-g_configParams.enemySquadMarkerSpace.value = True
+setMinimap("number", "before")
+g_configParams.minimapSquadNumberStyle.value = "normal"
+g_configParams.minimapSquadSpace.value = True
 name_n = ns["_squadDisplayedName"](info_squad, False)
 check("Normale Zahl + Leerzeichen: '2 IS-3'", name_n == "2 IS-3")
-g_configParams.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_BOTH
+setMinimap("number", "both")
 check("Normale Zahl beidseitig: '2 IS-3 2'", ns["_squadDisplayedName"](info_squad, False) == "2 IS-3 2")
-g_configParams.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_AFTER
+setMinimap("number", "after")
 check("Normale Zahl nachher: 'IS-3 2'", ns["_squadDisplayedName"](info_squad, False) == "IS-3 2")
-g_configParams.enemySquadNumberNormalSize.value = False
-g_configParams.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_BEFORE
+g_configParams.minimapSquadNumberStyle.value = "mixed"
+setMinimap("number", "before")
 check("Hochgestellt + Leerzeichen: '² IS-3'", ns["_squadDisplayedName"](info_squad, False) == u"\u00b2 IS-3")
 
 resetParams()
+
+# Minimap: normale Zahlen bekommen immer ein Leerzeichen (sonst T-345)
+setMinimap("number", "after")
+g_configParams.minimapSquadNumberStyle.value = "normal"
+g_configParams.minimapSquadSpace.value = False
+check("Minimap normal gross ohne Leerzeichen-Option: 'IS-3 2'", ns["_squadDisplayedName"](info_squad, False) == "IS-3 2")
+check("Minimap normal gross: Fallback-Markierung allein '2'", ns["_enemySquadMarker"](info_squad) == "2")
+resetParams()
+
+print("")
+if fails:
+    print("FEHLGESCHLAGEN: %d" % len(fails))
+    sys.exit(1)
+print("Alle Tests bestanden.")
