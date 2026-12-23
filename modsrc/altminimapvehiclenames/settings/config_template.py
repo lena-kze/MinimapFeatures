@@ -91,6 +91,12 @@ CONFIG_TEMPLATE = '''{
     // while "enemy-names" is set to "hide-on-alt".
     "enemy-squad-keep-visible-on-alt": %(enemy-squad-keep-visible-on-alt)s,
 
+    // Valid values: true/false (default: true)
+    // Minimap: when only one member of an enemy platoon is still alive, the
+    // platoon mark disappears (updated live in battle) and the last member is
+    // treated like any other enemy.
+    "minimap-last-alive-plain": %(minimap-last-alive-plain)s,
+
     // ===== Overhead markers: enemy platoons =====
 
     // Valid values: true/false (default: true)
@@ -184,6 +190,6 @@ CONFIG_TEMPLATE = '''{
     "thorben-ist-salty": %(thorben-ist-salty)s,
 
     // DO NOT touch "__version__" field
-    "__version__": 21
+    "__version__": 22
 }
 '''

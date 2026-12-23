@@ -182,6 +182,7 @@ Zug bereit sind, ohne dass ich überhaupt noch klicken muss.
 - Normale Ziffern bekommen immer ein Leerzeichen, sonst liefe die Zahl in den Namen hinein ("T-345"). Seit 1.10.0 gilt das auch auf der Minimap.
 - Seit 1.11.0 (Config V21): Standard ist auf der Minimap und im Marker die Zugnummer hinten ohne Leerzeichen statt Stern (Wunsch von Lena). Die Migration stellt nur Bereiche um, die noch komplett auf dem alten Stern-Standard standen.
 - Seit 1.11.0 `marker-last-alive-plain` (Standard an): leben aus einem Zug weniger als zwei, verschwindet die Markierung des ganzen Zuges live aus den Markern. Technik: Zustand `PLAIN` in `vehicle_markers.py`; nach jedem Abschuss werden alle Marker geprüft und nur geänderte neu gesendet. Im Spiel noch nicht angesehen.
+- Seit 1.12.0 (Config V22) dasselbe für die Minimap: `minimap-last-alive-plain` (Standard an). Technik: `core/__init__.py` prüft nach `invalidateVehicleStatus` (Abschuss), `updateVehiclesInfo` und `addVehicleInfo` des Minimap-Plugins alle gegnerischen Züge und sendet nur geänderte Einträge neu. Der letzte Überlebende zählt dann wie ein normaler Gegner, auch bei "Bei ALT nicht ausblenden" und "Markierung auch ohne Namen".
 
 ## Einstellungsmenü in Bereichen (1.10.0)
 

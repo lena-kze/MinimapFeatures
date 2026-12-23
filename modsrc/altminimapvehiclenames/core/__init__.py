@@ -74,7 +74,8 @@ def _squadNameContent(isDown):
 
 def _squadDisplayedName(info, isDown):
     if info.get('isForeignSquad'):
-        if info.get('isEnemy') and g_configParams.markEnemySquads():
+        if (info.get('isEnemy') and g_configParams.markEnemySquads()
+                and not info.get('isPlainPlatoon')):
             marker, forceSpace = _minimapSquadMarker(info)
             return _decorateEnemySquadName(
                 info['vehicleName'], marker,
@@ -86,6 +87,47 @@ def _squadDisplayedName(info, isDown):
     if _squadNameContent(isDown) == SquadNameContent.VEHICLE:
         return info['vehicleName']
     return info['playerName']
+
+
+def _isPlainPlatoon(plugin, info):
+    """True, wenn aus diesem gegnerischen Zug weniger als zwei leben und die
+    Markierung dann verschwinden soll (minimap-last-alive-plain). Der letzte
+    Ueberlebende zaehlt dann wie ein normaler Gegner."""
+    if not (info.get('isEnemy') and info.get('isSquad')):
+        return False
+    if not _setting(g_configParams.minimapLastAlivePlain, False):
+        return False
+    try:
+        from altminimapvehiclenames.core import squad_colors
+        return squad_colors.platoonAliveCount(
+            plugin._arenaDP, info.get('team'), info.get('squadIndex', 0)) < 2
+    except Exception:
+        _logger.exception('%s Ueberlebende im Zug nicht ermittelbar', _TAG)
+        return False
+
+
+def _refreshPlatoons(plugin):
+    """Prueft nach einem Abschuss (oder Respawn) alle gegnerischen Zuege und
+    beschriftet nur die Eintraege neu, bei denen sich etwas geaendert hat."""
+    entries = getattr(plugin, '_entries', None)
+    if not entries:
+        return
+    for vehicleID, info in list(_vehInfo.items()):
+        entry = entries.get(vehicleID)
+        if entry is None or not (info.get('isEnemy') and info.get('isSquad')):
+            continue
+        plain = _isPlainPlatoon(plugin, info)
+        if plain == info.get('isPlainPlatoon', False):
+            continue
+        info['isPlainPlatoon'] = plain
+        if plain:
+            _log('Minimap: Fahrzeug %s, Zug %s -> keine Markierung (weniger als zwei leben)'
+                 % (vehicleID, info.get('squadIndex')))
+        if g_configParams.markEnemySquads():
+            plugin._invoke(entry.getID(), 'setVehicleInfo', vehicleID, info['classTag'],
+                           _enemySquadDisplayedName(entry, info, _altDown),
+                           info['guiPropsName'], '')
+        _applyEntryNameVisibility(plugin, entry, _altDown, info)
 
 
 def _setting(param, fallback):
@@ -208,6 +250,8 @@ def _enemySquadMarkerFallbackVisible(entry, info, altPressed):
         return False
     if not (entry.isEnemy() and info.get('isSquad') and info.get('isEnemy')):
         return False
+    if info.get('isPlainPlatoon'):
+        return False
     mode = _enemyMode()
     if mode not in (TeamNamesMode.SHOW_ON_ALT, TeamNamesMode.HIDE_ON_ALT):
         return False
@@ -273,6 +317,7 @@ def _applyEntryNameVisibility(plugin, entry, altPressed, info=None):
     visible = _visibleInMode(mode, altPressed)
     if (not visible and altPressed and mode == TeamNamesMode.HIDE_ON_ALT
             and entry.isEnemy() and info is not None and info.get('isSquad')
+            and not info.get('isPlainPlatoon')
             and g_configParams.enemySquadKeepVisibleOnAlt()):
         visible = True
     if visible:
@@ -446,7 +491,9 @@ def _patched_setVehicleInfo(self, vehicleID, entry, vInfo, guiProps, isSpotted=F
             'playerName': _getPlayerName(vInfo),
             'vehicleName': self._getDisplayedName(vInfo),
             'squadIndex': getattr(vInfo, 'squadIndex', 0),
+            'team': getattr(vInfo, 'team', 0),
         }
+        info['isPlainPlatoon'] = _isPlainPlatoon(self, info)
         _vehInfo[vehicleID] = info
         _applyEntryNameVisibility(self, entry, _altDown, info)
         if isSquad and isEnemy and g_configParams.markEnemySquads():
@@ -500,6 +547,25 @@ def _patched_updateSettings(self, diff):
         _logger.exception('%s Fehler in _patched_updateSettings', _TAG)
 
 
+# Methoden, nach denen sich die Zahl der Lebenden im Zug geaendert haben kann:
+# Abschuss, geaenderte Fahrzeugdaten (z. B. Respawn), neues Fahrzeug. Die
+# Arena-Daten sind beim Aufruf schon aktuell.
+_PLATOON_METHODS = ('invalidateVehicleStatus', 'updateVehiclesInfo', 'addVehicleInfo')
+_origPlatoon = {}
+
+
+def _makePlatoonPatch(name):
+    def _patched(self, *args, **kwargs):
+        result = _origPlatoon[name](self, *args, **kwargs)
+        try:
+            if _modEnabled():
+                _refreshPlatoons(self)
+        except Exception:
+            _logger.exception('%s Fehler nach %s', _TAG, name)
+        return result
+    return _patched
+
+
 def _getPlayerName(vInfo):
     try:
         player = vInfo.player
@@ -536,6 +602,9 @@ def _applyPatch():
     cls._ArenaVehiclesPlugin__setActive = _patched_setActive
     cls.setSettings = _patched_setSettings
     cls.updateSettings = _patched_updateSettings
+    for name in _PLATOON_METHODS:
+        _origPlatoon[name] = getattr(cls, name)
+        setattr(cls, name, _makePlatoonPatch(name))
     _PATCHED = True
     _log('Patch aktiv.')
 
@@ -562,6 +631,9 @@ def _removePatch():
     if _orig_updateSettings is not None:
         cls.updateSettings = _orig_updateSettings
         _orig_updateSettings = None
+    for name in _PLATOON_METHODS:
+        if name in _origPlatoon:
+            setattr(cls, name, _origPlatoon[name])
     _PATCHED = False
     _altDown = False
     _vehInfo.clear()

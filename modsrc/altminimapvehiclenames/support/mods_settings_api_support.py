@@ -81,7 +81,8 @@ def _createMinimapSquadsPart():
      g_configParams.minimapSquadNumberStyle.renderParam(header=Tr.MINIMAP_SQUAD_NUMBER_STYLE_HEADER, body=Tr.MINIMAP_SQUAD_NUMBER_STYLE_BODY)] + _emptyLine() + [
      g_configParams.enemySquadStarOnly.renderParam(header=Tr.ENEMY_SQUAD_STAR_ONLY_HEADER, body=Tr.ENEMY_SQUAD_STAR_ONLY_BODY),
      g_configParams.enemySquadKeepVisibleOnAlt.renderParam(
-         header=Tr.ENEMY_SQUAD_KEEP_VISIBLE_ON_ALT_HEADER, body=Tr.ENEMY_SQUAD_KEEP_VISIBLE_ON_ALT_BODY)]
+         header=Tr.ENEMY_SQUAD_KEEP_VISIBLE_ON_ALT_HEADER, body=Tr.ENEMY_SQUAD_KEEP_VISIBLE_ON_ALT_BODY),
+     g_configParams.minimapLastAlivePlain.renderParam(header=Tr.MINIMAP_LAST_ALIVE_PLAIN_HEADER, body=Tr.MINIMAP_LAST_ALIVE_PLAIN_BODY)]
 
 
 def _createMarkerSquadsPart():

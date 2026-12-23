@@ -25,6 +25,7 @@ import logging
 
 import BigWorld
 
+from altminimapvehiclenames.core import squad_colors
 from altminimapvehiclenames.settings.config_param import g_configParams
 
 _logger = logging.getLogger(__name__)
@@ -115,17 +116,8 @@ def _lastAlivePlain():
         return False
 
 
-def _platoonAliveCount(arenaDP, team, squadIndex):
-    count = 0
-    for vInfo in arenaDP.getVehiclesInfoIterator():
-        if (vInfo.team == team and vInfo.isSquadMan()
-                and getattr(vInfo, 'squadIndex', 0) == squadIndex and _isAlive(vInfo)):
-            count += 1
-    return count
-
-
 def _targetFor(plugin, vInfo):
-    if _lastAlivePlain() and _platoonAliveCount(
+    if _lastAlivePlain() and squad_colors.platoonAliveCount(
             plugin.sessionProvider.getArenaDP(), vInfo.team, vInfo.squadIndex) < 2:
         return PLAIN
     settings = plugin.settingsCore.getSetting('enemy' if _isAlive(vInfo) else 'dead')

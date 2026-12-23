@@ -102,6 +102,11 @@
   "enemy-squad-keep-visible-on-alt.body": [
     "If \"Enemy names\" is set to \"Hide on ALT\", platoon members keep their names while you hold ALT. All other enemies disappear as usual."
   ],
+  "minimap-last-alive-plain.header": "Don't mark the last survivor",
+  "minimap-last-alive-plain.body": [
+    "If only one member of an enemy platoon is left, the platoon number (or star) disappears from the minimap. That happens live in battle, as soon as the second to last one is out.\n",
+    "The last one is then treated like any other enemy, also with ALT. Turn this off and they keep the mark."
+  ],
   "marker-squads.label": "Overhead markers: enemy platoons",
   "marker-mark-enemy-squads.header": "Mark enemy platoons in the markers",
   "marker-mark-enemy-squads.body": [

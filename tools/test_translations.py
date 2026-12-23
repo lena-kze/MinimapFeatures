@@ -85,7 +85,7 @@ check("Optionstexte in DE vorhanden", option_keys <= set(de))
 check("Optionstexte in EN vorhanden", option_keys <= set(en))
 
 # Minimap und Marker: gleich aufgebaute Einstellungen
-for part in ("squad-mark", "squad-position", "squad-space", "squad-number-style"):
+for part in ("squad-mark", "squad-position", "squad-space", "squad-number-style", "last-alive-plain"):
     check("Minimap/Marker gleiche Ueberschrift: %s" % part,
           de.get("minimap-%s.header" % part) == de.get("marker-%s.header" % part)
           and en.get("minimap-%s.header" % part) == en.get("marker-%s.header" % part))

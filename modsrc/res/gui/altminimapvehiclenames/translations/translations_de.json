@@ -102,6 +102,11 @@
   "enemy-squad-keep-visible-on-alt.body": [
     "Steht „Namen der Gegner“ auf „Bei ALT verstecken“, bleiben die Namen von Zugmitgliedern mit ALT trotzdem stehen. Alle anderen Gegner verschwinden wie gewohnt."
   ],
+  "minimap-last-alive-plain.header": "Letzten Überlebenden nicht markieren",
+  "minimap-last-alive-plain.body": [
+    "Ist von einem gegnerischen Zug nur noch einer übrig, verschwindet die Zugnummer (oder das Sternchen) von der Minimap. Das passiert live im Gefecht, sobald der Vorletzte rausfliegt.\n",
+    "Der Letzte wird dann wie jeder andere Gegner behandelt, auch bei ALT. Machst du das aus, behält er seine Markierung."
+  ],
   "marker-squads.label": "Overhead-Marker: Gegnerische Züge",
   "marker-mark-enemy-squads.header": "Gegnerische Züge in den Markern markieren",
   "marker-mark-enemy-squads.body": [

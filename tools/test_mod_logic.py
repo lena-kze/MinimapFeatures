@@ -94,6 +94,7 @@ g_configParams = _t.SimpleNamespace(
     minimapSquadNumberStyle=_FakeParam("mixed"),
     enemySquadStarOnly=_FakeParam(False),
     enemySquadKeepVisibleOnAlt=_FakeParam(False),
+    minimapLastAlivePlain=_FakeParam(False, disabledValue=False),
     enemySquadColorsLastAlivePlain=_FakeParam(True),
     enemySquadColorsPanel=_FakeParam(True),
     markerMarkEnemySquads=_FakeParam(True, disabledValue=False),
@@ -693,6 +694,9 @@ class FakeAVP(object):
     _ArenaVehiclesPlugin__setActive = 'ORIG_ACTIVE'
     setSettings = 'ORIG_SETTINGS'
     updateSettings = 'ORIG_UPDATES'
+    invalidateVehicleStatus = 'ORIG_STATUS'
+    updateVehiclesInfo = 'ORIG_VINFO'
+    addVehicleInfo = 'ORIG_ADD'
 
 ns["_PATCHED"] = False
 ns["_importPlugin"] = lambda force=False: FakeAVP
@@ -705,7 +709,12 @@ check("Patch: __setActive ersetzt",
       FakeAVP._ArenaVehiclesPlugin__setActive != 'ORIG_ACTIVE')
 check("Patch: setSettings ersetzt", FakeAVP.setSettings != 'ORIG_SETTINGS')
 check("Patch: updateSettings ersetzt", FakeAVP.updateSettings != 'ORIG_UPDATES')
+check("Patch: Zug-Methoden ersetzt", FakeAVP.invalidateVehicleStatus != 'ORIG_STATUS'
+      and FakeAVP.updateVehiclesInfo != 'ORIG_VINFO' and FakeAVP.addVehicleInfo != 'ORIG_ADD')
 ns["_removePatch"]()
+check("Patch entfernt: Zug-Methoden zurueck",
+      (FakeAVP.invalidateVehicleStatus, FakeAVP.updateVehiclesInfo, FakeAVP.addVehicleInfo)
+      == ('ORIG_STATUS', 'ORIG_VINFO', 'ORIG_ADD'))
 check("Patch entfernt: _setVehicleInfo zurueck", FakeAVP._setVehicleInfo == 'ORIG_SET')
 check("Patch entfernt: __handleShowExtendedInfo zurueck",
       FakeAVP._ArenaVehiclesPlugin__handleShowExtendedInfo == 'ORIG_HANDLE')
@@ -933,6 +942,109 @@ g_configParams.minimapSquadNumberStyle.value = "normal"
 g_configParams.minimapSquadSpace.value = False
 check("Minimap normal gross ohne Leerzeichen-Option: 'IS-3 2'", ns["_squadDisplayedName"](info_squad, False) == "IS-3 2")
 check("Minimap normal gross: Fallback-Markierung allein '2'", ns["_enemySquadMarker"](info_squad) == "2")
+resetParams()
+
+# ---------------- LETZTER UEBERLEBENDER (Minimap, live) ----------------
+class LiveVInfo(object):
+    def __init__(self, vid, team, squad, idx):
+        self.vehicleID, self.team, self.squadIndex = vid, team, idx
+        self._squad, self.alive = squad, True
+        self.vehicleName = "V%d" % vid
+        self.vehicleType = _t.SimpleNamespace(classTag="heavyTank")
+        self.player = _t.SimpleNamespace(name="P%d" % vid)
+    def isSquadMan(self):
+        return self._squad
+    def isAlive(self):
+        return self.alive
+
+
+class LiveAVP(FakePlugin):
+    """Minimap-Plugin mit den echten Methodennamen des Spiels."""
+    def _setVehicleInfo(self, vehicleID, entry, vInfo, guiProps, isSpotted=False):
+        self._invoke(entry.getID(), 'setVehicleInfo', vehicleID, 'heavyTank', vInfo.vehicleName, guiProps.name, '')
+    def invalidateVehicleStatus(self, flags, vInfoVO, arenaDP):
+        self.statusCalls = getattr(self, "statusCalls", 0) + 1
+        return "status"
+    def updateVehiclesInfo(self, updated, arenaDP):
+        for _, vInfo in updated:
+            self._setVehicleInfo(vInfo.vehicleID, self._entries[vInfo.vehicleID], vInfo, ENEMY_PROPS)
+    def addVehicleInfo(self, vInfo, arenaDP):
+        self._entries[vInfo.vehicleID] = Entry(vInfo.vehicleID, True)
+        self._setVehicleInfo(vInfo.vehicleID, self._entries[vInfo.vehicleID], vInfo, ENEMY_PROPS)
+
+
+ENEMY_PROPS = _t.SimpleNamespace(name="enemy")
+g_configParams.minimapLastAlivePlain.value = True
+setMinimap("number", "after")
+ns["_PATCHED"] = False
+ns["_importPlugin"] = lambda force=False: LiveAVP
+ns["_applyPatch"]()
+# Gegner: Zug 2 = 11, 12, 13; 20 ohne Zug. Verbuendeter 30 mit gleicher Nummer.
+LIVE = dict((v.vehicleID, v) for v in (LiveVInfo(11, 2, True, 2), LiveVInfo(12, 2, True, 2),
+                                       LiveVInfo(13, 2, True, 2), LiveVInfo(20, 2, False, 0),
+                                       LiveVInfo(30, 1, True, 2)))
+live = LiveAVP()
+live._arenaDP = _t.SimpleNamespace(isSquadMan=lambda vid: False,
+                                   getVehiclesInfoIterator=lambda: iter(list(LIVE.values())))
+live._entries = dict((vid, Entry(vid, v.team == 2)) for vid, v in LIVE.items())
+for vid, v in LIVE.items():
+    live._setVehicleInfo(vid, live._entries[vid], v, ENEMY_PROPS)
+
+
+def label(vid):
+    return [a[2] for (e, m, a) in live.all_invokes if e == vid and m == "setVehicleInfo"][-1]
+
+
+def visible(vid):
+    return [m for (e, m) in live.invoked if e == vid and m in ("showVehicleName", "hideVehicleName")][-1]
+
+
+def killLive(vid):
+    LIVE[vid].alive = False
+    live.all_invokes = []
+    return live.invalidateVehicleStatus(0, LIVE[vid], live._arenaDP)
+
+
+check("Letzter Ueberlebender: am Anfang Nummer", label(11) == u"V11\u00b2" and label(13) == u"V13\u00b2")
+result = killLive(11)
+check("Zwei leben noch: nichts neu gesendet, Original laeuft",
+      live.all_invokes == [] and result == "status" and live.statusCalls == 1)
+killLive(12)
+check("Nur noch einer: Nummer verschwindet live", label(13) == "V13")
+check("Andere Eintraege nicht angefasst", not [e for (e, _, _) in live.all_invokes if e in (20, 30)])
+live.all_invokes = []
+live.invalidateVehicleStatus(0, LIVE[20], live._arenaDP)
+check("Danach nicht staendig neu senden", live.all_invokes == [])
+
+g_configParams.enemySquadStarOnly.value = True
+g_configParams.enemySquadKeepVisibleOnAlt.value = True
+live._ArenaVehiclesPlugin__handleShowExtendedInfo(_t.SimpleNamespace(ctx={"isDown": True}))
+check("Letzter Ueberlebender mit ALT: wie normaler Gegner ausgeblendet, ohne Markierung",
+      visible(13) == "hideVehicleName" and label(13) == "V13")
+live._ArenaVehiclesPlugin__handleShowExtendedInfo(_t.SimpleNamespace(ctx={"isDown": False}))
+check("ALT los: Name wieder da, weiter ohne Nummer", visible(13) == "showVehicleName" and label(13) == "V13")
+
+LIVE[12].alive = True
+live.updateVehiclesInfo([(0, LIVE[12])], live._arenaDP)
+check("Wieder zwei am Leben (Respawn): Nummer kommt bei beiden zurueck",
+      label(12) == u"V12\u00b2" and label(13) == u"V13\u00b2")
+LIVE[40] = LiveVInfo(40, 2, True, 3)
+live.addVehicleInfo(LIVE[40], live._arenaDP)
+LIVE[41] = LiveVInfo(41, 2, True, 3)
+live.addVehicleInfo(LIVE[41], live._arenaDP)
+check("Zug wird nach und nach geladen: beide bekommen die Nummer",
+      label(40) == u"V40\u00b3" and label(41) == u"V41\u00b3")
+
+g_configParams.minimapLastAlivePlain.value = False
+for v in LIVE.values():
+    v.alive = True
+for vid in (11, 12, 13):
+    live._setVehicleInfo(vid, live._entries[vid], LIVE[vid], ENEMY_PROPS)
+killLive(11)
+killLive(12)
+check("Schalter aus: letzter Ueberlebender behaelt die Nummer",
+      live.all_invokes == [] and ns["_vehInfo"][13]["isPlainPlatoon"] is False)
+ns["_removePatch"]()
 resetParams()
 
 print("")

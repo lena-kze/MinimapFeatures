@@ -127,6 +127,8 @@ class ConfigParams(object):
             'enemy-squad-star-only'], defaultValue=False, disabledValue=False)
         self.enemySquadKeepVisibleOnAlt = BooleanParam([
             'enemy-squad-keep-visible-on-alt'], defaultValue=False, disabledValue=False)
+        self.minimapLastAlivePlain = BooleanParam([
+            'minimap-last-alive-plain'], defaultValue=True, disabledValue=False)
         # Overhead-Marker: gegnerische Zuege
         self.markerMarkEnemySquads = BooleanParam([
             'marker-mark-enemy-squads'], defaultValue=True, disabledValue=False)

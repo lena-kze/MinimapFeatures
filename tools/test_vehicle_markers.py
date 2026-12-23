@@ -114,6 +114,7 @@ sys.modules[_vp.__name__] = _vp
 # --- Mod-Stubs ---------------------------------------------------------------
 _stubParams = _t.ModuleType("altminimapvehiclenames.settings.config_param")
 _stubParams.g_configParams = g_configParams
+_stubParams.DEFAULT_SQUAD_COLORS = []
 _pkg = _t.ModuleType("altminimapvehiclenames")
 _pkg.__path__ = []
 _settings = _t.ModuleType("altminimapvehiclenames.settings")
@@ -125,6 +126,12 @@ sys.modules["altminimapvehiclenames"] = _pkg
 sys.modules["altminimapvehiclenames.settings"] = _settings
 sys.modules["altminimapvehiclenames.settings.config_param"] = _stubParams
 sys.modules["altminimapvehiclenames.core"] = _core
+# Echtes core/squad_colors.py (zaehlt die Lebenden im Zug)
+_squadColors = _t.ModuleType("altminimapvehiclenames.core.squad_colors")
+_scSrc = "modsrc/altminimapvehiclenames/core/squad_colors.py"
+exec(compile(open(_scSrc, encoding="utf-8").read(), _scSrc, "exec"), _squadColors.__dict__)
+_core.squad_colors = _squadColors
+sys.modules["altminimapvehiclenames.core.squad_colors"] = _squadColors
 
 vm = _t.ModuleType("altminimapvehiclenames.core.vehicle_markers")
 vm.__dict__["unicode"] = str

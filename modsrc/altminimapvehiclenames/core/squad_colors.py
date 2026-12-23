@@ -43,6 +43,16 @@ def _isAlive(vInfo):
         return True
 
 
+def platoonAliveCount(arenaDP, team, squadIndex):
+    """Anzahl lebender Spieler eines Zuges (fuer Minimap und Overhead-Marker)."""
+    count = 0
+    for vInfo in arenaDP.getVehiclesInfoIterator():
+        if (vInfo.team == team and vInfo.isSquadMan()
+                and getattr(vInfo, 'squadIndex', 0) == squadIndex and _isAlive(vInfo)):
+            count += 1
+    return count
+
+
 def currentColors():
     """Eingestellte Zugfarben als '#RRGGBB' (Index 0 = Zug 1)."""
     result = []

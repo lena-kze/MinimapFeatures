@@ -28,7 +28,8 @@ class ConfigVersion(object):
     V19 = 19
     V20 = 20
     V21 = 21
-    CURRENT = V21
+    V22 = 22
+    CURRENT = V22
 
 
 def _migrateV1ToV2(configDict):
@@ -202,6 +203,11 @@ def _migrateV20ToV21(configDict):
     configDict.setdefault('marker-last-alive-plain', True)
 
 
+def _migrateV21ToV22(configDict):
+    # V22: letzten Ueberlebenden auch auf der Minimap nicht markieren.
+    configDict.setdefault('minimap-last-alive-plain', True)
+
+
 _MIGRATIONS = {
     ConfigVersion.V2: _migrateV1ToV2,
     ConfigVersion.V3: _migrateV2ToV3,
@@ -222,6 +228,7 @@ _MIGRATIONS = {
     ConfigVersion.V19: _migrateV18ToV19,
     ConfigVersion.V20: _migrateV19ToV20,
     ConfigVersion.V21: _migrateV20ToV21,
+    ConfigVersion.V22: _migrateV21ToV22,
 }
 
 
