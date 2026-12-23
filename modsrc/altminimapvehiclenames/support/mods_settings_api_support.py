@@ -90,7 +90,8 @@ def _createMarkerSquadsPart():
      g_configParams.markerSquadMark.renderParam(header=Tr.MARKER_SQUAD_MARK_HEADER, body=Tr.MARKER_SQUAD_MARK_BODY),
      g_configParams.markerSquadPosition.renderParam(header=Tr.MARKER_SQUAD_POSITION_HEADER, body=Tr.MARKER_SQUAD_POSITION_BODY),
      g_configParams.markerSquadSpace.renderParam(header=Tr.MARKER_SQUAD_SPACE_HEADER, body=Tr.MARKER_SQUAD_SPACE_BODY),
-     g_configParams.markerSquadNumberStyle.renderParam(header=Tr.MARKER_SQUAD_NUMBER_STYLE_HEADER, body=Tr.MARKER_SQUAD_NUMBER_STYLE_BODY)]
+     g_configParams.markerSquadNumberStyle.renderParam(header=Tr.MARKER_SQUAD_NUMBER_STYLE_HEADER, body=Tr.MARKER_SQUAD_NUMBER_STYLE_BODY)] + _emptyLine() + [
+     g_configParams.markerLastAlivePlain.renderParam(header=Tr.MARKER_LAST_ALIVE_PLAIN_HEADER, body=Tr.MARKER_LAST_ALIVE_PLAIN_BODY)]
 
 
 def _createPanelColorsPart():

@@ -142,7 +142,7 @@ def markerLabel(name, squadIndex):
     """Name mit Zugnummer (oder Stern) fuer die Overhead-Marker, nach den
     eigenen Marker-Einstellungen (Art, Position, Leerzeichen, Darstellung)."""
     marker, forceSpace = u'*', False
-    if _setting(g_configParams.markerSquadMark, SquadMark.STAR) == SquadMark.NUMBER:
+    if _setting(g_configParams.markerSquadMark, SquadMark.NUMBER) == SquadMark.NUMBER:
         digits = _squadDigits(squadIndex)
         if digits:
             marker, forceSpace = _plainSquadNumber(digits)
@@ -178,7 +178,7 @@ def _superscriptDigits(digits):
 def _minimapSquadMarker(info):
     """Stern oder Zugnummer fuer die Minimap. Liefert (Text, braucht
     Leerzeichen); normale Ziffern bekommen immer ein Leerzeichen."""
-    if _setting(g_configParams.minimapSquadMark, SquadMark.STAR) == SquadMark.NUMBER:
+    if _setting(g_configParams.minimapSquadMark, SquadMark.NUMBER) == SquadMark.NUMBER:
         digits = _squadDigits(info.get('squadIndex', 0))
         if digits:
             if _numberStyle() == SquadNumberStyle.NORMAL:

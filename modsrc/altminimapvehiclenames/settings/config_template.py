@@ -62,7 +62,7 @@ CONFIG_TEMPLATE = '''{
     // platoon number (settings below).
     "mark-enemy-squads": %(mark-enemy-squads)s,
 
-    // Valid values: ["star", "number"] (default: "star")
+    // Valid values: ["star", "number"] (default: "number")
     // Minimap: star or platoon number.
     "minimap-squad-mark": %(minimap-squad-mark)s,
 
@@ -99,7 +99,7 @@ CONFIG_TEMPLATE = '''{
     // that is visible. Nothing is added when the marker shows neither.
     "marker-mark-enemy-squads": %(marker-mark-enemy-squads)s,
 
-    // Valid values: ["star", "number"] (default: "star")
+    // Valid values: ["star", "number"] (default: "number")
     // Marker: star or platoon number.
     "marker-squad-mark": %(marker-squad-mark)s,
 
@@ -119,6 +119,11 @@ CONFIG_TEMPLATE = '''{
     // digit; "brackets" = all as [n]; "normal" = all normal digits.
     // Normal digits always get a space.
     "marker-squad-number-style": %(marker-squad-number-style)s,
+
+    // Valid values: true/false (default: true)
+    // Marker: when only one member of an enemy platoon is still alive, the mark
+    // of that platoon disappears from the markers (updated live in battle).
+    "marker-last-alive-plain": %(marker-last-alive-plain)s,
 
     // ===== Players panel: platoon colors =====
 
@@ -179,6 +184,6 @@ CONFIG_TEMPLATE = '''{
     "thorben-ist-salty": %(thorben-ist-salty)s,
 
     // DO NOT touch "__version__" field
-    "__version__": 20
+    "__version__": 21
 }
 '''

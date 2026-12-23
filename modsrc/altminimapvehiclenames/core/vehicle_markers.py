@@ -16,6 +16,9 @@
 # Marker-Einstellungen, werden die Infos des betroffenen Markers neu gesendet
 # (das macht das Spiel selbst bei jeder Aktualisierung der Spielerdaten).
 #
+# Lebt aus einem Zug nur noch einer, verschwindet die Markierung des Zuges
+# (abschaltbar: marker-last-alive-plain). Auch das laeuft ueber das Neusenden.
+#
 # Nur gegnerische Zugmitglieder. Es werden keine Spieldateien veraendert.
 
 import logging
@@ -30,6 +33,7 @@ _TAG = '[AltMinimapVehiclenames] '
 
 VEHICLE = 'vehicle'
 PLAYER = 'player'
+PLAIN = 'plain'        # Zug hat keine zwei Lebenden mehr: keine Markierung
 
 # Positionen in den Argumenten von _setVehicleInfoMarker(vehicleID, handle, *args):
 # classTag, iconPath, vehicleName, level, playerFullName, playerName, ...
@@ -38,7 +42,7 @@ _ARG_INDEX = {VEHICLE: 2, PLAYER: 5}
 _orig = {}
 _plugins = []          # laufende VehicleMarkerPlugin-Instanzen
 _altDown = [False]
-_targets = {}          # vehicleID -> zuletzt beschriftetes Feld (VEHICLE/PLAYER)
+_targets = {}          # vehicleID -> zuletzt gesendeter Stand (VEHICLE/PLAYER/PLAIN/None)
 _logged = set()
 _listening = [False]
 
@@ -103,7 +107,27 @@ def _isAlive(vInfo):
         return True
 
 
+def _lastAlivePlain():
+    try:
+        return bool(g_configParams.markerLastAlivePlain())
+    except Exception:
+        _logger.exception('%s Overhead-Marker: Einstellung nicht lesbar', _TAG)
+        return False
+
+
+def _platoonAliveCount(arenaDP, team, squadIndex):
+    count = 0
+    for vInfo in arenaDP.getVehiclesInfoIterator():
+        if (vInfo.team == team and vInfo.isSquadMan()
+                and getattr(vInfo, 'squadIndex', 0) == squadIndex and _isAlive(vInfo)):
+            count += 1
+    return count
+
+
 def _targetFor(plugin, vInfo):
+    if _lastAlivePlain() and _platoonAliveCount(
+            plugin.sessionProvider.getArenaDP(), vInfo.team, vInfo.squadIndex) < 2:
+        return PLAIN
     settings = plugin.settingsCore.getSetting('enemy' if _isAlive(vInfo) else 'dead')
     return labelTarget(settings, _altDown[0])
 
@@ -117,13 +141,17 @@ def _patched_setVehicleInfoMarker(self, vehicleID, handle, *args):
                 target = _targetFor(self, vInfo)
                 # merken, welches Feld die Nummer jetzt traegt (None = keins)
                 _targets[vehicleID] = target
-                if target is not None:
+                if target in _ARG_INDEX:
                     args = decorateArgs(args, target, squadIndex)
                     key = (vehicleID, target)
                     if key not in _logged:
                         _logged.add(key)
                         _log('Fahrzeug %s, Zug %s -> %s: %r'
                              % (vehicleID, squadIndex, target, args[_ARG_INDEX[target]]))
+                elif target == PLAIN and (vehicleID, PLAIN) not in _logged:
+                    _logged.add((vehicleID, PLAIN))
+                    _log('Fahrzeug %s, Zug %s -> keine Markierung (weniger als zwei leben)'
+                         % (vehicleID, squadIndex))
             else:
                 _targets.pop(vehicleID, None)
     except Exception:
@@ -131,9 +159,9 @@ def _patched_setVehicleInfoMarker(self, vehicleID, handle, *args):
     return _orig['_setVehicleInfoMarker'](self, vehicleID, handle, *args)
 
 
-def refresh(vehicleIDs=None):
-    """Sendet die Infos der Marker neu, deren beschriftetes Feld sich
-    geaendert hat (Alt, Abschuss, Einstellungen)."""
+def refresh():
+    """Sendet die Infos der Marker neu, deren Beschriftung sich geaendert hat
+    (Alt, Abschuss, Einstellungen)."""
     if not active():
         return
     for plugin in list(_plugins):
@@ -141,8 +169,6 @@ def refresh(vehicleIDs=None):
             arenaDP = plugin.sessionProvider.getArenaDP()
             ctx = plugin.sessionProvider.getCtx()
             for vehicleID, marker in list(plugin._markers.items()):
-                if vehicleIDs is not None and vehicleID not in vehicleIDs:
-                    continue
                 vInfo = arenaDP.getVehicleInfo(vehicleID)
                 if _enemySquadIndex(plugin, vInfo) <= 0:
                     continue
@@ -166,8 +192,9 @@ def _onShowExtendedInfo(event):
 
 def _onVehicleKilled(targetID, *args):
     # Der Status "zerstoert" kommt erst kurz danach in den Arena-Daten an.
-    BigWorld.callback(0.1, lambda: refresh(set([targetID])))
-    BigWorld.callback(1.0, lambda: refresh(set([targetID])))
+    # Alle pruefen: der Abschuss kann auch die Zugkollegen betreffen.
+    BigWorld.callback(0.1, refresh)
+    BigWorld.callback(1.0, refresh)
 
 
 def _onSettingsChanged(diff):

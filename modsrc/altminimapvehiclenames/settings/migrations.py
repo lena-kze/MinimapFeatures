@@ -27,7 +27,8 @@ class ConfigVersion(object):
     V18 = 18
     V19 = 19
     V20 = 20
-    CURRENT = V20
+    V21 = 21
+    CURRENT = V21
 
 
 def _migrateV1ToV2(configDict):
@@ -188,6 +189,19 @@ def _migrateV19ToV20(configDict):
     configDict.setdefault('marker-squad-number-style', markerStyle)
 
 
+def _migrateV20ToV21(configDict):
+    # V21: Neuer Standard ist die Zugnummer statt des Sterns. Steht ein Bereich
+    # noch komplett auf dem alten Standard, bekommt er den neuen; angepasste
+    # Bereiche bleiben. Dazu neu: letzten Ueberlebenden im Marker nicht markieren.
+    for area, style in (('minimap', 'mixed'), ('marker', 'mixed-star')):
+        if (configDict.get(area + '-squad-mark', 'star') == 'star'
+                and configDict.get(area + '-squad-position', 'after') == 'after'
+                and not configDict.get(area + '-squad-space', False)
+                and configDict.get(area + '-squad-number-style', style) == style):
+            configDict[area + '-squad-mark'] = 'number'
+    configDict.setdefault('marker-last-alive-plain', True)
+
+
 _MIGRATIONS = {
     ConfigVersion.V2: _migrateV1ToV2,
     ConfigVersion.V3: _migrateV2ToV3,
@@ -207,6 +221,7 @@ _MIGRATIONS = {
     ConfigVersion.V18: _migrateV17ToV18,
     ConfigVersion.V19: _migrateV18ToV19,
     ConfigVersion.V20: _migrateV19ToV20,
+    ConfigVersion.V21: _migrateV20ToV21,
 }
 
 

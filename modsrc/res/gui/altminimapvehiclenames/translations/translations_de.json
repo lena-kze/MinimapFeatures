@@ -70,8 +70,8 @@
   "minimap-squad-mark.header": "Sternchen oder Zugnummer",
   "minimap-squad-mark.body": [
     "Was die Zugmitglieder auf der Minimap kriegen:\n",
-    "- Sternchen: jeder Zug kriegt ein * (Standard)\n",
-    "- Zugnummer: jeder Zug kriegt seine Nummer, so siehst du auch, wer zu wem gehört"
+    "- Sternchen: jeder Zug kriegt ein *\n",
+    "- Zugnummer: jeder Zug kriegt seine Nummer, so siehst du auch, wer zu wem gehört (Standard)"
   ],
   "minimap-squad-position.header": "Position",
   "minimap-squad-position.body": [
@@ -112,8 +112,8 @@
   "marker-squad-mark.header": "Sternchen oder Zugnummer",
   "marker-squad-mark.body": [
     "Was die Zugmitglieder im Marker kriegen:\n",
-    "- Sternchen: jeder Zug kriegt ein * (Standard)\n",
-    "- Zugnummer: jeder Zug kriegt seine Nummer, so siehst du auch, wer zu wem gehört"
+    "- Sternchen: jeder Zug kriegt ein *\n",
+    "- Zugnummer: jeder Zug kriegt seine Nummer, so siehst du auch, wer zu wem gehört (Standard)"
   ],
   "marker-squad-position.header": "Position",
   "marker-squad-position.body": [
@@ -136,6 +136,11 @@
     "- Alle in [ ]: T-34[2] und T-34[5]\n",
     "- Alle normal groß: T-34 2 und T-34 5\n",
     "Greift nur, wenn oben „Zugnummer“ eingestellt ist."
+  ],
+  "marker-last-alive-plain.header": "Letzten Überlebenden nicht markieren",
+  "marker-last-alive-plain.body": [
+    "Ist von einem gegnerischen Zug nur noch einer übrig, verschwindet die Zugnummer (oder das Sternchen) aus dem Marker. Das passiert live im Gefecht, sobald der Vorletzte rausfliegt.\n",
+    "Machst du das aus, behält auch der Letzte seine Markierung."
   ],
   "panel-colors.label": "Spielerliste: Zugfarben",
   "enemy-squad-colors-panel.header": "Gegnerische Züge farbig markieren",

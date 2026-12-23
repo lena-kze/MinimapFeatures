@@ -136,6 +136,8 @@ class Tr(object):
     MARKER_SQUAD_SPACE_BODY = TranslationElement('marker-squad-space.body')
     MARKER_SQUAD_NUMBER_STYLE_HEADER = TranslationElement('marker-squad-number-style.header')
     MARKER_SQUAD_NUMBER_STYLE_BODY = TranslationElement('marker-squad-number-style.body')
+    MARKER_LAST_ALIVE_PLAIN_HEADER = TranslationElement('marker-last-alive-plain.header')
+    MARKER_LAST_ALIVE_PLAIN_BODY = TranslationElement('marker-last-alive-plain.body')
     ENEMY_NAMES_HEADER = TranslationElement('enemy-names.header')
     ENEMY_NAMES_BODY = TranslationElement('enemy-names.body')
     ALLY_NAMES_HEADER = TranslationElement('ally-names.header')

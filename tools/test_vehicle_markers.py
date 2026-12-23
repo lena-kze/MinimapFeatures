@@ -11,6 +11,7 @@ Prueft:
   - nichts sichtbar -> nichts veraendert
   - Alt: Infos werden nur neu gesendet, wenn sich das Feld aendert
   - Abschuss: Einstellungen fuer Zerstoerte gelten
+  - letzter Ueberlebender: Markierung des Zuges verschwindet live (abschaltbar)
   - Option aus / Mod aus: alles unveraendert
   - Patch setzen/entfernen
 """
@@ -40,7 +41,8 @@ class _FakeParam(object):
 
 
 g_configParams = _t.SimpleNamespace(enabled=_FakeParam(True, disabledValue=False),
-                                    markerMarkEnemySquads=_FakeParam(True, disabledValue=False))
+                                    markerMarkEnemySquads=_FakeParam(True, disabledValue=False),
+                                    markerLastAlivePlain=_FakeParam(False, disabledValue=False))
 
 # --- Spiel-Stubs -------------------------------------------------------------
 _callbacks = []
@@ -148,6 +150,7 @@ INFOS = {1: VInfo(1, 2, True, 1, u"T-34", u"Gegner1"),
          3: VInfo(3, 2, False, 0, u"KV-1", u"Einzel"),
          4: VInfo(4, 1, True, 1, u"Tiger", u"Freund")}
 arenaDP = _t.SimpleNamespace(getVehicleInfo=lambda vid: INFOS.get(vid),
+                             getVehiclesInfoIterator=lambda: iter(list(INFOS.values())),
                              isEnemyTeam=lambda team: team == 2,
                              getPlayerGuiProps=lambda vid, team: None)
 session = _t.SimpleNamespace(getArenaDP=lambda: arenaDP,
@@ -214,6 +217,54 @@ _listeners["showExtendedInfo"](_t.SimpleNamespace(ctx={'isDown': True}))
 check("Zerstoert + Alt (Fahrzeugname an): Nummer erscheint", names(1) == (u"T-34\u00b9", u"Gegner1"))
 _listeners["showExtendedInfo"](_t.SimpleNamespace(ctx={'isDown': False}))
 INFOS[1].alive = True
+
+# Letzter Ueberlebender: Dreierzug 2 (IDs 11-13), Verbuendeter mit gleicher Nummer
+def kill(vid):
+    INFOS[vid].alive = False
+    plugin.sent.clear()
+    _arena.onVehicleKilled(vid, 0, 0, 0, 1)
+    for fn in list(_callbacks):
+        fn()
+    del _callbacks[:]
+
+
+for vid, team in ((11, 2), (12, 2), (13, 2), (14, 1)):
+    INFOS[vid] = VInfo(vid, team, True, 2, u"E%d" % vid, u"P%d" % vid)
+
+
+def resendAll():
+    for vid in (11, 12, 13, 14):
+        plugin._markers[vid] = "marker%d" % vid
+        plugin._setVehicleInfo(plugin._markers[vid], INFOS[vid], None, None)
+
+
+resendAll()
+kill(11)
+kill(12)
+check("Schalter aus: letzter Ueberlebender behaelt die Nummer",
+      plugin.sent == {} and vm._targets[13] == vm.VEHICLE)
+INFOS[11].alive = INFOS[12].alive = True
+g_configParams.markerLastAlivePlain.value = True
+resendAll()
+check("Schalter an, alle leben: Nummer da", names(13) == (u"E13[2]", u"P13"))
+kill(11)
+# (IDs 1 und 2 sind im Test allein in ihrem Zug und duerfen neu gesendet werden)
+check("Zwei leben noch: Nummer bleibt, Zug nicht neu gesendet",
+      not set(plugin.sent) & set([11, 12, 13]) and vm._targets[13] == vm.VEHICLE)
+kill(12)
+check("Nur noch einer: Nummer verschwindet live", names(13) == (u"E13", u"P13"))
+check("Verbuendeter mit gleicher Zugnummer nicht angefasst", 14 not in plugin.sent)
+plugin.sent.clear()
+_listeners["showExtendedInfo"](_t.SimpleNamespace(ctx={'isDown': True}))
+_listeners["showExtendedInfo"](_t.SimpleNamespace(ctx={'isDown': False}))
+check("Danach nicht staendig neu senden", not set(plugin.sent) & set([11, 12, 13]))
+plugin._setVehicleInfo("marker13", INFOS[13], None, None)
+check("Marker spaeter neu aufgebaut: weiter ohne Nummer", names(13) == (u"E13", u"P13"))
+INFOS[12].alive = True
+plugin.sent.clear()
+vm.refresh()
+check("Wieder zwei am Leben (Respawn-Modus): Nummer kommt zurueck", names(13) == (u"E13[2]", u"P13"))
+g_configParams.markerLastAlivePlain.value = False
 
 # Option aus / Mod aus
 g_configParams.markerMarkEnemySquads.value = False

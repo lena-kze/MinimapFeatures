@@ -114,7 +114,7 @@ class ConfigParams(object):
         # Minimap: gegnerische Zuege
         self.minimapSquadMark = OptionsParam([
             'minimap-squad-mark'], list(_SQUAD_MARK_OPTIONS),
-            defaultValue=SquadMark.STAR, disabledValue=SquadMark.STAR)
+            defaultValue=SquadMark.NUMBER, disabledValue=SquadMark.NUMBER)
         self.minimapSquadPosition = OptionsParam([
             'minimap-squad-position'], list(_SQUAD_MARK_POSITION_OPTIONS),
             defaultValue=SquadMarkPosition.AFTER, disabledValue=SquadMarkPosition.AFTER)
@@ -132,7 +132,7 @@ class ConfigParams(object):
             'marker-mark-enemy-squads'], defaultValue=True, disabledValue=False)
         self.markerSquadMark = OptionsParam([
             'marker-squad-mark'], list(_SQUAD_MARK_OPTIONS),
-            defaultValue=SquadMark.STAR, disabledValue=SquadMark.STAR)
+            defaultValue=SquadMark.NUMBER, disabledValue=SquadMark.NUMBER)
         self.markerSquadPosition = OptionsParam([
             'marker-squad-position'], list(_SQUAD_MARK_POSITION_OPTIONS),
             defaultValue=SquadMarkPosition.AFTER, disabledValue=SquadMarkPosition.AFTER)
@@ -142,6 +142,8 @@ class ConfigParams(object):
             'marker-squad-number-style'], list(_MARKER_NUMBER_FORMAT_OPTIONS),
             defaultValue=MarkerNumberFormat.MIXED_STAR,
             disabledValue=MarkerNumberFormat.MIXED_STAR)
+        self.markerLastAlivePlain = BooleanParam([
+            'marker-last-alive-plain'], defaultValue=True, disabledValue=False)
         self.squadPingColorEnabled = BooleanParam([
             'squad-ping-color-enabled'], defaultValue=True, disabledValue=False)
         self.enemySquadColorsPanel = BooleanParam([

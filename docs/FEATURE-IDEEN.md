@@ -180,6 +180,8 @@ Zug bereit sind, ohne dass ich überhaupt noch klicken muss.
 - Format (`core.markerLabel`): bis 1.9.2 von der Minimap übernommen. Seit 1.10.0 getrennt und gleich aufgebaut wie die Minimap (Wunsch von Lena): Art (Stern/Zugnummer), Position, Leerzeichen, Darstellung. Die Minimap hat dafür `minimap-squad-mark`, `minimap-squad-position`, `minimap-squad-space` und `minimap-squad-number-style` (die alte Checkbox "normale Größe" steckt jetzt im Dropdown).
 - Der Marker-Text ist kein HTML. Die Marker-Schrift ZurichCond hat nur die Hochzahlen 1-3 (geprueft in fonts_sd.swf; nur Tahoma hat 0 und 4-9). Daher gibt es eine Auswahl fuer Zugnummern ab 4: normal, [ ], alle [ ] oder Stern. Standard seit 1.9.1 ist der Stern (Wunsch von Lena); Config V19 stellt den 1.9.0-Standard "mixed-normal" einmalig um.
 - Normale Ziffern bekommen immer ein Leerzeichen, sonst liefe die Zahl in den Namen hinein ("T-345"). Seit 1.10.0 gilt das auch auf der Minimap.
+- Seit 1.11.0 (Config V21): Standard ist auf der Minimap und im Marker die Zugnummer hinten ohne Leerzeichen statt Stern (Wunsch von Lena). Die Migration stellt nur Bereiche um, die noch komplett auf dem alten Stern-Standard standen.
+- Seit 1.11.0 `marker-last-alive-plain` (Standard an): leben aus einem Zug weniger als zwei, verschwindet die Markierung des ganzen Zuges live aus den Markern. Technik: Zustand `PLAIN` in `vehicle_markers.py`; nach jedem Abschuss werden alle Marker geprüft und nur geänderte neu gesendet. Im Spiel noch nicht angesehen.
 
 ## Einstellungsmenü in Bereichen (1.10.0)
 
