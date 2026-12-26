@@ -181,6 +181,11 @@
     "Wer wen zerstört hat, siehst du rechts über der Minimap nur noch, solange du ALT drückst. Loslassen und der Log ist wieder weg.\n",
     "Wie lange eine Meldung stehen bleibt, ändert sich nicht. Die anderen Meldungen an der Stelle (z. B. Treffer auf Verbündete) verschwinden mit."
   ],
+  "kill-log-squad-kills.header": "Kills deines Zuges trotzdem zeigen",
+  "kill-log-squad-kills.body": [
+    "Holt jemand aus deinem Zug einen Kill, siehst du das auch ohne ALT und kannst direkt gratulieren. Mit ALT kommt wie gewohnt der ganze Log.\n",
+    "Klappt nur zusammen mit „Tötungslog nur bei ALT zeigen“. Deine eigenen Kills zählen nicht dazu."
+  ],
   "ready-settings.label": "Garage: Bereit-Button",
   "squad-ready-button.header": "„Bereit“ oben im Gefechts-Button",
   "squad-ready-button.body": [

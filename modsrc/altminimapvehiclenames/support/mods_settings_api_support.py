@@ -112,7 +112,8 @@ def _createPingSettingsPart():
 
 def _createKillLogPart():
     return _sectionLabel(Tr.KILL_LOG_LABEL) + [
-     g_configParams.killLogOnAlt.renderParam(header=Tr.KILL_LOG_ON_ALT_HEADER, body=Tr.KILL_LOG_ON_ALT_BODY)]
+     g_configParams.killLogOnAlt.renderParam(header=Tr.KILL_LOG_ON_ALT_HEADER, body=Tr.KILL_LOG_ON_ALT_BODY),
+     g_configParams.killLogSquadKills.renderParam(header=Tr.KILL_LOG_SQUAD_KILLS_HEADER, body=Tr.KILL_LOG_SQUAD_KILLS_BODY)]
 
 
 def _createReadySettingsPart():

@@ -2,15 +2,18 @@ package
 {
    import flash.utils.getDefinitionByName;
    import minimapfeatures.PanelColors;
+   import minimapfeatures.SquadKillLog;
    import net.wg.infrastructure.base.AbstractView;
 
    // Wird von Python als unsichtbares Fenster im Gefecht geladen. Haengt die
-   // Komponente PanelColors an die Gefechtsseite und meldet sie bei Python an
+   // Komponenten PanelColors und SquadKillLog an die Gefechtsseite und meldet sie bei Python an
    // (gleiches Muster wie "OldSkool Players Panel API"). Danach nimmt es sich
    // selbst aus dem Fenster-Container.
    public dynamic class MinimapFeaturesInjector extends AbstractView
    {
       public static const COMPONENT_NAME:String = "MinimapFeaturesPanelColorsUI";
+
+      public static const KILL_LOG_NAME:String = "MinimapFeaturesSquadKillLogUI";
 
       public function MinimapFeaturesInjector()
       {
@@ -41,6 +44,13 @@ package
                      colors.componentName = COMPONENT_NAME;
                      colors.battlePage = view;
                      colors.initBattle();
+                  }
+                  if(!view.isFlashComponentRegisteredS(KILL_LOG_NAME))
+                  {
+                     var kills:SquadKillLog = new SquadKillLog();
+                     kills.componentName = KILL_LOG_NAME;
+                     kills.battlePage = view;
+                     kills.initBattle();
                   }
                   break;
                }

@@ -162,6 +162,8 @@ class Tr(object):
     KILL_LOG_LABEL = TranslationElement('kill-log.label')
     KILL_LOG_ON_ALT_HEADER = TranslationElement('kill-log-on-alt.header')
     KILL_LOG_ON_ALT_BODY = TranslationElement('kill-log-on-alt.body')
+    KILL_LOG_SQUAD_KILLS_HEADER = TranslationElement('kill-log-squad-kills.header')
+    KILL_LOG_SQUAD_KILLS_BODY = TranslationElement('kill-log-squad-kills.body')
     READY_SETTINGS_LABEL = TranslationElement('ready-settings.label')
     SERVER_SETTINGS_LABEL = TranslationElement('server-settings.label')
     THORBEN_IST_SALTY_HEADER = TranslationElement('thorben-ist-salty.header')

@@ -14,6 +14,12 @@
 #   - as_getComponentsVisibilityS: nennt den Log auch dann als sichtbar, wenn
 #     nur diese Mod ihn versteckt. So holt das Spiel ihn nach Tab usw. zurueck.
 # Andere Mods koennen dieselben Methoden ebenfalls umhuellen.
+#
+# Option "Kills deines Zuges trotzdem zeigen": Ohne ALT steht an derselben
+# Stelle eine gefilterte Liste (Flash-Komponente SquadKillLog), in der nur
+# Kills der Zugmitglieder an Gegnern stehen. Mit ALT ist wieder die normale
+# Liste zu sehen. Fuer die gefilterte Liste wird waehrend einer passenden
+# Meldung mitgelesen, was das Spiel an seine eigene Liste schickt.
 
 import logging
 
@@ -26,6 +32,7 @@ _logger = logging.getLogger(__name__)
 _TAG = '[AltMinimapVehiclenames] '
 
 ALIAS = 'battlePlayerMessages'
+COMPONENT_ALIAS = 'MinimapFeaturesSquadKillLogUI'
 _WANTED = '_minimapFeaturesKillLogWanted'
 
 _orig = {}
@@ -33,10 +40,21 @@ _page = [None]
 _altDown = [False]
 # von dieser Mod versteckt (dann muss sie auch wieder einblenden)
 _hiddenByMod = [False]
+# angemeldete Flash-Komponente mit den Zug-Kills (oder None)
+_component = [None]
+# Einstellungen (Dauer, Farben ...), die das Spiel an seine Liste schickt;
+# kommen in jedem Gefecht neu
+_listSettings = [None]
+# gerade wird die Meldung ueber den Kill eines Zugmitglieds angezeigt
+_capturing = [False]
 
 
 def active():
     return bool(g_configParams.enabled() and g_configParams.killLogOnAlt())
+
+
+def squadKillsEnabled():
+    return bool(active() and g_configParams.killLogSquadKills())
 
 
 def _suppressed():
@@ -60,7 +78,9 @@ def _patched_set(self, visible, hidden):
                 hidden = set(hidden or ()) | {ALIAS}
     except Exception:
         _logger.exception('%s Toetungslog: Sichtbarkeit nicht angepasst', _TAG)
-    return _orig['as_setComponentsVisibilityS'](self, visible, hidden)
+    result = _orig['as_setComponentsVisibilityS'](self, visible, hidden)
+    _updateSquadList()
+    return result
 
 
 def _patched_get(self):
@@ -71,6 +91,15 @@ def _patched_get(self):
     except Exception:
         _logger.exception('%s Toetungslog: Sichtbarkeit nicht ermittelbar', _TAG)
     return result
+
+
+def _updateSquadList():
+    # Die gefilterte Liste ist genau dann zu sehen, wenn das Spiel den Log
+    # zeigen will und nur diese Mod ihn versteckt.
+    component = _component[0]
+    if component is not None:
+        page = _page[0]
+        component.setShown(bool(page is not None and _isWanted(page) and _suppressed() and squadKillsEnabled()))
 
 
 def refresh():
@@ -88,6 +117,7 @@ def refresh():
         _hiddenByMod[0] = hide
         visible, hidden = (set(), {ALIAS}) if hide else ({ALIAS}, set())
         _orig['as_setComponentsVisibilityS'](page, visible, hidden)
+        _updateSquadList()
     except Exception:
         _logger.exception('%s Toetungslog: Umschalten fehlgeschlagen', _TAG)
 
@@ -113,7 +143,8 @@ def _patched_populate(self, *args, **kwargs):
         _logger.exception('%s Toetungslog: Start fehlgeschlagen', _TAG)
     result = _orig['_populate'](self, *args, **kwargs)
     BigWorld.callback(0.0, refresh)
-    _logger.info('%sToetungslog: %s', _TAG, 'nur bei ALT' if active() else 'normal')
+    _logger.info('%sToetungslog: %s%s', _TAG, 'nur bei ALT' if active() else 'normal',
+                 ', Zug-Kills immer' if squadKillsEnabled() else '')
     return result
 
 
@@ -137,18 +168,143 @@ _PATCHES = (('as_setComponentsVisibilityS', _patched_set),
             ('_dispose', _patched_dispose))
 
 
+def makeComponentClass():
+    from gui.Scaleform.framework.entities.BaseDAAPIComponent import BaseDAAPIComponent
+
+    class SquadKillLogComponent(BaseDAAPIComponent):
+
+        def __init__(self):
+            super(SquadKillLogComponent, self).__init__()
+            self._ready = False
+
+        def _populate(self):
+            super(SquadKillLogComponent, self)._populate()
+            _component[0] = self
+            self.setup()
+            _updateSquadList()
+
+        def _dispose(self):
+            if _component[0] is self:
+                _component[0] = None
+            super(SquadKillLogComponent, self)._dispose()
+
+        def py_log(self, message):
+            _logger.info('%sToetungslog, Flash: %s', _TAG, message)
+
+        def setup(self):
+            settings = _listSettings[0]
+            if self._ready or settings is None or not squadKillsEnabled() or not self._isDAAPIInited():
+                return
+            try:
+                self.flashObject.as_setup(settings)
+                self._ready = True
+            except Exception:
+                _logger.exception('%s Toetungslog: Liste der Zug-Kills nicht angelegt', _TAG)
+
+        def setShown(self, shown):
+            try:
+                if self._isDAAPIInited():
+                    self.flashObject.as_setShown(shown)
+            except Exception:
+                _logger.exception('%s Toetungslog: Zug-Kills nicht umgeschaltet', _TAG)
+
+        def showKill(self, methodName, key, text):
+            self.setup()
+            if self._ready and self._isDAAPIInited():
+                self.flashObject.as_showKill(methodName, key, text)
+
+    return SquadKillLogComponent
+
+
+def _isSquadKill(panel, code, postfix, attackerID):
+    """Hat ein Zugmitglied (nicht man selbst) einen Gegner zerstoert?"""
+    try:
+        return bool(squadKillsEnabled()
+                    and str(code).startswith('DEATH_')
+                    and str(postfix).startswith('ALLY_ENEMY')
+                    and panel.sessionProvider.getCtx().isSquadMan(vID=attackerID))
+    except Exception:
+        _logger.exception('%s Toetungslog: Zugmitglied nicht erkannt', _TAG)
+        return False
+
+
+def _patched_byCode(self, code, postfix, targetID, attackerID, *args, **kwargs):
+    _capturing[0] = _isSquadKill(self, code, postfix, attackerID)
+    try:
+        return _orig['_onShowPlayerMessageByCode'](self, code, postfix, targetID, attackerID, *args, **kwargs)
+    finally:
+        _capturing[0] = False
+
+
+def _patched_setupList(self, data):
+    try:
+        _listSettings[0] = data
+        if _component[0] is not None:
+            _component[0].setup()
+    except Exception:
+        _logger.exception('%s Toetungslog: Einstellungen der Liste nicht gelesen', _TAG)
+    return _orig['as_setupListS'](self, data)
+
+
+def _makeShowPatch(name):
+
+    def patched(self, key, text):
+        result = _orig[name](self, key, text)
+        if _capturing[0] and _component[0] is not None:
+            try:
+                _component[0].showKill(name[:-1], key, text)
+                _logger.info('%sToetungslog: Kill eines Zugmitglieds (%s)', _TAG, key)
+            except Exception:
+                _logger.exception('%s Toetungslog: Zug-Kill nicht angezeigt', _TAG)
+        return result
+
+    return patched
+
+
+_PANEL_PATCHES = (('_onShowPlayerMessageByCode', _patched_byCode),
+                  ('as_setupListS', _patched_setupList)) + tuple(
+    (name, _makeShowPatch(name)) for name in (
+        'as_showYellowMessageS', 'as_showRedMessageS', 'as_showPurpleMessageS',
+        'as_showGreenMessageS', 'as_showGoldMessageS', 'as_showSelfMessageS'))
+
+# in der Klasse selbst definierte Methoden (Rest ist geerbt)
+_own = set()
+
+
 def _pageClass():
     from gui.Scaleform.daapi.view.battle.shared.page import SharedPage
     return SharedPage
 
 
+def _panelClass():
+    from gui.Scaleform.daapi.view.battle.shared.messages.player_messages import PlayerMessages
+    return PlayerMessages
+
+
+def _patch(cls, patches):
+    for name, func in patches:
+        if name not in _orig:
+            _orig[name] = getattr(cls, name)
+            if name in cls.__dict__:
+                _own.add(name)
+            setattr(cls, name, func)
+
+
+def _unpatch(cls, patches):
+    for name, _ in patches:
+        if name in _orig:
+            original = _orig.pop(name)
+            if name in _own:
+                _own.discard(name)
+                setattr(cls, name, original)
+            else:
+                delattr(cls, name)
+
+
 def init():
     try:
-        cls = _pageClass()
-        for name, func in _PATCHES:
-            if name not in _orig:
-                _orig[name] = getattr(cls, name)
-                setattr(cls, name, func)
+        _patch(_pageClass(), _PATCHES)
+        _patch(_panelClass(), _PANEL_PATCHES)
         _logger.info(_TAG + 'Toetungslog bei ALT: bereit')
     except Exception:
         _logger.exception('%s Toetungslog: Initialisierung fehlgeschlagen', _TAG)
@@ -156,9 +312,7 @@ def init():
 
 def fini():
     try:
-        cls = _pageClass()
-        for name, _ in _PATCHES:
-            if name in _orig:
-                setattr(cls, name, _orig.pop(name))
+        _unpatch(_panelClass(), _PANEL_PATCHES)
+        _unpatch(_pageClass(), _PATCHES)
     except Exception:
         _logger.exception('%s Toetungslog: Beenden fehlgeschlagen', _TAG)

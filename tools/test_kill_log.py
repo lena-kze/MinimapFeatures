@@ -28,14 +28,16 @@ class _Param(object):
         return self.value
 
 
-params = _t.SimpleNamespace(enabled=_Param(True), killLogOnAlt=_Param(True))
+params = _t.SimpleNamespace(enabled=_Param(True), killLogOnAlt=_Param(True), killLogSquadKills=_Param(False))
 _callbacks = []
 BigWorld = _t.ModuleType("BigWorld")
 BigWorld.callback = lambda delay, fn: _callbacks.append(fn)
 sys.modules["BigWorld"] = BigWorld
 
 for name in ("altminimapvehiclenames", "altminimapvehiclenames.settings", "gui", "gui.Scaleform", "gui.Scaleform.daapi",
-             "gui.Scaleform.daapi.view", "gui.Scaleform.daapi.view.battle", "gui.Scaleform.daapi.view.battle.shared"):
+             "gui.Scaleform.daapi.view", "gui.Scaleform.daapi.view.battle", "gui.Scaleform.daapi.view.battle.shared",
+             "gui.Scaleform.daapi.view.battle.shared.messages", "gui.Scaleform.framework",
+             "gui.Scaleform.framework.entities"):
     m = _t.ModuleType(name)
     m.__path__ = []
     sys.modules[name] = m
@@ -102,6 +104,79 @@ class ClassicPage(SharedPage):
 _page = _t.ModuleType("gui.Scaleform.daapi.view.battle.shared.page")
 _page.SharedPage = SharedPage
 sys.modules[_page.__name__] = _page
+
+MATE, OTHER, ME, ENEMY = 11, 12, 1, 20
+SHOW = ["as_show%sMessageS" % c for c in ("Yellow", "Red", "Purple", "Green", "Gold", "Self")]
+
+
+class BattleMessageListMeta(object):
+    def as_setupListS(self, data):
+        self.shown.append(("setup", data))
+
+
+def _mkShow(name):
+    def show(self, key, text):
+        self.shown.append((name, key, text))
+    return show
+
+
+for _n in SHOW:
+    setattr(BattleMessageListMeta, _n, _mkShow(_n))
+
+
+class PlayerMessages(BattleMessageListMeta):
+    sessionProvider = _t.SimpleNamespace(getCtx=lambda: _t.SimpleNamespace(isSquadMan=lambda vID: vID in (MATE, ME)))
+
+    def __init__(self):
+        self.shown = []
+
+    def _populate(self):
+        self.as_setupListS({"lifeTime": 12000})
+
+    def _onShowPlayerMessageByCode(self, code, postfix, targetID, attackerID, equipmentID, ignoreMessages):
+        if code == "DEATH_BOOM":
+            raise ValueError("Spielfehler")
+        if not ignoreMessages:
+            self.as_showGreenMessageS(code + "_" + postfix, "%s -> %s" % (attackerID, targetID))
+
+
+_pm = _t.ModuleType("gui.Scaleform.daapi.view.battle.shared.messages.player_messages")
+_pm.PlayerMessages = PlayerMessages
+sys.modules[_pm.__name__] = _pm
+
+
+class BaseDAAPIComponent(object):
+    def __init__(self):
+        self.flashObject = FlashSquadList()
+
+    def _populate(self):
+        pass
+
+    def _dispose(self):
+        self.flashObject = None
+
+    def _isDAAPIInited(self):
+        return self.flashObject is not None
+
+
+class FlashSquadList(object):
+    def __init__(self):
+        self.settings, self.kills, self.shown = None, [], False
+
+    def as_setup(self, settings):
+        self.settings = settings
+
+    def as_showKill(self, name, key, text):
+        assert name + "S" in SHOW
+        self.kills.append((name, key, text))
+
+    def as_setShown(self, shown):
+        self.shown = shown
+
+
+_bdc = _t.ModuleType("gui.Scaleform.framework.entities.BaseDAAPIComponent")
+_bdc.BaseDAAPIComponent = BaseDAAPIComponent
+sys.modules[_bdc.__name__] = _bdc
 
 ns = {"__name__": "kill_log_under_test"}
 exec(compile(open(SRC, encoding="utf-8").read(), SRC, "exec"), ns)
@@ -200,7 +275,71 @@ p.gameRestore()
 check("Modus ohne Toetungslog: kein Fehler, nie angesprochen", LOG not in p.flash and p.flash["minimap"])
 p._dispose()
 
+# --- Kills der Zugmitglieder ohne ALT ----------------------------------------
+Component = ns["makeComponentClass"]()
+
+
+def startSquad(squad=True, option=True):
+    params.killLogSquadKills.value = squad
+    page = start(option=option)
+    panel = PlayerMessages()
+    panel._populate()
+    comp = Component()
+    comp._populate()
+    return page, panel, comp, comp.flashObject
+
+
+page, panel, comp, sq = startSquad()
+kill = panel._onShowPlayerMessageByCode
+check("Zug-Kills: Liste mit den Einstellungen des Spiels", sq.settings == {"lifeTime": 12000})
+check("Zug-Kills: ohne ALT gefilterte Liste statt Original", sq.shown and page.flash[LOG] is False)
+kill("DEATH_FROM_SHOT", "ALLY_ENEMY", ENEMY, MATE, 0, False)
+check("Kill vom Zugmitglied: Text und Farbe wie im Original",
+      sq.kills == [("as_showGreenMessage", "DEATH_FROM_SHOT_ALLY_ENEMY", "11 -> 20")])
+kill("DEATH_FROM_SHOT", "ALLY_ENEMY", ENEMY, OTHER, 0, False)
+kill("DEATH_FROM_SHOT", "ENEMY_ALLY", MATE, ENEMY, 0, False)
+kill("DEATH_FROM_SHOT", "ALLY_ALLY", OTHER, MATE, 0, False)
+kill("DEATH_FROM_DROWNING", "ALLY_SUICIDE", MATE, MATE, 0, False)
+kill("DEATH_FROM_SHOT", "SELF_ENEMY", ENEMY, ME, 0, False)
+kill("DEATH_FROM_SHOT", "ALLY_ENEMY", ENEMY, MATE, 0, True)
+panel.as_showRedMessageS("ALLY_HIT", "x")
+check("Andere, Tod/Teamkill/Ertrinken, eigene Kills, Treffer: gefiltert", len(sq.kills) == 1)
+check("Normale Liste bekommt weiterhin alles", len(panel.shown) == 1 + 6 + 1)
+alt(True)
+check("ALT: normale Liste, gefilterte weg", page.flash[LOG] is True and sq.shown is False)
+kill("DEATH_FROM_RAMMING", "ALLY_ENEMY", ENEMY, MATE, 0, False)
+alt(False)
+check("ALT los: gefilterte Liste wieder da, Kill bei ALT mitgezaehlt",
+      page.flash[LOG] is False and sq.shown and len(sq.kills) == 2)
+page.gameHide()
+check("Tab: auch die gefilterte Liste weg", sq.shown is False)
+page.gameRestore()
+check("Tab los: gefilterte Liste wieder da", sq.shown and page.flash[LOG] is False)
+try:
+    kill("DEATH_BOOM", "ALLY_ENEMY", ENEMY, MATE, 0, False)
+    check("Fehler des Spiels wird nicht verschluckt", False)
+except ValueError:
+    panel.as_showRedMessageS("ALLY_HIT", "x")
+    check("Fehler des Spiels: danach wieder normal", len(sq.kills) == 2)
+comp._dispose()
+kill("DEATH_FROM_SHOT", "ALLY_ENEMY", ENEMY, MATE, 0, False)
+page._dispose()
+check("Ohne Flash-Komponente: kein Fehler", ns["_component"][0] is None)
+
+for label, kw in (("Zug-Option aus", {"squad": False}), ("Log-Option aus", {"option": False})):
+    page, panel, comp, sq = startSquad(**kw)
+    panel._onShowPlayerMessageByCode("DEATH_FROM_SHOT", "ALLY_ENEMY", ENEMY, MATE, 0, False)
+    alt(True)
+    alt(False)
+    check("%s: gefilterte Liste bleibt leer und weg" % label,
+          sq.settings is None and not sq.kills and not sq.shown and len(panel.shown) == 2)
+    comp._dispose()
+    page._dispose()
+
 ns["fini"]()
+check("Patches der Meldungsliste entfernt",
+      not [n for n in SHOW + ["as_setupListS"] if n in PlayerMessages.__dict__]
+      and PlayerMessages._onShowPlayerMessageByCode.__name__ == "_onShowPlayerMessageByCode")
 check("Patch entfernt", SharedPage._populate is origPopulate)
 p = start()
 check("Nach dem Entfernen: Original", p.flash[LOG] is True)

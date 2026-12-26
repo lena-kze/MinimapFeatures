@@ -30,7 +30,8 @@ class ConfigVersion(object):
     V21 = 21
     V22 = 22
     V23 = 23
-    CURRENT = V23
+    V24 = 24
+    CURRENT = V24
 
 
 def _migrateV1ToV2(configDict):
@@ -214,6 +215,11 @@ def _migrateV22ToV23(configDict):
     configDict.setdefault('kill-log-on-alt', False)
 
 
+def _migrateV23ToV24(configDict):
+    # V24: Kills der Zugmitglieder auch ohne ALT zeigen (Standard aus).
+    configDict.setdefault('kill-log-squad-kills', False)
+
+
 _MIGRATIONS = {
     ConfigVersion.V2: _migrateV1ToV2,
     ConfigVersion.V3: _migrateV2ToV3,
@@ -236,6 +242,7 @@ _MIGRATIONS = {
     ConfigVersion.V21: _migrateV20ToV21,
     ConfigVersion.V22: _migrateV21ToV22,
     ConfigVersion.V23: _migrateV22ToV23,
+    ConfigVersion.V24: _migrateV23ToV24,
 }
 
 

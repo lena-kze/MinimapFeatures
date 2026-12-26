@@ -13,13 +13,14 @@
 #      (vehicleID -> 0xRRGGBB). Flash toent nur die Hintergruende lebender
 #      Spieler; Tote bleiben normal.
 #
-# Ist der Schalter aus, wird nichts geladen.
+# Dasselbe Flash-Modul enthaelt auch die Liste der Zug-Kills (kill_log.py).
+# Sind beide Funktionen aus, wird nichts geladen.
 
 import logging
 
 import BigWorld
 
-from altminimapvehiclenames.core import squad_colors
+from altminimapvehiclenames.core import kill_log, squad_colors
 
 _logger = logging.getLogger(__name__)
 
@@ -130,6 +131,8 @@ def _register():
                                      ScopeTemplates.DEFAULT_SCOPE))
     factory.addSettings(ComponentSettings(COMPONENT_ALIAS, _makeComponentClass(),
                                           ScopeTemplates.DEFAULT_SCOPE))
+    factory.addSettings(ComponentSettings(kill_log.COMPONENT_ALIAS, kill_log.makeComponentClass(),
+                                          ScopeTemplates.DEFAULT_SCOPE))
     _registered = True
 
 
@@ -150,7 +153,7 @@ def _loadInjector():
 def _patched_populate(self):
     _orig_populate(self)
     try:
-        if squad_colors.panelEnabled():
+        if squad_colors.panelEnabled() or kill_log.squadKillsEnabled():
             BigWorld.callback(0.0, _loadInjector)
     except Exception:
         _logger.exception('%s Spielerliste: Start fehlgeschlagen', _TAG)

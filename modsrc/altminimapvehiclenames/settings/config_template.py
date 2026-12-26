@@ -171,6 +171,11 @@ CONFIG_TEMPLATE = '''{
     // the game shows in the same place are hidden together with it.
     "kill-log-on-alt": %(kill-log-on-alt)s,
 
+    // Valid values: true/false (default: false)
+    // Only together with "kill-log-on-alt": without ALT the log still shows
+    // enemies destroyed by your platoon mates. ALT shows the full log.
+    "kill-log-squad-kills": %(kill-log-squad-kills)s,
+
     // ===== Garage: ready button =====
 
     // Valid values: true/false (default: true)
@@ -198,6 +203,6 @@ CONFIG_TEMPLATE = '''{
     "thorben-ist-salty": %(thorben-ist-salty)s,
 
     // DO NOT touch "__version__" field
-    "__version__": 23
+    "__version__": 24
 }
 '''

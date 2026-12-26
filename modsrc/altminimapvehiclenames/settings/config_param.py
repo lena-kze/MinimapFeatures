@@ -154,6 +154,8 @@ class ConfigParams(object):
             'enemy-squad-colors-last-alive-plain'], defaultValue=True, disabledValue=False)
         self.killLogOnAlt = BooleanParam([
             'kill-log-on-alt'], defaultValue=False, disabledValue=False)
+        self.killLogSquadKills = BooleanParam([
+            'kill-log-squad-kills'], defaultValue=False, disabledValue=False)
         self.squadReadyButton = BooleanParam([
             'squad-ready-button'], defaultValue=True, disabledValue=False)
         self.squadReadyOneClick = BooleanParam([

@@ -205,3 +205,10 @@ Zug bereit sind, ohne dass ich überhaupt noch klicken muss.
 - In derselben Komponente stehen auch andere Meldungen (Treffer auf Verbündete, Artillerie-/Fliegerschlag bereit oder eingesetzt). Die verschwinden mit.
 - Andere Mods (Stand 26.12.2026): Keine der lesbaren Mods im Ordner fasst diese Komponente an. Spam Protector und Aslains Chat-Filter sind geschützt, laut ihren Einstellungstexten geht es dort um Pings und Chat.
 - Chat-Kommandos links ausblenden: bewusst NICHT umgesetzt, das macht schon der Spam Protector (`ignoreChatCommands`).
+
+## Tötungslog: Kills des Zuges trotzdem zeigen (seit 1.14.0)
+
+- Option `kill-log-squad-kills` (Config V24, Standard aus), wirkt nur zusammen mit `kill-log-on-alt`: Ohne ALT stehen nur Kills der Zugmitglieder an Gegnern im Log, mit ALT die normale Liste. Lena will damit gratulieren können und hat „Zugmitglieder“ gewählt (nicht Freundesliste, nicht eigene Kills).
+- Das Spiel kann seinen Log nicht filtern, nur ganz zeigen oder verstecken. Deshalb legt `flashsrc/src/minimapfeatures/SquadKillLog.as` (im eigenen `minimapFeaturesBattle.swf`) eine zweite Liste aus derselben Spielklasse an dieselbe Stelle. Position wie `BaseBattlePage.playerMessageListPositionUpdate`.
+- `core/kill_log.py` liest mit, was das Spiel bei einem passenden Kill (`DEATH_…`, `ALLY_ENEMY`, `isSquadMan`) an seine Liste schickt, und gibt dasselbe an die zweite Liste weiter.
+- Zum Nachsehen in `game.log`: „Toetungslog, Flash: Liste fuer Zug-Kills bereit“ und „Toetungslog: Kill eines Zugmitglieds“.
