@@ -175,6 +175,12 @@
     "Spielst du im Zug, sind die Pings von deinem Zug (auch deine eigenen) aqua-blau, auf der Minimap und im Gefecht.\n",
     "Alle anderen Pings bleiben gelb. Ohne Zug ändert sich nichts. Greift ab dem nächsten Ping, auch mitten im Gefecht."
   ],
+  "kill-log.label": "Tötungslog",
+  "kill-log-on-alt.header": "Tötungslog nur bei ALT zeigen",
+  "kill-log-on-alt.body": [
+    "Wer wen zerstört hat, siehst du rechts über der Minimap nur noch, solange du ALT drückst. Loslassen und der Log ist wieder weg.\n",
+    "Wie lange eine Meldung stehen bleibt, ändert sich nicht. Die anderen Meldungen an der Stelle (z. B. Treffer auf Verbündete) verschwinden mit."
+  ],
   "ready-settings.label": "Garage: Bereit-Button",
   "squad-ready-button.header": "„Bereit“ oben im Gefechts-Button",
   "squad-ready-button.body": [

@@ -8,6 +8,7 @@ Tests:
   3. test_translations.py   - Parity DE/EN der Uebersetzungsdateien
   4. test_ping_colors.py    - Zug-Pings in Blau (Bildwahl, eigene/verbuendete Pings)
   5. test_ready_button.py   - Bereit-Button in der Garage (Zugfuehrer)
+  6. test_kill_log.py       - Toetungslog nur bei ALT
 """
 import os
 import subprocess
@@ -15,7 +16,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, os.pardir))
-SUITES = ["test_mod_logic.py", "test_settings.py", "test_translations.py", "test_ping_colors.py", "test_ready_button.py", "test_server_filter.py", "test_vehicle_markers.py"]
+SUITES = ["test_mod_logic.py", "test_settings.py", "test_translations.py", "test_ping_colors.py", "test_ready_button.py", "test_server_filter.py", "test_vehicle_markers.py", "test_kill_log.py"]
 
 
 def main():

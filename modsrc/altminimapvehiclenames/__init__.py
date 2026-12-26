@@ -31,6 +31,8 @@ class AltMinimapVehiclenamesMod(object):
             server_filter.init()
             from altminimapvehiclenames.core import vehicle_markers
             vehicle_markers.init()
+            from altminimapvehiclenames.core import kill_log
+            kill_log.init()
             self.__resolveSoftDependenciesSafely()
             if self.isModsSettingsApiPresent:
                 from altminimapvehiclenames.support import mods_settings_api_support
@@ -59,6 +61,9 @@ class AltMinimapVehiclenamesMod(object):
 
     def fini(self):
         try:
+            # zuerst: haengt an derselben Seite wie panel_colors, aber spaeter
+            from altminimapvehiclenames.core import kill_log
+            kill_log.fini()
             from altminimapvehiclenames import core
             core.fini()
             from altminimapvehiclenames.core import ping_colors

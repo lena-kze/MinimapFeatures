@@ -16,7 +16,7 @@ modDisplayName = 'Minimap Features'
 def registerSoftDependencySupport():
     template = {'modDisplayName': (modDisplayName), 
        'enabled': (g_configParams.enabled.defaultMsaValue), 
-       'column1': (_createMinimapNamesPart() + _endSection() + _createMinimapSquadsPart() + _endSection() + _createMarkerSquadsPart() + _endSection() + _createPanelColorsPart() + _endSection() + _createPingSettingsPart() + _endSection() + _createReadySettingsPart() + _endSection() + _createServerSettingsPart() + _endSection() + _createCreditsPart())}
+       'column1': (_createMinimapNamesPart() + _endSection() + _createMinimapSquadsPart() + _endSection() + _createMarkerSquadsPart() + _endSection() + _createPanelColorsPart() + _endSection() + _createPingSettingsPart() + _endSection() + _createKillLogPart() + _endSection() + _createReadySettingsPart() + _endSection() + _createServerSettingsPart() + _endSection() + _createCreditsPart())}
     g_modsSettingsApi.setModTemplate(modLinkage, template, onModSettingsChanged)
 
 
@@ -108,6 +108,11 @@ def _createPanelColorsPart():
 def _createPingSettingsPart():
     return _sectionLabel(Tr.PING_SETTINGS_LABEL) + [
      g_configParams.squadPingColorEnabled.renderParam(header=Tr.SQUAD_PING_COLOR_ENABLED_HEADER, body=Tr.SQUAD_PING_COLOR_ENABLED_BODY)]
+
+
+def _createKillLogPart():
+    return _sectionLabel(Tr.KILL_LOG_LABEL) + [
+     g_configParams.killLogOnAlt.renderParam(header=Tr.KILL_LOG_ON_ALT_HEADER, body=Tr.KILL_LOG_ON_ALT_BODY)]
 
 
 def _createReadySettingsPart():

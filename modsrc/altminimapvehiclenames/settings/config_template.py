@@ -163,6 +163,14 @@ CONFIG_TEMPLATE = '''{
     // default yellow. Without a platoon nothing is recolored.
     "squad-ping-color-enabled": %(squad-ping-color-enabled)s,
 
+    // ===== Kill log =====
+
+    // Valid values: true/false (default: false)
+    // The kill log above the minimap ("X destroyed Y") is only visible while
+    // ALT is held. Messages keep their normal display time. The other messages
+    // the game shows in the same place are hidden together with it.
+    "kill-log-on-alt": %(kill-log-on-alt)s,
+
     // ===== Garage: ready button =====
 
     // Valid values: true/false (default: true)
@@ -190,6 +198,6 @@ CONFIG_TEMPLATE = '''{
     "thorben-ist-salty": %(thorben-ist-salty)s,
 
     // DO NOT touch "__version__" field
-    "__version__": 22
+    "__version__": 23
 }
 '''

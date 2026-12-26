@@ -175,6 +175,12 @@
     "When you play in a platoon, your platoon's pings (your own too) are aqua blue, on the minimap and in battle.\n",
     "All other pings stay yellow. Without a platoon nothing changes. Applies from the next ping, even mid-battle."
   ],
+  "kill-log.label": "Kill log",
+  "kill-log-on-alt.header": "Show kill log only with ALT",
+  "kill-log-on-alt.body": [
+    "Who destroyed whom only shows up above the minimap while you hold ALT. Let go and the log is gone again.\n",
+    "How long a message stays doesn't change. The other messages in that spot (like hits on allies) are hidden too."
+  ],
   "ready-settings.label": "Garage: ready button",
   "squad-ready-button.header": "\"Ready\" on the battle button",
   "squad-ready-button.body": [

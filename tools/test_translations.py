@@ -91,10 +91,10 @@ for part in ("squad-mark", "squad-position", "squad-space", "squad-number-style"
           and en.get("minimap-%s.header" % part) == en.get("marker-%s.header" % part))
 check("Bereichs-Ueberschriften DE",
       [de.get(k) for k in ("minimap-names.label", "minimap-squads.label", "marker-squads.label",
-                           "panel-colors.label", "ping-settings.label", "ready-settings.label",
+                           "panel-colors.label", "ping-settings.label", "kill-log.label", "ready-settings.label",
                            "server-settings.label")]
       == ["Minimap: Namen", "Minimap: Gegnerische Züge", "Overhead-Marker: Gegnerische Züge",
-          "Spielerliste: Zugfarben", "Zug-Pings", "Garage: Bereit-Button", "Login-Server"])
+          "Spielerliste: Zugfarben", "Zug-Pings", "Tötungslog", "Garage: Bereit-Button", "Login-Server"])
 check("Alte Tokens entfernt",
       not [k for k in de if k.startswith(("star-position.", "platoon-number.", "enemy-squad-star-position",
                                            "enemy-squad-number-normal-size", "enemy-squad-marker-space",

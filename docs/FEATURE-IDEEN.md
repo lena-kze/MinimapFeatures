@@ -197,3 +197,11 @@ Zug bereit sind, ohne dass ich überhaupt noch klicken muss.
 - Eine Spalte, Bereiche mit Überschrift: Minimap: Namen / Minimap: Gegnerische Züge / Overhead-Marker: Gegnerische Züge / Spielerliste: Zugfarben / Zug-Pings / Garage: Bereit-Button / Login-Server.
 - Tooltips locker und kurz, mit "du" (Lenas Wahl). EN-Texte im gleichen Ton.
 - Migration V19 -> V20 übernimmt die alten Werte so, dass Minimap und Marker gleich aussehen wie vorher. Das alte Leerzeichen galt nur für Zugnummern, deshalb wird es bei Stern-Einstellungen nicht übernommen.
+
+## Tötungslog nur bei ALT (seit 1.13.0)
+
+- Option `kill-log-on-alt` (Config V23, Standard aus): Der Log rechts über der Minimap ist nur zu sehen, solange ALT gedrückt ist. Lena wollte ausdrücklich die Original-Anzeigedauer (12 s + 3 s Ausblenden) und kein Nachholen älterer Abschüsse.
+- Technik: `core/kill_log.py` schaltet nur die Sichtbarkeit der Komponente `battlePlayerMessages` um, Flash lässt die Meldungen unsichtbar weiterlaufen. Angesetzt wird an `as_setComponentsVisibilityS`/`as_getComponentsVisibilityS` der `SharedPage`, damit Tab, Killcam und Ladebildschirm des Spiels weiter stimmen.
+- In derselben Komponente stehen auch andere Meldungen (Treffer auf Verbündete, Artillerie-/Fliegerschlag bereit oder eingesetzt). Die verschwinden mit.
+- Andere Mods (Stand 26.12.2026): Keine der lesbaren Mods im Ordner fasst diese Komponente an. Spam Protector und Aslains Chat-Filter sind geschützt, laut ihren Einstellungstexten geht es dort um Pings und Chat.
+- Chat-Kommandos links ausblenden: bewusst NICHT umgesetzt, das macht schon der Spam Protector (`ignoreChatCommands`).

@@ -29,7 +29,8 @@ class ConfigVersion(object):
     V20 = 20
     V21 = 21
     V22 = 22
-    CURRENT = V22
+    V23 = 23
+    CURRENT = V23
 
 
 def _migrateV1ToV2(configDict):
@@ -208,6 +209,11 @@ def _migrateV21ToV22(configDict):
     configDict.setdefault('minimap-last-alive-plain', True)
 
 
+def _migrateV22ToV23(configDict):
+    # V23: Toetungslog ueber der Minimap nur bei ALT (Standard aus).
+    configDict.setdefault('kill-log-on-alt', False)
+
+
 _MIGRATIONS = {
     ConfigVersion.V2: _migrateV1ToV2,
     ConfigVersion.V3: _migrateV2ToV3,
@@ -229,6 +235,7 @@ _MIGRATIONS = {
     ConfigVersion.V20: _migrateV19ToV20,
     ConfigVersion.V21: _migrateV20ToV21,
     ConfigVersion.V22: _migrateV21ToV22,
+    ConfigVersion.V23: _migrateV22ToV23,
 }
 
 
