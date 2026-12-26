@@ -173,7 +173,7 @@ CONFIG_TEMPLATE = '''{
 
     // Valid values: true/false (default: false)
     // Only together with "kill-log-on-alt": without ALT the log still shows
-    // enemies destroyed by your platoon mates. ALT shows the full log.
+    // enemies destroyed by you or your platoon mates. ALT shows the full log.
     "kill-log-squad-kills": %(kill-log-squad-kills)s,
 
     // ===== Garage: ready button =====

@@ -181,10 +181,10 @@
     "Who destroyed whom only shows up above the minimap while you hold ALT. Let go and the log is gone again.\n",
     "How long a message stays doesn't change. The other messages in that spot (like hits on allies) are hidden too."
   ],
-  "kill-log-squad-kills.header": "Still show your platoon's kills",
+  "kill-log-squad-kills.header": "Still show your own and your platoon's kills",
   "kill-log-squad-kills.body": [
-    "When someone in your platoon gets a kill, you see it without ALT and can say gg right away. ALT still brings up the full log.\n",
-    "Only works together with \"Show kill log only with ALT\". Your own kills don't count."
+    "When you or someone in your platoon gets a kill, you see it without ALT and can say gg right away. ALT still brings up the full log.\n",
+    "Only works together with \"Show kill log only with ALT\"."
   ],
   "ready-settings.label": "Garage: ready button",
   "squad-ready-button.header": "\"Ready\" on the battle button",

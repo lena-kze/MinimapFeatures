@@ -208,7 +208,7 @@ Zug bereit sind, ohne dass ich überhaupt noch klicken muss.
 
 ## Tötungslog: Kills des Zuges trotzdem zeigen (seit 1.14.0)
 
-- Option `kill-log-squad-kills` (Config V24, Standard aus), wirkt nur zusammen mit `kill-log-on-alt`: Ohne ALT stehen nur Kills der Zugmitglieder an Gegnern im Log, mit ALT die normale Liste. Lena will damit gratulieren können und hat „Zugmitglieder“ gewählt (nicht Freundesliste, nicht eigene Kills).
+- Option `kill-log-squad-kills` (Config V24, Standard aus), wirkt nur zusammen mit `kill-log-on-alt`: Ohne ALT stehen nur Kills der Zugmitglieder an Gegnern im Log, mit ALT die normale Liste. Lena will damit gratulieren können und hat „Zugmitglieder“ gewählt (nicht Freundesliste). Seit 1.14.1 zählen auch die eigenen Kills dazu (`SELF_ENEMY`), auch ohne Zug.
 - Das Spiel kann seinen Log nicht filtern, nur ganz zeigen oder verstecken. Deshalb legt `flashsrc/src/minimapfeatures/SquadKillLog.as` (im eigenen `minimapFeaturesBattle.swf`) eine zweite Liste aus derselben Spielklasse an dieselbe Stelle. Position wie `BaseBattlePage.playerMessageListPositionUpdate`.
 - `core/kill_log.py` liest mit, was das Spiel bei einem passenden Kill (`DEATH_…`, `ALLY_ENEMY`, `isSquadMan`) an seine Liste schickt, und gibt dasselbe an die zweite Liste weiter.
-- Zum Nachsehen in `game.log`: „Toetungslog, Flash: Liste fuer Zug-Kills bereit“ und „Toetungslog: Kill eines Zugmitglieds“.
+- Zum Nachsehen in `game.log`: „Toetungslog, Flash: Liste fuer Zug-Kills bereit“ und „Toetungslog: eigener oder Zug-Kill“.

@@ -15,9 +15,9 @@
 #     nur diese Mod ihn versteckt. So holt das Spiel ihn nach Tab usw. zurueck.
 # Andere Mods koennen dieselben Methoden ebenfalls umhuellen.
 #
-# Option "Kills deines Zuges trotzdem zeigen": Ohne ALT steht an derselben
+# Option "Eigene Kills und die deines Zuges trotzdem zeigen": Ohne ALT steht an derselben
 # Stelle eine gefilterte Liste (Flash-Komponente SquadKillLog), in der nur
-# Kills der Zugmitglieder an Gegnern stehen. Mit ALT ist wieder die normale
+# eigene Kills und Kills der Zugmitglieder an Gegnern stehen. Mit ALT ist wieder die normale
 # Liste zu sehen. Fuer die gefilterte Liste wird waehrend einer passenden
 # Meldung mitgelesen, was das Spiel an seine eigene Liste schickt.
 
@@ -40,12 +40,12 @@ _page = [None]
 _altDown = [False]
 # von dieser Mod versteckt (dann muss sie auch wieder einblenden)
 _hiddenByMod = [False]
-# angemeldete Flash-Komponente mit den Zug-Kills (oder None)
+# angemeldete Flash-Komponente mit den eigenen und den Zug-Kills (oder None)
 _component = [None]
 # Einstellungen (Dauer, Farben ...), die das Spiel an seine Liste schickt;
 # kommen in jedem Gefecht neu
 _listSettings = [None]
-# gerade wird die Meldung ueber den Kill eines Zugmitglieds angezeigt
+# gerade wird die Meldung ueber einen eigenen oder Zug-Kill angezeigt
 _capturing = [False]
 
 
@@ -144,7 +144,7 @@ def _patched_populate(self, *args, **kwargs):
     result = _orig['_populate'](self, *args, **kwargs)
     BigWorld.callback(0.0, refresh)
     _logger.info('%sToetungslog: %s%s', _TAG, 'nur bei ALT' if active() else 'normal',
-                 ', Zug-Kills immer' if squadKillsEnabled() else '')
+                 ', eigene und Zug-Kills immer' if squadKillsEnabled() else '')
     return result
 
 
@@ -217,11 +217,14 @@ def makeComponentClass():
 
 
 def _isSquadKill(panel, code, postfix, attackerID):
-    """Hat ein Zugmitglied (nicht man selbst) einen Gegner zerstoert?"""
+    """Hat man selbst oder ein Zugmitglied einen Gegner zerstoert?"""
     try:
-        return bool(squadKillsEnabled()
-                    and str(code).startswith('DEATH_')
-                    and str(postfix).startswith('ALLY_ENEMY')
+        if not squadKillsEnabled() or not str(code).startswith('DEATH_'):
+            return False
+        # SELF = eigenes Fahrzeug, auch ganz ohne Zug
+        if str(postfix).startswith('SELF_ENEMY'):
+            return True
+        return bool(str(postfix).startswith('ALLY_ENEMY')
                     and panel.sessionProvider.getCtx().isSquadMan(vID=attackerID))
     except Exception:
         _logger.exception('%s Toetungslog: Zugmitglied nicht erkannt', _TAG)
@@ -253,7 +256,7 @@ def _makeShowPatch(name):
         if _capturing[0] and _component[0] is not None:
             try:
                 _component[0].showKill(name[:-1], key, text)
-                _logger.info('%sToetungslog: Kill eines Zugmitglieds (%s)', _TAG, key)
+                _logger.info('%sToetungslog: eigener oder Zug-Kill (%s)', _TAG, key)
             except Exception:
                 _logger.exception('%s Toetungslog: Zug-Kill nicht angezeigt', _TAG)
         return result
