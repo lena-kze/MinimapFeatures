@@ -69,6 +69,12 @@ ActionScript mehr.** Die Lösung unten verändert nur die Zeitleiste der Grafik.
 **Regel:** Nur Pings des eigenen Zuges werden blau, deine eigenen eingeschlossen. Alle anderen Spieler,
 auch fremde Züge, bleiben im normalen Gelb. Solo wird nichts eingefärbt.
 
+**Absender zerstört (seit 1.12.1):** Ist der Absender schon zerstört, meldet der Client `creatorID = 0`
+(`AdvancedChatComponent._getCommandCreatorVehID`), der Ping blieb deshalb gelb. Der echte Absender steht noch
+im Chat-Befehl (`_chatCommands[LOCATION][areaID]` → `command.getSenderVehID()`). Jeder Minimap-Ping schreibt
+jetzt eine Zeile ins `game.log` ("Ping ... von Fahrzeug ... -> blau/gelb"). Offen: Lena sah gelbe Pings bei
+schnellen Klicks. Falls das auch zu Lebzeiten passiert, zeigt das Log, ob die Mod oder die Flash-Anzeige schuld ist.
+
 **Fest eingebaute blaue Variante:** `tools/build_ping_swfs.py` liest die Original-SWFs aus den
 `gui-part*.pkg` und hängt beiden Symbolen ein **zweites Bild** an: dieselben Grafik-Objekte, nur mit einem
 `ColorMatrixFilter` im Zeitleisten-Tag (PlaceObject3). Die Matrix bildet das Original-Orange (`#E0760A`)

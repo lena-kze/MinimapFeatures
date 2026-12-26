@@ -13,6 +13,10 @@
 #   Solo ist der Spieler kein Zugmitglied, dann wird nichts eingefaerbt.
 #   Pings aller anderen Spieler bleiben unveraendert (Original-Gelb).
 #
+#   Ist der Absender zerstoert, meldet der Client creatorID = 0
+#   (AdvancedChatComponent._getCommandCreatorVehID). Der echte Absender steht
+#   dann noch im Chat-Befehl selbst und wird von dort geholt (_senderFor).
+#
 #   Die blaue Variante steckt fertig in den mitgelieferten SWFs
 #   (tools/build_ping_swfs.py): Beide Symbole haben ein zweites Bild mit
 #   denselben Grafik-Objekten plus festem Farbfilter. ActionScript ist
@@ -81,6 +85,25 @@ def _isOwnSquadMember(arenaDP, vehicleID):
         return False
 
 
+def _senderFor(plugin, areaID, creatorID):
+    """Fahrzeug-ID des Absenders, auch wenn er schon zerstoert ist (sonst 0)."""
+    if creatorID:
+        return creatorID
+    try:
+        from chat_commands_consts import MarkerType
+        system = plugin.sessionProvider.arenaVisitor.getComponentSystem()
+        component = getattr(system, 'advancedChatComponent', None)
+        chatCommands = getattr(component, '_chatCommands', None) or {}
+        commands = chatCommands.get(MarkerType.LOCATION_MARKER_TYPE, {}).get(areaID, {})
+        for data in commands.values():
+            senderID = data.command.getSenderVehID()
+            if senderID:
+                return senderID
+    except Exception:
+        _logger.exception('%s Absender des Pings nicht ermittelbar', _TAG)
+    return 0
+
+
 def pingFrameFor(arenaDP, creatorID, locationMarkerSubtype):
     """Bild fuer einen Ping: SQUAD_FRAME, NORMAL_FRAME oder None (kein Attention-Ping).
 
@@ -103,11 +126,16 @@ def pingFrameFor(arenaDP, creatorID, locationMarkerSubtype):
 def _patched_minimapAdd(self, areaID, creatorID, position, locationMarkerSubtype, markerText='', numberOfReplies=0, isTargetForPlayer=False):
     _orig_minimapAdd(self, areaID, creatorID, position, locationMarkerSubtype, markerText, numberOfReplies, isTargetForPlayer)
     try:
-        frame = pingFrameFor(_arenaDP(self), creatorID, locationMarkerSubtype)
+        if not _isAttentionPing(locationMarkerSubtype):
+            return
+        senderID = _senderFor(self, areaID, creatorID)
+        frame = pingFrameFor(_arenaDP(self), senderID, locationMarkerSubtype)
         entries = getattr(self, '_entries', None)
         if frame is None or not entries or areaID not in entries:
             return
         self._invoke(entries[areaID].getID(), _FLASH_METHOD, frame)
+        _logger.info('%sPing %s von Fahrzeug %s%s -> %s', _TAG, areaID, senderID,
+                     '' if creatorID else ' (zerstoert)', 'blau' if frame == SQUAD_FRAME else 'gelb')
     except Exception:
         _logger.exception('%s Fehler beim Umschalten des Minimap-Pings', _TAG)
 
@@ -115,7 +143,9 @@ def _patched_minimapAdd(self, areaID, creatorID, position, locationMarkerSubtype
 def _patched_markersAdd(self, areaID, creatorID, position, locationMarkerSubtype, markerText='', numberOfReplies=0, isTargetForPlayer=False):
     _orig_markersAdd(self, areaID, creatorID, position, locationMarkerSubtype, markerText, numberOfReplies, isTargetForPlayer)
     try:
-        frame = pingFrameFor(_arenaDP(self), creatorID, locationMarkerSubtype)
+        if not _isAttentionPing(locationMarkerSubtype):
+            return
+        frame = pingFrameFor(_arenaDP(self), _senderFor(self, areaID, creatorID), locationMarkerSubtype)
         markers = getattr(self, '_markers', None)
         if frame is None or not markers or areaID not in markers:
             return

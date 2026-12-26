@@ -81,6 +81,7 @@ GOING_TO = "goingToSubtype"
 _cc = _t.ModuleType("chat_commands_consts")
 _cc.LocationMarkerSubType = _t.SimpleNamespace(ATTENTION_TO_MARKER_SUBTYPE=ATTENTION,
                                                GOING_TO_MARKER_SUBTYPE=GOING_TO)
+_cc.MarkerType = _t.SimpleNamespace(LOCATION_MARKER_TYPE="location")
 sys.modules["chat_commands_consts"] = _cc
 
 SQUAD_MATE_ID = 8
@@ -102,9 +103,21 @@ class FakeArenaDP(object):
 
 
 ARENA = {"dp": FakeArenaDP([OWN_VEHICLE_ID, SQUAD_MATE_ID])}
+# areaID -> echter Absender, wie in AdvancedChatComponent._chatCommands
+COMMANDS = {}
+
+
+def _componentSystem():
+    location = {}
+    for areaID, senderID in COMMANDS.items():
+        command = _t.SimpleNamespace(getSenderVehID=lambda senderID=senderID: senderID)
+        location[areaID] = {1: _t.SimpleNamespace(command=command, commandCreatorVehID=0)}
+    return _t.SimpleNamespace(advancedChatComponent=_t.SimpleNamespace(_chatCommands={"location": location}))
 
 
 class FakeSessionProvider(object):
+    arenaVisitor = _t.SimpleNamespace(getComponentSystem=lambda: _componentSystem())
+
     def getArenaDP(self):
         return ARENA["dp"]
 
@@ -220,6 +233,34 @@ ARENA["dp"] = FakeArenaDP([OWN_VEHICLE_ID, SQUAD_MATE_ID])
 
 mm, mk = ping(7, OWN_VEHICLE_ID, GOING_TO)
 check("Andere Ping-Arten (Rechtsklick) werden nicht angefasst", mm.invoked == [] and mk.invoked == [])
+
+# --- Absender zerstoert: Client meldet creatorID 0 ---------------------------------
+COMMANDS.update({20: OWN_VEHICLE_ID, 21: SQUAD_MATE_ID, 22: OTHER_ALLY_ID})
+mm, mk = ping(20, 0)
+check("Eigener Panzer zerstoert: eigener Ping blau", frames(mm, mk, 20, 2))
+mm, mk = ping(21, 0)
+check("Zugmitglied zerstoert: Ping blau", frames(mm, mk, 21, 2))
+mm, mk = ping(22, 0)
+check("Anderer Verbuendeter zerstoert: gelb", frames(mm, mk, 22, 1))
+mm, mk = ping(23, 0)
+check("Absender unbekannt: gelb und gestoppt", frames(mm, mk, 23, 1))
+_visitor = FakeSessionProvider.arenaVisitor
+FakeSessionProvider.arenaVisitor = _t.SimpleNamespace(getComponentSystem=lambda: None)
+mm, mk = ping(20, 0)
+check("Ohne Chat-Komponente: gelb, kein Absturz", frames(mm, mk, 20, 1))
+FakeSessionProvider.arenaVisitor = None
+mm, mk = ping(20, 0)
+check("Fehler bei der Absendersuche: gelb und gestoppt", frames(mm, mk, 20, 1))
+FakeSessionProvider.arenaVisitor = _visitor
+
+# Schnelle Klicks: jeder neue Ping im selben Plugin wird fuer sich blau
+mm, mk = MinimapPlugin(), MarkersPlugin()
+for areaID in range(30, 40):
+    mm.onStaticMarkerAdded(areaID, OWN_VEHICLE_ID, (0, 0, 0), ATTENTION, '', 0, False)
+    mk.onStaticMarkerAdded(areaID, OWN_VEHICLE_ID, (0, 0, 0), ATTENTION, '', 0, False)
+    del mm._entries[areaID], mk._markers[areaID]
+check("Zehn schnelle eigene Pings: alle blau",
+      [i[2] for i in mm.invoked] == [(2,)] * 10 and [i[2] for i in mk.invoked] == [(2,)] * 10)
 
 g_configParams.squadPingColorEnabled.value = False
 mm, mk = ping(8, SQUAD_MATE_ID)
